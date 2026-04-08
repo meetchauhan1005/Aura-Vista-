@@ -70,13 +70,14 @@ async function reloadRazorpay() {
   } catch (_) {}
 }
 
-// Ensure uploads directory exists (local dev only — not available in Vercel serverless)
-if (process.env.VERCEL !== '1' && !fs.existsSync('uploads')) fs.mkdirSync('uploads', { recursive: true });
+// Use /tmp/uploads on Vercel (only writable dir in serverless), local uploads/ otherwise
+const UPLOADS_DIR = process.env.VERCEL === '1' ? '/tmp/uploads' : 'uploads';
+if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 // Multer configuration for file uploads
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, 'uploads/')
+    cb(null, UPLOADS_DIR + '/')
   },
   filename: function (req, file, cb) {
     cb(null, Date.now() + '-' + file.originalname)
@@ -115,7 +116,7 @@ app.options('*', cors());
 app.use(generalLimiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
-app.use('/uploads', express.static('uploads'));
+app.use('/uploads', express.static(UPLOADS_DIR));
 
 // MongoDB connection
 mongoose.connect(process.env.MONGO_URI, {
@@ -2117,7 +2118,7 @@ app.post('/api/upload', uploadLimiter, upload.single('file'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No file uploaded' });
   }
-  const fileUrl = `${process.env.BACKEND_URL || 'http://localhost:5000'}/uploads/${req.file.filename}`;
+  const fileUrl = `${process.env.BACKEND_URL || ''}/uploads/${req.file.filename}`;
   res.json({ url: fileUrl, type: req.file.mimetype.startsWith('video') ? 'video' : 'image', name: req.file.originalname });
 });
 
@@ -2273,7 +2274,7 @@ app.post('/api/furniture/:id/review', async (req, res) => {
           if (m) img = m.url;
         }
         if (img && !img.startsWith('http') && !img.startsWith('data:')) {
-          img = `http://localhost:5000/${img.replace(/^\//, '')}`;
+          img = `${process.env.BACKEND_URL||''}/${img.replace(/^\//, '')}`;
         }
         return img;
       };
@@ -2537,7 +2538,7 @@ app.get('/api/admin/reviews', async (req, res) => {
         }
         // Fix relative paths
         if (img && !img.startsWith('http') && !img.startsWith('data:')) {
-          img = `http://localhost:5000/${img.replace(/^\//, '')}`;
+          img = `${process.env.BACKEND_URL||''}/${img.replace(/^\//, '')}`;
         }
         // Fall back to the productImage stored directly on the review document
         review.productId.image = img || review.productImage || '';
@@ -2801,7 +2802,7 @@ app.get('/api/admin/media', async (req, res) => {
 app.post('/api/admin/media', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
-    const url = `${process.env.BACKEND_URL || 'http://localhost:5000'}/uploads/${req.file.filename}`;
+    const url = `${process.env.BACKEND_URL || ''}/uploads/${req.file.filename}`;
     const mediaFile = new MediaFile({
       name: req.file.originalname.replace(/\.[^.]+$/, ''),
       type: req.file.mimetype.startsWith('video') ? 'video' : 'image',
