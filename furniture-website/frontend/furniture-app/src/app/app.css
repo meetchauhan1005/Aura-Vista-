@@ -1,0 +1,236 @@
+/* App root */
+
+.scroll-top-btn {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--ink-900);
+  color: var(--white);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .9rem;
+  box-shadow: 0 4px 16px rgba(26,18,8,.25);
+  z-index: 999;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+}
+
+.scroll-top-btn.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.scroll-top-btn:hover {
+  background: var(--brand);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(139,94,60,.35);
+}
+
+@media (max-width: 768px) {
+  .scroll-top-btn { bottom: 1.25rem; right: 1.25rem; width: 40px; height: 40px; }
+}
+
+/* ══════════════════════════════════════════════
+   MAINTENANCE MODE SCREEN
+══════════════════════════════════════════════ */
+.maint-screen {
+  position: fixed; inset: 0; z-index: 99999;
+  background: var(--cream-100);
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+  overflow: hidden;
+  animation: fadeIn .5s var(--ease) both;
+}
+
+/* Subtle radial blobs — same pattern as hero section */
+.maint-bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.maint-bg-blob--1 {
+  width: 700px; height: 700px;
+  top: -200px; right: -150px;
+  background: radial-gradient(circle, rgba(201,168,76,.10) 0%, transparent 65%);
+}
+.maint-bg-blob--2 {
+  width: 500px; height: 500px;
+  bottom: -150px; left: -100px;
+  background: radial-gradient(circle, rgba(139,94,60,.07) 0%, transparent 65%);
+}
+
+/* Card */
+.maint-card {
+  position: relative; z-index: 1;
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 56px 52px;
+  max-width: 540px; width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow-xl);
+  animation: slideUp .55s var(--ease) both;
+}
+
+/* Logo */
+.maint-logo-wrap { margin-bottom: 28px; }
+.maint-logo {
+  height: 48px; width: auto;
+  display: block; margin: 0 auto;
+}
+
+/* Thin gold rule */
+.maint-divider {
+  width: 48px; height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto 28px;
+}
+
+/* Eyebrow */
+.maint-eyebrow {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin-bottom: 1.1rem;
+}
+
+/* Heading */
+.maint-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 400;
+  color: var(--ink-900);
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  margin: 0 0 1.25rem;
+}
+.maint-title em {
+  font-style: italic;
+  color: var(--brand);
+}
+
+/* Body text */
+.maint-body {
+  font-family: var(--font-body);
+  font-size: .97rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  margin: 0 0 2.25rem;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Progress bar — single slow sweep, no bounce */
+.maint-progress-wrap {
+  height: 2px;
+  background: var(--border-light);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 2.25rem;
+}
+.maint-progress-bar {
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(90deg, var(--brand), var(--gold));
+  border-radius: 2px;
+  animation: maintSweep 2.8s var(--ease) infinite;
+}
+@keyframes maintSweep {
+  0%   { transform: translateX(-150%); }
+  100% { transform: translateX(350%); }
+}
+
+/* Trust row */
+.maint-trust {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+.maint-trust-item {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-family: var(--font-ui);
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: .04em;
+}
+.maint-trust-item svg { color: var(--brand); flex-shrink: 0; }
+.maint-trust-sep {
+  width: 1px; height: 16px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* Contact */
+.maint-contact {
+  font-family: var(--font-ui);
+  font-size: .82rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+.maint-contact a {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s var(--ease);
+}
+.maint-contact a:hover { border-color: var(--brand); }
+
+/* Admin login link */
+.maint-admin-link {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-light);
+}
+.maint-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-family: var(--font-ui);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: .45rem .9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+}
+.maint-admin-btn:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+  background: rgba(139,94,60,.05);
+}
+.maint-admin-btn svg { flex-shrink: 0; }
+
+/* Responsive */
+@media (max-width: 540px) {
+  .maint-card { padding: 40px 28px; }
+  .maint-title { font-size: 2rem; }
+  .maint-trust-sep { display: none; }
+  .maint-trust { gap: .85rem; }
+}

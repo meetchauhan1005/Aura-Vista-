@@ -1,0 +1,241 @@
+<app-shared-navbar [cartItems]="cartItems" [wishlistItems]="wishlistItems" [currentRoute]="'support'" (logoutEvent)="logout()"></app-shared-navbar>
+
+<div class="ip-page">
+
+  <div class="ip-hero">
+    <div class="ip-hero__inner">
+      <span class="ip-hero__eyebrow">Customer Support</span>
+      <h1 class="ip-hero__title">Support Center</h1>
+      <p class="ip-hero__subtitle">We're here to help. Reach out through any channel that works best for you — our team is ready to assist.</p>
+      <span class="ip-hero__badge"><i class="fas fa-clock"></i> Mon–Sat: 9 AM – 8 PM &nbsp;|&nbsp; Sun: 10 AM – 6 PM</span>
+    </div>
+  </div>
+
+  <div class="ip-layout">
+
+    <aside class="ip-sidebar">
+      <div class="ip-sidebar__nav">
+        <p class="ip-sidebar__title">On this page</p>
+        <ul>
+          <li><a href="#contact"><i class="fas fa-phone-alt"></i> Contact Options</a></li>
+          <li><a href="#order-help"><i class="fas fa-shopping-bag"></i> Order Help</a></li>
+          <li><a href="#product-help"><i class="fas fa-couch"></i> Product Inquiries</a></li>
+          <li><a href="#hours"><i class="fas fa-clock"></i> Service Hours</a></li>
+          <li><a href="#self-service"><i class="fas fa-user-cog"></i> Self-Service</a></li>
+          <li><a href="#form"><i class="fas fa-paper-plane"></i> Send a Message</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="ip-main">
+
+      <section id="contact" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-phone-alt"></i></div>
+          <h2 class="ip-section__title">Contact Options</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Choose the contact method that's most convenient for you. Our team is trained to resolve most issues on first contact.</p>
+        </div>
+        <div class="ip-contact-grid">
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-phone-alt"></i></div>
+            <div class="ip-contact-card__title">Phone Support</div>
+            <div class="ip-contact-card__detail">+91 98765 43210</div>
+            <div class="ip-contact-card__sub">Fastest response for urgent issues</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-envelope"></i></div>
+            <div class="ip-contact-card__title">Email Support</div>
+            <div class="ip-contact-card__detail">hello&#64;auravista.com</div>
+            <div class="ip-contact-card__sub">Response within 24 hours</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-comments"></i></div>
+            <div class="ip-contact-card__title">Live Chat</div>
+            <div class="ip-contact-card__detail">Available on website</div>
+            <div class="ip-contact-card__sub">Instant responses during business hours</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fab fa-whatsapp"></i></div>
+            <div class="ip-contact-card__title">WhatsApp</div>
+            <div class="ip-contact-card__detail">+91 98765 43210</div>
+            <div class="ip-contact-card__sub">Message us anytime</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="ip-contact-card__title">Visit Us</div>
+            <div class="ip-contact-card__detail">123 Design Street, Mumbai</div>
+            <div class="ip-contact-card__sub">Maharashtra 400001</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-user-circle"></i></div>
+            <div class="ip-contact-card__title">Account Portal</div>
+            <div class="ip-contact-card__detail">Self-service dashboard</div>
+            <div class="ip-contact-card__sub">Orders, returns, tracking — 24/7</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="order-help" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-shopping-bag"></i></div>
+          <h2 class="ip-section__title">Order Help</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Need help with an existing order? Here's what our support team can assist you with.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-search"></i></div>
+            <div class="ip-card__title">Track Your Order</div>
+            <div class="ip-card__text">Get real-time updates on your delivery status. Have your order ID ready when you contact us.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-times-circle"></i></div>
+            <div class="ip-card__title">Cancel or Modify</div>
+            <div class="ip-card__text">Cancel or change your order within 24 hours of placement. Contact us immediately for the fastest resolution.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-undo-alt"></i></div>
+            <div class="ip-card__title">Returns & Refunds</div>
+            <div class="ip-card__text">Initiate a return or check the status of your refund. Our team handles all return requests within 2 business days.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="ip-card__title">Damaged Items</div>
+            <div class="ip-card__text">Received a damaged or incorrect item? Contact us within 48 hours with photos for a priority resolution.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="product-help" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-couch"></i></div>
+          <h2 class="ip-section__title">Product Inquiries</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Have questions about a specific product? Our product specialists are happy to help.</p>
+        </div>
+        <ul class="ip-list">
+          <li>Dimensions, materials, and finish options for any product</li>
+          <li>Customisation possibilities for size, colour, or fabric</li>
+          <li>Assembly instructions and care guides</li>
+          <li>Availability and estimated restock dates for out-of-stock items</li>
+          <li>Bulk or trade orders for interior designers and businesses</li>
+          <li>Warranty coverage and claim assistance</li>
+        </ul>
+        <div class="ip-highlight">
+          <div class="ip-highlight__title">Product Specialists</div>
+          <p>For detailed product consultations, email us at products&#64;auravista.com or call during business hours. Our specialists can also assist with room planning and furniture selection.</p>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="hours" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-clock"></i></div>
+          <h2 class="ip-section__title">Customer Service Hours</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Our support team is available during the following hours. For urgent matters outside these hours, please email us and we'll respond first thing the next business day.</p>
+        </div>
+        <div class="ip-info-row">
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Monday – Friday</div>
+            <div class="ip-info-item__value">9:00 AM – 8:00 PM IST</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Saturday</div>
+            <div class="ip-info-item__value">9:00 AM – 8:00 PM IST</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Sunday</div>
+            <div class="ip-info-item__value">10:00 AM – 6:00 PM IST</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Public Holidays</div>
+            <div class="ip-info-item__value">Limited support via email</div>
+          </div>
+        </div>
+        <div class="ip-info-row" style="margin-top:1rem;">
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Phone & Live Chat</div>
+            <div class="ip-info-item__value">During business hours only</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Email & WhatsApp</div>
+            <div class="ip-info-item__value">24/7 — response next business day</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Account Portal</div>
+            <div class="ip-info-item__value">Available 24/7</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="self-service" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-user-cog"></i></div>
+          <h2 class="ip-section__title">Self-Service Options</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Many common tasks can be completed instantly through your account dashboard without needing to contact us.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-box"></i></div>
+            <div class="ip-card__title">Track Orders</div>
+            <div class="ip-card__text">View real-time delivery status for all your orders from the "My Orders" section.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-undo-alt"></i></div>
+            <div class="ip-card__title">Request Returns</div>
+            <div class="ip-card__text">Submit return requests and track their status directly from your order history.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-file-invoice"></i></div>
+            <div class="ip-card__title">Download Invoices</div>
+            <div class="ip-card__text">Access and download GST invoices for all your purchases at any time.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-user-edit"></i></div>
+            <div class="ip-card__title">Update Profile</div>
+            <div class="ip-card__text">Manage your addresses, contact details, and communication preferences.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="form" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-paper-plane"></i></div>
+          <h2 class="ip-section__title">Send Us a Message</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Prefer to write to us? Use our contact form and we'll get back to you within 24 hours.</p>
+        </div>
+        <div class="ip-highlight">
+          <div class="ip-highlight__title">Contact Form</div>
+          <p>Visit our <a routerLink="/contact" style="color:var(--brand);font-weight:500;">Contact page</a> to send us a detailed message. Include your order number if your query is order-related for a faster response.</p>
+        </div>
+        <div class="ip-cta">
+          <div class="ip-cta__title">Browse Our FAQ</div>
+          <div class="ip-cta__text">Find instant answers to the most common questions about orders, shipping, returns, and more.</div>
+          <a routerLink="/faq" class="ip-cta__btn"><i class="fas fa-question-circle"></i> View FAQ</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<app-shared-footer></app-shared-footer>

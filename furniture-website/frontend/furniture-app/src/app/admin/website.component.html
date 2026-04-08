@@ -1,0 +1,286 @@
+<div class="page">
+  <div class="toast" [class.show]="toast" [class.toast-error]="toastType==='error'">{{ toast }}</div>
+
+  <div class="modal-overlay" *ngIf="deleteConfirm" (click)="deleteConfirm=null">
+    <div class="confirm-modal" (click)="$event.stopPropagation()">
+      <h3>Confirm Delete</h3>
+      <p>Delete <strong>{{ deleteConfirm.name || deleteConfirm.customer || deleteConfirm.title }}</strong>?</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" (click)="deleteConfirm=null">Cancel</button>
+        <button class="btn btn-danger" (click)="viewMode==='banners' ? deleteBanner(deleteConfirm) : deleteReview(deleteConfirm)">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner Modal -->
+  <div class="modal-overlay" *ngIf="showBannerModal" (click)="showBannerModal=false">
+    <div class="modal" style="max-width:520px" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editBannerMode ? 'Edit Banner' : 'Add Banner' }}</h3>
+        <button class="close-btn" (click)="showBannerModal=false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field full"><label>Banner Name</label><input type="text" [(ngModel)]="bannerForm.name" placeholder="e.g. Summer Sale Banner"/></div>
+          <div class="field"><label>Type</label>
+            <select [(ngModel)]="bannerForm.type">
+              <option *ngFor="let t of bannerTypes" [value]="t">{{ t }}</option>
+            </select>
+          </div>
+          <div class="field"><label>Status</label>
+            <select [(ngModel)]="bannerForm.status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+              <option value="Scheduled">Scheduled</option>
+            </select>
+          </div>
+          <div class="field full"><label>Position</label><input type="text" [(ngModel)]="bannerForm.position" placeholder="Homepage Hero"/></div>
+          <div class="field full">
+            <label>Image URL</label>
+            <div class="image-upload-row">
+              <input type="text" [(ngModel)]="bannerForm.imageUrl" placeholder="https://..."/>
+              <label class="upload-btn">Upload<input type="file" accept="image/*" (change)="onBannerImageUpload($event)" hidden/></label>
+            </div>
+            <img *ngIf="bannerForm.imageUrl" [src]="bannerForm.imageUrl" class="image-preview" style="width:120px;height:60px" alt=""/>
+          </div>
+          <div class="field"><label>Link URL</label><input type="text" [(ngModel)]="bannerForm.link" placeholder="/products"/></div>
+          <div class="field"><label>Accent Color</label><input type="color" [(ngModel)]="bannerForm.colour" style="height:42px;padding:4px"/></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="showBannerModal=false">Cancel</button>
+        <button class="btn btn-primary" (click)="saveBanner()" [disabled]="saving">
+          <span *ngIf="!saving">Save</span><span *ngIf="saving" class="spinner-sm"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" *ngIf="viewMode==='banners'" (click)="openAddBanner()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Banner
+    </button>
+  <!-- HOMEPAGE EDITOR -->
+  <ng-container *ngIf="viewMode==='homepage'">
+    <div class="card" style="padding:24px">
+      <div class="card-header"><h3>Homepage Content Editor</h3></div>
+      <div class="form-grid">
+        <div class="field full"><label>Hero Title</label><input type="text" [(ngModel)]="homepageContent.heroTitle"/></div>
+        <div class="field full"><label>Hero Subtitle</label><input type="text" [(ngModel)]="homepageContent.heroSubtitle"/></div>
+        <div class="field"><label>Hero Button Text</label><input type="text" [(ngModel)]="homepageContent.heroButtonText"/></div>
+        <div class="field"><label>Featured Section Title</label><input type="text" [(ngModel)]="homepageContent.featuredTitle"/></div>
+        <div class="field full"><label>About Text</label><textarea [(ngModel)]="homepageContent.aboutText" rows="4" placeholder="About section content..."></textarea></div>
+      </div>
+      <div style="margin-top:20px">
+        <button class="btn btn-primary" (click)="saveHomepage()" [disabled]="saving">
+          <span *ngIf="!saving">Save Changes</span><span *ngIf="saving" class="spinner-sm"></span>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- BANNERS -->
+  <ng-container *ngIf="viewMode==='banners'">
+    <div class="skeleton-table" *ngIf="loading"><div class="skeleton-row" *ngFor="let i of [1,2,3]"></div></div>
+    <div class="card" *ngIf="!loading">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Banner</th><th>Type</th><th>Position</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let b of banners">
+              <td>
+                <div class="product-cell">
+                  <img *ngIf="b.imageUrl" [src]="b.imageUrl" class="product-thumb" alt="" style="width:60px;height:36px;object-fit:cover"/>
+                  <div class="banner-color" *ngIf="!b.imageUrl" [style.background]="b.colour" style="width:60px;height:36px;border-radius:6px;flex-shrink:0"></div>
+                  <strong>{{ b.name }}</strong>
+                </div>
+              </td>
+              <td><span class="badge badge-info">{{ b.type }}</span></td>
+              <td class="text-muted">{{ b.position }}</td>
+              <td><span class="badge" [ngClass]="b.status==='Active' ? 'badge-success' : b.status==='Scheduled' ? 'badge-warn' : 'badge-danger'">{{ b.status }}</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="icon-btn edit-btn" (click)="openEditBanner(b)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                  <button class="icon-btn delete-btn" (click)="deleteConfirm=b"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="banners.length===0"><td colspan="5" class="empty-row">No banners yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- REVIEWS -->
+  <ng-container *ngIf="viewMode==='reviews'">
+
+    <!-- Toolbar: stats + view toggle + search -->
+    <div class="rv-toolbar">
+      <div class="rv-stats">
+        <span class="rv-stat-chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          {{ reviews.length }} total
+        </span>
+        <span class="rv-stat-chip rv-stat-pending">
+          {{ pendingCount }} pending
+        </span>
+      </div>
+      <div class="rv-toolbar-right">
+        <input class="rv-search" type="text" placeholder="Search reviews…" [(ngModel)]="reviewSearch" (ngModelChange)="applyReviewFilter()" />
+        <select class="rv-filter-select" [(ngModel)]="reviewStatusFilter" (ngModelChange)="applyReviewFilter()">
+          <option value="">All Status</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Featured">Featured</option>
+        </select>
+        <div class="view-toggle">
+          <button class="view-toggle-btn" [class.active]="reviewView==='grouped'" (click)="reviewView='grouped'" title="Grouped view">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="4" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="3" y="10" width="18" height="11" rx="1"/></svg>
+          </button>
+          <button class="view-toggle-btn" [class.active]="reviewView==='cards'" (click)="reviewView='cards'" title="Card view">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skeleton -->
+    <div class="rv-skeleton" *ngIf="loading">
+      <div class="rv-skeleton-card" *ngFor="let i of [1,2,3]"></div>
+    </div>
+
+    <!-- Empty -->
+    <div class="rv-empty" *ngIf="!loading && filteredReviews.length === 0">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <p>No reviews found</p>
+    </div>
+
+    <!-- ══ GROUPED VIEW ══ -->
+    <ng-container *ngIf="!loading && reviewView==='grouped'">
+      <div class="rv-product-card" *ngFor="let group of groupedFilteredReviews">
+        <div class="rv-product-header">
+          <div class="rv-product-img-wrap">
+            <img *ngIf="group.productImage && group.productImage !== 'assets/placeholder.png'" [src]="group.productImage" [alt]="group.productName" class="rv-product-img"/>
+            <div *ngIf="!group.productImage || group.productImage === 'assets/placeholder.png'" class="rv-product-img-fallback">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+          </div>
+          <div class="rv-product-info">
+            <h3 class="rv-product-name">{{ group.productName }}</h3>
+            <div class="rv-product-meta">
+              <span class="badge badge-info" *ngIf="group.productCategory">{{ group.productCategory }}</span>
+              <span class="rv-product-price" *ngIf="group.productPrice">₹{{ group.productPrice | number:'1.0-0' }}</span>
+              <span class="rv-review-count">{{ group.reviews.length }} review{{ group.reviews.length !== 1 ? 's' : '' }}</span>
+            </div>
+            <div class="rv-avg-stars">
+              <span *ngFor="let s of [1,2,3,4,5]" class="rv-star" [class.filled]="s <= group.avgRating">★</span>
+              <span class="rv-avg-val">{{ group.avgRating | number:'1.1-1' }} avg</span>
+            </div>
+          </div>
+        </div>
+        <div class="rv-reviews-list">
+          <div class="rv-review-item" *ngFor="let r of group.reviews">
+            <div class="rv-reviewer">
+              <img *ngIf="r.userId?.profileImage || r.userImage" [src]="r.userId?.profileImage || r.userImage"
+                   class="rv-avatar-img" [alt]="r.customer" (error)="r._imgErr=true"
+                   [style.display]="r._imgErr ? 'none' : 'block'"/>
+              <div class="rv-avatar-fallback"
+                   [style.display]="(r.userId?.profileImage || r.userImage) && !r._imgErr ? 'none' : 'flex'">
+                {{ r.customer?.charAt(0)?.toUpperCase() }}
+              </div>
+              <div class="rv-reviewer-info">
+                <span class="rv-reviewer-name">{{ r.customer }}</span>
+                <span class="rv-review-date">{{ r.date | date:'dd MMM yyyy' }}</span>
+              </div>
+              <div class="rv-stars">
+                <span *ngFor="let s of [1,2,3,4,5]" class="rv-star" [class.filled]="s <= r.rating">★</span>
+              </div>
+              <span class="badge" [ngClass]="reviewStatusClass(r.status)" style="margin-left:4px">{{ r.status }}</span>
+              <button class="icon-btn delete-btn" style="margin-left:auto" (click)="deleteConfirm=r" title="Delete">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+            <p class="rv-review-text">{{ r.text }}</p>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ══ CARD VIEW ══ -->
+    <div class="rvc-grid" *ngIf="!loading && reviewView==='cards'">
+      <div class="rvc-card" *ngFor="let r of filteredReviews">
+
+        <!-- Product image banner -->
+        <div class="rvc-img-wrap">
+          <img *ngIf="r.productId?.image && r.productId.image !== 'assets/placeholder.png'"
+               [src]="r.productId.image" [alt]="r.productName" class="rvc-img"/>
+          <div *ngIf="!r.productId?.image || r.productId.image === 'assets/placeholder.png'" class="rvc-img-fallback">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <span class="badge rvc-status-badge" [ngClass]="reviewStatusClass(r.status)">{{ r.status }}</span>
+          <button class="rvc-delete-btn" (click)="deleteConfirm=r" title="Delete review">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Product name -->
+        <div class="rvc-product-name">{{ r.productName || 'Unknown Product' }}</div>
+
+        <!-- Stars -->
+        <div class="rvc-stars">
+          <span *ngFor="let s of [1,2,3,4,5]" class="rv-star" [class.filled]="s <= r.rating">★</span>
+          <span class="rvc-rating-num">{{ r.rating }}.0</span>
+        </div>
+
+        <!-- Review text -->
+        <p class="rvc-text">{{ r.text }}</p>
+
+        <!-- Reviewer row -->
+        <div class="rvc-reviewer">
+          <img *ngIf="r.userId?.profileImage || r.userImage" [src]="r.userId?.profileImage || r.userImage"
+               class="rvc-avatar" [alt]="r.customer" (error)="r._imgErr=true"
+               [style.display]="r._imgErr ? 'none' : 'block'"/>
+          <div class="rvc-avatar rvc-avatar-fallback"
+               [style.display]="(r.userId?.profileImage || r.userImage) && !r._imgErr ? 'none' : 'flex'">
+            {{ r.customer?.charAt(0)?.toUpperCase() }}
+          </div>
+          <div class="rvc-reviewer-info">
+            <span class="rvc-reviewer-name">{{ r.customer }}</span>
+            <span class="rvc-reviewer-date">{{ r.date | date:'dd MMM yyyy' }}</span>
+          </div>
+        </div>
+
+        <!-- Status actions -->
+        <div class="rvc-actions">
+          <button class="rvc-action-btn rvc-approve" (click)="updateReviewStatus(r,'Approved')" [class.active]="r.status==='Approved'">Approve</button>
+          <button class="rvc-action-btn rvc-reject"  (click)="updateReviewStatus(r,'Rejected')" [class.active]="r.status==='Rejected'">Reject</button>
+          <button class="rvc-action-btn rvc-feature" (click)="updateReviewStatus(r,'Featured')" [class.active]="r.status==='Featured'">Feature</button>
+        </div>
+
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- SEO SETTINGS -->
+  <ng-container *ngIf="viewMode==='seo'">
+    <div class="card" style="padding:24px">
+      <div class="card-header"><h3>SEO Meta Tags</h3></div>
+      <div class="form-grid">
+        <div class="field full"><label>Page Title</label><input type="text" [(ngModel)]="seoForm.title" placeholder="Aura Vista Furniture"/></div>
+        <div class="field full"><label>Meta Description</label><textarea [(ngModel)]="seoForm.description" rows="3" placeholder="Premium furniture..."></textarea></div>
+        <div class="field full"><label>Keywords (comma separated)</label><input type="text" [(ngModel)]="seoForm.keywords" placeholder="furniture, sofa, chair"/></div>
+        <div class="field full"><label>OG Title</label><input type="text" [(ngModel)]="seoForm.ogTitle" placeholder="Open Graph title"/></div>
+        <div class="field full"><label>OG Description</label><input type="text" [(ngModel)]="seoForm.ogDescription" placeholder="Open Graph description"/></div>
+        <div class="field full"><label>OG Image URL</label><input type="text" [(ngModel)]="seoForm.ogImage" placeholder="https://..."/></div>
+      </div>
+      <div style="margin-top:20px">
+        <button class="btn btn-primary" (click)="saveSeo()" [disabled]="saving">
+          <span *ngIf="!saving">Save SEO Settings</span><span *ngIf="saving" class="spinner-sm"></span>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</div>

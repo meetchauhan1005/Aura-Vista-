@@ -1,0 +1,456 @@
+<!-- Shared Modern Navbar -->
+<app-shared-navbar
+
+
+
+
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [notifications]="notifications"
+  [currentRoute]="'products'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<!-- Search Results Banner -->
+<section class="search-results-banner" *ngIf="searchQuery">
+  <div class="container">
+    <div class="search-results-info">
+      <i class="fas fa-search"></i>
+      <span>Search results for <strong>"{{ searchQuery }}"</strong></span>
+      <span class="results-count" *ngIf="!isLoading">{{ filteredProducts.length }} product{{ filteredProducts.length !== 1 ? 's' : '' }} found</span>
+      <button class="clear-search-btn" (click)="clearSearch()"><i class="fas fa-times"></i> Clear</button>
+    </div>
+  </div>
+</section>
+
+<!-- Category Strip -->
+<section class="category-section">
+  <div class="container">
+    <div class="category-header">
+      <p>&#10022; Discover by Room</p>
+      <h3>Shop by <em>Category</em></h3>
+    </div>
+    <div class="category-strip">
+      <div class="category-card" *ngFor="let category of categories" (click)="selectCategory(category.slug)">
+        <img [src]="category.image" [alt]="category.name" class="category-image"
+             onerror="this.src='assets/img-fallback.svg'">
+        <div class="category-overlay">
+          <div class="category-icon-badge"><i [class]="category.icon"></i></div>
+          <h6 class="category-title">{{ category.name }}</h6>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Products Section -->
+<section class="products-section">
+  <div class="container">
+
+    <!-- Mobile Filter Trigger Bar -->
+    <div class="mobile-filter-bar">
+      <button class="mobile-filter-btn" (click)="toggleMobileFilter()">
+        <i class="fas fa-sliders-h"></i>
+        Filters
+        <span class="filter-count-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+      </button>
+      <div class="mobile-sort-wrap">
+        <select class="sort-select" [(ngModel)]="sortBy" (change)="sortProducts()">
+          <option value="default">Sort: Default</option>
+          <option value="priceLowToHigh">Price: Low → High</option>
+          <option value="priceHighToLow">Price: High → Low</option>
+          <option value="bestRating">Best Rating</option>
+          <option value="aToZ">A → Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Show Filters Button (desktop) -->
+    <div class="desktop-filter-trigger" *ngIf="isFilterPanelCollapsed">
+      <button class="show-filters-btn" (click)="toggleFilterPanel()">
+        <i class="fas fa-sliders-h"></i>
+        Show Filters
+        <span class="filter-count-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+      </button>
+    </div>
+
+    <!-- Filters Panel -->
+    <aside class="filter-panel" [class.open]="mobileFilterOpen">
+
+      <div class="filter-panel-header">
+        <div class="filter-panel-title">
+          <h4>Filters</h4>
+          <p class="filter-panel-subtitle">Refine your search</p>
+        </div>
+        <div class="filter-panel-controls">
+          <button class="filter-toggle-btn" (click)="toggleFilterPanel()" [attr.aria-expanded]="!isFilterPanelCollapsed">
+            <i class="fas" [class]="isFilterPanelCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'"></i>
+            {{ isFilterPanelCollapsed ? 'Show Filters' : 'Hide Filters' }}
+          </button>
+          <button class="filter-panel-close" (click)="closeMobileFilter()" aria-label="Close filters">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-panel-body" [class.collapsed]="isFilterPanelCollapsed">
+        <div class="filter-panel-grid">
+
+          <!-- Active Filter Summary -->
+          <section class="filter-summary-card" [class.has-filters]="activeFilterCount > 0">
+            <div class="fsc-header">
+              <div class="fsc-title-group">
+                <span class="fsc-icon"><i class="fas fa-sliders-h"></i></span>
+                <span class="fsc-title">Active filters</span>
+                <span class="fsc-badge" [class.fsc-badge--active]="activeFilterCount > 0">{{ activeFilterCount }}</span>
+              </div>
+              <button class="fsc-clear-btn" (click)="clearAllFilters()" [disabled]="activeFilterCount === 0">
+                <i class="fas fa-rotate-left"></i> Clear all
+              </button>
+            </div>
+            <div class="fsc-empty" *ngIf="activeFilterCount === 0">
+              <i class="fas fa-filter"></i>
+              <p>No filters applied.<br><span>Select options to refine results.</span></p>
+            </div>
+            <div class="fsc-tags" *ngIf="activeFilterCount > 0">
+              <span class="fsc-tag" *ngFor="let tag of activeFilterTags">
+                <span class="fsc-tag-label">{{ tag.label }}</span>
+                <button class="fsc-tag-remove" (click)="removeFilterTag(tag)" aria-label="Remove">
+                  <i class="fas fa-times"></i>
+                </button>
+              </span>
+            </div>
+            <div class="fsc-results" *ngIf="activeFilterCount > 0">
+              <i class="fas fa-box-open"></i>
+              <span>{{ filteredProducts.length }} product{{ filteredProducts.length !== 1 ? 's' : '' }} found</span>
+            </div>
+          </section>
+
+          <!-- Category -->
+          <section class="filter-card" [class.open]="activeFilters.category">
+            <button class="filter-card-header" type="button" (click)="toggleFilter('category')" [attr.aria-expanded]="activeFilters.category">
+              <span>Category</span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="filter-card-body">
+              <label class="filter-checkbox" *ngFor="let cat of categoryList">
+                <input type="checkbox" [(ngModel)]="filters.selectedCategories[cat]" (change)="applyFilters()">
+                <span>{{ cat }}</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Price -->
+          <section class="filter-card" [class.open]="activeFilters.price">
+            <button class="filter-card-header" type="button" (click)="toggleFilter('price')" [attr.aria-expanded]="activeFilters.price">
+              <span>Price</span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="filter-card-body">
+              <div class="price-presets">
+                <button class="price-preset-chip" *ngFor="let p of pricePresets"
+                  [class.active]="filters.minPrice === p.min && filters.maxPrice === p.max"
+                  (click)="applyPricePreset(p.min, p.max)">{{ p.label }}</button>
+              </div>
+              <div class="dual-range-wrap">
+                <div class="dual-range-track">
+                  <div class="dual-range-fill"
+                    [style.left.%]="(filters.minPrice/150000)*100"
+                    [style.width.%]="((filters.maxPrice - filters.minPrice)/150000)*100">
+                  </div>
+                </div>
+                <input type="range" class="dual-range dual-range--min" min="0" max="150000" step="1000"
+                  [value]="filters.minPrice"
+                  (input)="onMinRangeInput($event)">
+                <input type="range" class="dual-range dual-range--max" min="0" max="150000" step="1000"
+                  [value]="filters.maxPrice"
+                  (input)="onMaxRangeInput($event)">
+              </div>
+              <div class="price-inputs">
+                <div class="price-input-group">
+                  <span class="price-input-prefix">&#8377;</span>
+                  <input type="number" class="price-input" placeholder="Min" min="0" max="150000" step="1000"
+                    [value]="filters.minPrice"
+                    (change)="onMinPriceInput($event)">
+                </div>
+                <span class="price-input-sep">—</span>
+                <div class="price-input-group">
+                  <span class="price-input-prefix">&#8377;</span>
+                  <input type="number" class="price-input" placeholder="Max" min="0" max="150000" step="1000"
+                    [value]="filters.maxPrice"
+                    (change)="onMaxPriceInput($event)">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Material -->
+          <section class="filter-card" [class.open]="activeFilters.material">
+            <button class="filter-card-header" type="button" (click)="toggleFilter('material')" [attr.aria-expanded]="activeFilters.material">
+              <span>Material</span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="filter-card-body">
+              <label class="filter-checkbox" *ngFor="let mat of materials">
+                <input type="checkbox" [(ngModel)]="filters.selectedMaterials[mat]" (change)="applyFilters()">
+                <span>{{ mat }}</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Room Type -->
+          <section class="filter-card" [class.open]="activeFilters.roomType">
+            <button class="filter-card-header" type="button" (click)="toggleFilter('roomType')" [attr.aria-expanded]="activeFilters.roomType">
+              <span>Room Type</span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="filter-card-body">
+              <label class="filter-checkbox" *ngFor="let room of roomTypes">
+                <input type="checkbox" [(ngModel)]="filters.selectedRoomTypes[room]" (change)="applyFilters()">
+                <span>{{ room }}</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Color / Finish -->
+          <section class="filter-card" [class.open]="activeFilters.color">
+            <button class="filter-card-header" type="button" (click)="toggleFilter('color')" [attr.aria-expanded]="activeFilters.color">
+              <span>Color / Finish</span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="filter-card-body">
+              <div class="color-swatch-grid">
+                <button class="color-swatch" *ngFor="let color of colors" [style.background-color]="color.value" [class.selected]="filters.selectedColors[color.name]" (click)="toggleColor(color.name)" [attr.aria-label]="color.name">
+                  <i class="fas fa-check" *ngIf="filters.selectedColors[color.name]"></i>
+                </button>
+              </div>
+              <div class="color-labels">
+                <span class="color-label" *ngFor="let color of colors" [class.active]="filters.selectedColors[color.name]">
+                  {{ color.name }}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Style -->
+          <section class="filter-card" [class.open]="activeFilters.style">
+            <button class="filter-card-header" type="button" (click)="toggleFilter('style')" [attr.aria-expanded]="activeFilters.style">
+              <span>Style</span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="filter-card-body">
+              <div class="style-chip-grid">
+                <button class="style-chip" *ngFor="let style of styles" [class.active]="filters.selectedStyles[style]" (click)="filters.selectedStyles[style] = !filters.selectedStyles[style]; applyFilters()">
+                  {{ style }}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Availability -->
+          <section class="filter-card" [class.open]="activeFilters.availability">
+            <button class="filter-card-header" type="button" (click)="toggleFilter('availability')" [attr.aria-expanded]="activeFilters.availability">
+              <span>Availability</span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="filter-card-body">
+              <label class="toggle-field">
+                <span>In Stock</span>
+                <input type="checkbox" [(ngModel)]="filters.inStock" (change)="applyFilters()">
+              </label>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <div class="filter-panel-footer" *ngIf="!isFilterPanelCollapsed">
+        <button class="btn-reset" (click)="clearAllFilters()">Reset</button>
+        <button class="btn-apply" (click)="closeMobileFilter()">
+          Apply
+          <span class="btn-apply-count" *ngIf="filteredProducts.length">({{ filteredProducts.length }})</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="filter-backdrop" [class.show]="mobileFilterOpen" (click)="closeMobileFilter()"></div>
+
+    <div class="products-layout">
+      <div class="products-col">
+
+        <!-- Active Filter Tags -->
+        <div class="active-tags-bar" *ngIf="activeFilterTags.length > 0">
+          <div class="active-tags-list">
+            <span class="active-tag" *ngFor="let tag of activeFilterTags">
+              {{ tag.label }}
+              <button class="active-tag__remove" (click)="removeFilterTag(tag)" aria-label="Remove filter">
+                <i class="fas fa-times"></i>
+              </button>
+            </span>
+          </div>
+          <button class="active-tags-clear" (click)="clearAllFilters()">
+            <i class="fas fa-rotate-left"></i> Clear all
+          </button>
+        </div>
+
+        <!-- Products Header -->
+        <div class="products-header" *ngIf="!isLoading">
+          <div class="products-header-right">
+            <div class="view-toggle">
+              <button [class.active]="viewMode === 'grid'" (click)="toggleViewMode('grid')" aria-label="Grid view">
+                <i class="fas fa-th"></i>
+              </button>
+              <button [class.active]="viewMode === 'list'" (click)="toggleViewMode('list')" aria-label="List view">
+                <i class="fas fa-list"></i>
+              </button>
+            </div>
+            <div class="sort-wrap">
+              <select class="sort-select" [(ngModel)]="sortBy" (change)="sortProducts()">
+                <option value="default">Default</option>
+                <option value="aToZ">A → Z</option>
+                <option value="zToA">Z → A</option>
+                <option value="priceLowToHigh">Price: Low → High</option>
+                <option value="priceHighToLow">Price: High → Low</option>
+                <option value="bestRating">Best Rating</option>
+                <option value="bestDiscount">Best Discount</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading skeleton — shown only when no cached data exists -->
+        <div class="products-grid av-stagger" *ngIf="isLoading">
+          <div class="skeleton-product-card" *ngFor="let i of [1,2,3,4,5,6,7,8,9,10,11,12]">
+            <div class="skeleton skeleton-img"></div>
+            <div class="skeleton-body">
+              <div class="skeleton skeleton-text" style="width:40%"></div>
+              <div class="skeleton skeleton-title"></div>
+              <div class="skeleton skeleton-text" style="width:60%"></div>
+              <div class="skeleton skeleton-price"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid View -->
+        <div class="products-grid av-fade-in av-stagger" [class.products-grid--premium]="premiumView" *ngIf="viewMode === 'grid' && paginatedProducts.length > 0 && !isLoading">
+          <div class="product-card" *ngFor="let product of paginatedProducts" (click)="viewProduct(product._id || product.id, $event)">
+            <div class="product-image">
+              <img [src]="getProductImage(product)" [alt]="product.name"
+                   onerror="this.src='assets/img-fallback.svg'">
+              <div class="product-overlay">
+                <button class="overlay-btn" [class.wishlisted]="isInWishlist(product)" (click)="addToWishlist(product); $event.stopPropagation()" title="Add to Wishlist">
+                  <i class="fas fa-heart"></i>
+                </button>
+                <button class="overlay-btn" (click)="shareProduct(product); $event.stopPropagation()" title="Share">
+                  <i class="fas fa-share-alt"></i>
+                </button>
+              </div>
+              <span class="product-badge" [class.bg-success]="product.inStock" [class.bg-danger]="!product.inStock">
+                {{ product.inStock ? 'In Stock' : 'Out of Stock' }}
+              </span>
+            </div>
+            <div class="product-info">
+              <span class="cat-badge">{{ product.category }}</span>
+              <h6 class="product-title" [title]="product.name">{{ product.name }}</h6>
+              <p class="product-description" *ngIf="product.description">
+                {{ product.description.substring(0, 60) }}{{ product.description.length > 60 ? '...' : '' }}
+              </p>
+              <div class="product-rating" *ngIf="product.rating">
+                <span class="rating-star">★</span>
+                <span class="rating-val">{{ product.rating }}</span>
+              </div>
+              <div class="product-footer">
+                <span class="price-current">&#8377;{{ product.price?.toLocaleString('en-IN') }}</span>
+                <button class="add-to-cart-btn" [disabled]="!product.inStock"
+                        (click)="addToCart(product); $event.stopPropagation()">
+                  <i class="fas fa-shopping-cart"></i>
+                  {{ product.inStock ? 'Add' : 'Sold Out' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- List View -->
+        <div class="products-list av-fade-in" *ngIf="viewMode === 'list' && paginatedProducts.length > 0 && !isLoading">
+          <div class="product-list-item" *ngFor="let product of paginatedProducts"
+               (click)="viewProduct(product._id || product.id, $event)">
+            <div class="list-product-image">
+              <img [src]="getProductImage(product)" [alt]="product.name"
+                   onerror="this.src='assets/img-fallback.svg'">
+              <span class="product-badge" [class.bg-success]="product.inStock" [class.bg-danger]="!product.inStock">
+                {{ product.inStock ? 'In Stock' : 'Out of Stock' }}
+              </span>
+            </div>
+            <div class="list-product-info">
+              <div>
+                <span class="cat-badge">{{ product.category }}</span>
+                <h5 class="product-title">{{ product.name }}</h5>
+              </div>
+              <span class="price-current">&#8377;{{ product.price?.toLocaleString('en-IN') }}</span>
+              <p class="product-description">{{ product.description }}</p>
+              <div class="list-actions">
+                <button class="list-btn list-btn--cart" [disabled]="!product.inStock"
+                        (click)="addToCart(product); $event.stopPropagation()">
+                  <i class="fas fa-shopping-cart"></i> Add to Cart
+                </button>
+                <button class="list-btn list-btn--wish" [class.wishlisted]="isInWishlist(product)"
+                        (click)="addToWishlist(product); $event.stopPropagation()">
+                  <i class="fas fa-heart"></i> {{ isInWishlist(product) ? 'Wishlisted' : 'Wishlist' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Products -->
+        <div class="no-products" *ngIf="paginatedProducts.length === 0 && !isLoading">
+          <i class="fas fa-box-open"></i>
+          <h4>No products found</h4>
+          <p>Try adjusting your filters or search criteria.</p>
+          <button class="no-products-btn" (click)="clearAllFilters()">
+            <i class="fas fa-rotate-left"></i> Clear All Filters
+          </button>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="pagination-nav" *ngIf="totalPages > 1">
+          <button class="page-btn" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="page-btn" *ngFor="let i of getPagesArray()"
+                  [class.active]="currentPage === i"
+                  (click)="changePage(i)">{{ i }}</button>
+          <button class="page-btn" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </nav>
+
+      </div>
+    </div>
+
+    <!-- Recently Viewed -->
+    <section class="recently-viewed-section" *ngIf="recentlyViewed.length > 0">
+      <h4 class="recently-viewed-title">
+        <i class="fas fa-clock-rotate-left"></i> Recently Viewed
+      </h4>
+      <div class="recently-viewed-grid">
+        <div class="recent-product-card" *ngFor="let product of recentlyViewed" (click)="viewProduct(product._id || product.id)">
+          <img [src]="getProductImage(product)" [alt]="product.name"
+               onerror="this.src='assets/img-fallback.svg'">
+          <div class="recent-product-info">
+            <h6>{{ product.name }}</h6>
+            <span class="price-small">&#8377;{{ product.price?.toLocaleString('en-IN') }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</section>
+
+<app-shared-footer (newsletterSubscribe)="onNewsletterSubscribe($event)"></app-shared-footer>

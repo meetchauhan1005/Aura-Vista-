@@ -1,0 +1,836 @@
+?<div class="home-page" [class.premium-mode]="isPremiumView">
+
+<!-- Shared Modern Navbar -->
+<app-shared-navbar
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [notifications]="notifications"
+  [currentRoute]="'home'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO &mdash; ASYMMETRIC SPLIT
+═══════════════════════════════════════════════════════════ -->
+<section class="hero-section">
+
+  <!-- Mesh gradient background -->
+  <div class="hero-mesh"></div>
+  <div class="hero-mesh hero-mesh--2"></div>
+  <div class="hero-mesh hero-mesh--3"></div>
+  <!-- Premium glow overlay (only in premium mode) -->
+  <div class="hero-premium-glow" *ngIf="isPremiumView"></div>
+
+  <div class="hero-split">
+
+    <!-- ── LEFT: Content ── -->
+    <div class="hero-left">
+
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        {{ hero.eyebrow }}
+      </div>
+
+      <h1 class="hero-headline">
+        {{ hero.headline }}<br>
+        <span class="hero-headline-accent">{{ hero.accent }}</span>
+      </h1>
+
+      <p class="hero-subline">{{ hero.subline }}</p>
+
+      <p class="hero-support">{{ hero.support }}</p>
+
+      <!-- CTAs -->
+      <div class="hero-ctas">
+        <button class="hero-cta-primary" [class.hero-cta-primary--premium]="isPremiumView" (click)="shopNow()">
+          {{ hero.cta }}
+          <span class="hero-cta-arrow"><i class="fas fa-arrow-right"></i></span>
+        </button>
+        <button class="hero-cta-secondary" (click)="openLookbook()">
+          <i class="fas fa-book-open"></i>
+          View Lookbook
+        </button>
+      </div>
+
+      <!-- Trust indicators -->
+      <div class="hero-trust">
+        <div class="hero-trust-item">
+          <span class="hero-trust-num">15K+</span>
+          <span class="hero-trust-lbl">Happy Homes</span>
+        </div>
+        <div class="hero-trust-sep"></div>
+        <div class="hero-trust-item">
+          <span class="hero-trust-num">650+</span>
+          <span class="hero-trust-lbl">Curated Designs</span>
+        </div>
+        <div class="hero-trust-sep"></div>
+        <div class="hero-trust-item">
+          <span class="hero-trust-num">4.8&#9733;</span>
+          <span class="hero-trust-lbl">Customer Rating</span>
+        </div>
+      </div>
+
+      <!-- Feature pills -->
+      <div class="hero-features">
+        <ng-container *ngIf="!isPremiumView">
+          <div class="hero-feat-pill"><i class="fas fa-seedling"></i><span>Sustainable Materials</span></div>
+          <div class="hero-feat-pill"><i class="fas fa-shield-alt"></i><span>5-Year Craft Warranty</span></div>
+          <div class="hero-feat-pill"><i class="fas fa-bolt"></i><span>Fast &amp; Secure Delivery</span></div>
+          <div class="hero-feat-pill"><i class="fas fa-undo"></i><span>Hassle-Free Returns</span></div>
+        </ng-container>
+        <ng-container *ngIf="isPremiumView">
+          <div class="hero-feat-pill hero-feat-pill--gold"><i class="fas fa-crown"></i><span>Exclusive Pieces</span></div>
+          <div class="hero-feat-pill hero-feat-pill--gold"><i class="fas fa-gem"></i><span>White-Glove Delivery</span></div>
+          <div class="hero-feat-pill hero-feat-pill--gold"><i class="fas fa-paint-brush"></i><span>Bespoke Design</span></div>
+          <div class="hero-feat-pill hero-feat-pill--gold"><i class="fas fa-star"></i><span>Members-Only Pricing</span></div>
+        </ng-container>
+      </div>
+
+    </div>
+
+    <!-- ── RIGHT: Visual ── -->
+    <div class="hero-right">
+
+      <!-- Main lifestyle image -->
+      <div class="hero-img-frame">
+        <img
+          src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=900&h=1100&fit=crop&q=90"
+          alt="Designer Living Room Interior"
+          loading="eager"
+          class="hero-img-main">
+        <div class="hero-img-overlay"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TRUST BAR
+═══════════════════════════════════════════════════════════ -->
+<div class="trust-bar">
+  <div class="trust-bar-inner">
+    <div class="trust-item">
+      <i class="fas fa-shipping-fast"></i>
+      <div><strong>Free Delivery</strong><span>Orders above &#8377;10,000</span></div>
+    </div>
+    <div class="trust-sep"></div>
+    <div class="trust-item">
+      <i class="fas fa-shield-alt"></i>
+      <div><strong>5-Year Warranty</strong><span>Complete peace of mind</span></div>
+    </div>
+    <div class="trust-sep"></div>
+    <div class="trust-item">
+      <i class="fas fa-undo-alt"></i>
+      <div><strong>Easy Returns</strong><span>30-day hassle-free</span></div>
+    </div>
+    <div class="trust-sep"></div>
+    <div class="trust-item">
+      <i class="fas fa-headset"></i>
+      <div><strong>24/7 Support</strong><span>Always here to help</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FEATURED FURNITURE EXPERIENCE
+═══════════════════════════════════════════════════════════ -->
+<section class="ffe-section" *ngIf="showProductsSection">
+  <div class="ffe-container">
+
+    <!-- Section Header -->
+    <div class="ffe-header fade-in-up">
+      <span class="ffe-eyebrow">&#10022; Curated for You</span>
+      <h2 class="ffe-title">Designed for Comfort.<br><em>Crafted for Style.</em></h2>
+      <p class="ffe-subtitle">Explore thoughtfully designed furniture pieces that blend comfort, functionality, and modern elegance for every room in your home.</p>
+    </div>
+
+    <!-- Feature Cards Grid -->
+    <div class="ffe-grid">
+
+      <div class="ffe-card fade-in-up" (click)="selectCategory('bedroom')">
+        <div class="ffe-card-image">
+          <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800&h=900&fit=crop&q=85" alt="Elegant Bedroom Furniture" loading="lazy">
+          <div class="ffe-card-overlay"></div>
+        </div>
+        <div class="ffe-card-body">
+          <div class="ffe-card-icon"><i class="fas fa-bed"></i></div>
+          <h3 class="ffe-card-title">Elegant Bedroom Furniture</h3>
+          <p class="ffe-card-desc">Beds, wardrobes, and nightstands crafted for restful nights and serene mornings.</p>
+          <button class="ffe-card-btn" (click)="$event.stopPropagation(); selectCategory('bedroom')">
+            Explore Collection <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="ffe-card fade-in-up" (click)="selectCategory('dining')">
+        <div class="ffe-card-image">
+          <img src="https://images.unsplash.com/photo-1617806118233-18e1de247200?w=800&h=900&fit=crop&q=85" alt="Dining & Kitchen Collection" loading="lazy">
+          <div class="ffe-card-overlay"></div>
+        </div>
+        <div class="ffe-card-body">
+          <div class="ffe-card-icon"><i class="fas fa-utensils"></i></div>
+          <h3 class="ffe-card-title">Dining &amp; Kitchen Collection</h3>
+          <p class="ffe-card-desc">Dining tables and chairs that turn every meal into a memorable gathering.</p>
+          <button class="ffe-card-btn" (click)="$event.stopPropagation(); selectCategory('dining')">  
+            Explore Collection <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="ffe-card fade-in-up" (click)="selectCategory('storage')">
+        <div class="ffe-card-image">
+          <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=800&h=900&fit=crop&q=85" alt="Smart Storage Solutions" loading="lazy">
+          <div class="ffe-card-overlay"></div>
+        </div>
+        <div class="ffe-card-body">
+          <div class="ffe-card-icon"><i class="fas fa-archive"></i></div>
+          <h3 class="ffe-card-title">Smart Storage Solutions</h3>
+          <p class="ffe-card-desc">Shelves, cabinets, and organizers that keep your home beautiful and clutter-free.</p>
+          <button class="ffe-card-btn" (click)="$event.stopPropagation(); selectCategory('storage')">
+            Explore Collection <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="ffe-card fade-in-up" (click)="selectCategory('home-decor')">
+        <div class="ffe-card-image">
+          <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=900&fit=crop&q=85" alt="Home Decor" loading="lazy">
+          <div class="ffe-card-overlay"></div>
+        </div>
+        <div class="ffe-card-body">
+          <div class="ffe-card-icon"><i class="fas fa-paint-brush"></i></div>
+          <h3 class="ffe-card-title">Home Decor &amp; Accents</h3>
+          <p class="ffe-card-desc">Lamps, rugs, wall art, and mirrors that add personality and warmth to every room.</p>
+          <button class="ffe-card-btn" (click)="$event.stopPropagation(); selectCategory('home-decor')">
+            Explore Collection <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Collections Banner -->
+    <div class="collections-banner fade-in-up">
+      <div class="collections-banner-left">
+        <span class="collections-banner-tag">New Arrivals &middot; 2026</span>
+        <h3 class="collections-banner-heading">Over 650 Pieces.<br><em>One Timeless Vision.</em></h3>
+        <p class="collections-banner-text">From statement sofas to serene bedroom sets &mdash; every piece is crafted to bring warmth, function, and beauty into your home.</p>
+        <div class="collections-banner-stats">
+          <div class="cb-stat"><span class="cb-stat-num">650+</span><span class="cb-stat-lbl">Designs</span></div>
+          <div class="cb-stat-div"></div>
+          <div class="cb-stat"><span class="cb-stat-num">15K+</span><span class="cb-stat-lbl">Homes Styled</span></div>
+          <div class="cb-stat-div"></div>
+          <div class="cb-stat"><span class="cb-stat-num">4.8&#9733;</span><span class="cb-stat-lbl">Avg Rating</span></div>
+        </div>
+        <button class="collections-banner-btn" (click)="navigateToProducts()">
+          Browse All Collections <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+      <div class="collections-banner-right">
+        <div class="cb-img cb-img--1">
+          <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&h=600&fit=crop&q=85" alt="Sofa Collection" loading="lazy">
+          <span class="cb-img-label">Living Room</span>
+        </div>
+        <div class="cb-img cb-img--2">
+          <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=500&h=400&fit=crop&q=85" alt="Bedroom Collection" loading="lazy">
+          <span class="cb-img-label">Bedroom</span>
+        </div>
+        <div class="cb-img cb-img--3">
+          <img src="https://images.unsplash.com/photo-1617806118233-18e1de247200?w=500&h=400&fit=crop&q=85" alt="Dining Collection" loading="lazy">
+          <span class="cb-img-label">Dining</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SHOP BY CATEGORY
+═══════════════════════════════════════════════════════════ -->
+<section class="cat-section" id="categories" *ngIf="showProductsSection">
+
+  <div class="cat-head fade-in-up">
+    <div>
+      <span class="cat-eyebrow">&#10022; Discover by Room</span>
+      <h2 class="cat-title">Shop by <em>Category</em></h2>
+    </div>
+    <button class="cat-view-all" (click)="navigateToProducts()">
+      View All <i class="fas fa-arrow-right"></i>
+    </button>
+  </div>
+
+  <div class="cat-strip">
+    <div class="cat-card fade-in-up"
+         *ngFor="let cat of categories.slice(0, 5); let i = index; trackBy: trackByCategory"
+         (click)="selectCategory(cat.slug)"
+         [style.animation-delay.ms]="i * 80">
+      <div class="cat-card-img">
+        <img [src]="cat.image" [alt]="cat.name" loading="lazy"
+             onerror="this.src='assets/img-fallback.svg'">
+        <div class="cat-card-scrim"></div>
+      </div>
+      <div class="cat-card-body">
+        <div class="cat-card-icon"><i [class]="cat.icon"></i></div>
+        <h3 class="cat-card-name">{{ cat.name }}</h3>
+        <span class="cat-card-count">{{ cat.itemCount }} items</span>
+        <div class="cat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PREMIUM EXCLUSIVE SECTION (only in premium view)
+═══════════════════════════════════════════════════════════ -->
+<section class="pv-exclusive-section" *ngIf="isPremiumView && showProductsSection">
+  <div class="section-container">
+
+    <div class="pv-exclusive-header fade-in-up">
+      <span class="pv-exclusive-eyebrow"><i class="fas fa-crown"></i> Members Exclusive</span>
+      <h2 class="pv-exclusive-title">The <em>Premium Collection</em></h2>
+      <p class="pv-exclusive-subtitle">Handpicked luxury pieces available only to Aura Vista Premium members</p>
+    </div>
+
+    <div class="pv-exclusive-grid">
+
+      <div class="pv-ex-card fade-in-up" (click)="navigateToProducts()">
+        <div class="pv-ex-card-img">
+          <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=700&h=500&fit=crop&q=90" alt="Signature Sofa" loading="lazy">
+          <div class="pv-ex-card-overlay"></div>
+          <span class="pv-ex-badge"><i class="fas fa-crown"></i> Exclusive</span>
+        </div>
+        <div class="pv-ex-card-body">
+          <span class="pv-ex-cat">Living Room</span>
+          <h3 class="pv-ex-name">Signature Velvet Sofa</h3>
+          <div class="pv-ex-footer">
+            <span class="pv-ex-price">&#8377;1,24,999</span>
+            <button class="pv-ex-btn" (click)="$event.stopPropagation(); navigateToProducts()">View <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-ex-card fade-in-up" (click)="navigateToProducts()">
+        <div class="pv-ex-card-img">
+          <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=700&h=500&fit=crop&q=90" alt="Luxury Bed" loading="lazy">
+          <div class="pv-ex-card-overlay"></div>
+          <span class="pv-ex-badge"><i class="fas fa-gem"></i> Limited</span>
+        </div>
+        <div class="pv-ex-card-body">
+          <span class="pv-ex-cat">Bedroom</span>
+          <h3 class="pv-ex-name">Walnut Emperor Bed</h3>
+          <div class="pv-ex-footer">
+            <span class="pv-ex-price">&#8377;2,49,999</span>
+            <button class="pv-ex-btn" (click)="$event.stopPropagation(); navigateToProducts()">View <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-ex-card fade-in-up" (click)="navigateToProducts()">
+        <div class="pv-ex-card-img">
+          <img src="https://images.unsplash.com/photo-1617806118233-18e1de247200?w=700&h=500&fit=crop&q=90" alt="Dining Set" loading="lazy">
+          <div class="pv-ex-card-overlay"></div>
+          <span class="pv-ex-badge"><i class="fas fa-star"></i> Members Only</span>
+        </div>
+        <div class="pv-ex-card-body">
+          <span class="pv-ex-cat">Dining</span>
+          <h3 class="pv-ex-name">Artisan Oak Dining Set</h3>
+          <div class="pv-ex-footer">
+            <span class="pv-ex-price">&#8377;1,89,999</span>
+            <button class="pv-ex-btn" (click)="$event.stopPropagation(); navigateToProducts()">View <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Premium perks strip -->
+    <div class="pv-perks-strip fade-in-up">
+      <div class="pv-perk"><i class="fas fa-truck"></i><span>White-Glove Delivery</span></div>
+      <div class="pv-perk-sep"></div>
+      <div class="pv-perk"><i class="fas fa-percentage"></i><span>Members-Only Pricing</span></div>
+      <div class="pv-perk-sep"></div>
+      <div class="pv-perk"><i class="fas fa-headset"></i><span>Dedicated Concierge</span></div>
+      <div class="pv-perk-sep"></div>
+      <div class="pv-perk"><i class="fas fa-undo"></i><span>60-Day Returns</span></div>
+    </div>
+
+    <!-- Show More CTA -->
+    <div class="pv-exclusive-cta fade-in-up">
+      <button class="pv-exclusive-cta-btn" (click)="navigateToPremiumCollection()">
+        <i class="fas fa-crown"></i>
+        Explore Premium Collection
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FEATURED PRODUCTS
+═══════════════════════════════════════════════════════════ -->
+<section class="products-section" *ngIf="showProductsSection">
+  <div class="section-container">
+
+    <div class="products-section-header">
+      <div>
+        <span class="products-eyebrow">&#10022; Handpicked for You</span>
+        <h2 class="products-title">Featured <em>Collection</em></h2>
+        <p class="products-subtitle">Timeless pieces crafted for modern living</p>
+      </div>
+      <button class="products-view-all" (click)="navigateToProducts()">
+        View All <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <!-- Featured Products -->
+    <div class="products-grid" *ngIf="featuredFurniture.length > 0">
+      <div class="pc" *ngFor="let item of featuredFurniture.slice(0, 9); let i = index" (click)="viewProduct(item.id)" style="cursor: pointer;">
+        <div class="pc-img-wrap">
+          <img [src]="getProductImage(item)" [alt]="item.name" loading="lazy" class="pc-img"
+               onerror="this.src='assets/img-fallback.svg'">
+          <div class="pc-img-scrim"></div>
+          <div class="pc-badges">
+            <span class="pc-badge pc-badge--premium" *ngIf="isPremiumView">&#9733; Exclusive</span>
+            <span class="pc-badge pc-badge--best" *ngIf="!isPremiumView">Featured</span>
+            <span class="pc-badge pc-badge--out" *ngIf="!item.inStock">Sold Out</span>
+          </div>
+          <div class="pc-actions">
+            <button *ngIf="wishlistEnabled" class="pc-action-btn" (click)="addToWishlist(item); $event.stopPropagation()" [class.pc-action-btn--active]="isInWishlist(item)" title="Wishlist"><i class="fas fa-heart"></i></button>
+          </div>
+        </div>
+        <div class="pc-info">
+          <span class="pc-cat">{{ item.category }}</span>
+          <h3 class="pc-name">{{ item.name }}</h3>
+          <div class="pc-rating">
+            <span class="pc-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+            <span class="pc-rating-val">4.5</span>
+            <span class="pc-rating-count">(128)</span>
+          </div>
+          <div class="pc-footer">
+            <div class="pc-price-block">
+              <span class="pc-price">&#8377;{{ item.price | number }}</span>
+              <span class="pc-price-orig" *ngIf="item.originalPrice > item.price">&#8377;{{ item.originalPrice | number:'1.0-0' }}</span>
+            </div>
+            <button *ngIf="cartEnabled" class="pc-cart-btn" [disabled]="!item.inStock" (click)="addToCart(item); $event.stopPropagation()">
+              <i class="fas fa-shopping-bag"></i>
+              <span>{{ item.inStock ? 'Add to Cart' : 'Sold Out' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fallback: show all if no featured products -->
+    <div class="products-grid" *ngIf="featuredFurniture.length === 0">
+      <div class="pc" *ngFor="let item of furniture.slice(0, 9); let i = index" (click)="viewProduct(item.id)" style="cursor: pointer;">
+        <div class="pc-img-wrap">
+          <img [src]="getProductImage(item)" [alt]="item.name" loading="lazy" class="pc-img"
+               onerror="this.src='assets/img-fallback.svg'">
+          <div class="pc-img-scrim"></div>
+          <div class="pc-badges">
+            <span class="pc-badge pc-badge--premium" *ngIf="isPremiumView">&#9733; Exclusive</span>
+            <span class="pc-badge pc-badge--best" *ngIf="i < 2 && !isPremiumView">Bestseller</span>
+            <span class="pc-badge pc-badge--new" *ngIf="i === 2 && !isPremiumView">New</span>
+            <span class="pc-badge pc-badge--out" *ngIf="!item.inStock">Sold Out</span>
+          </div>
+          <div class="pc-actions">
+            <button *ngIf="wishlistEnabled" class="pc-action-btn" (click)="addToWishlist(item); $event.stopPropagation()" [class.pc-action-btn--active]="isInWishlist(item)" title="Wishlist"><i class="fas fa-heart"></i></button>
+          </div>
+        </div>
+        <div class="pc-info">
+          <span class="pc-cat">{{ item.category }}</span>
+          <h3 class="pc-name">{{ item.name }}</h3>
+          <div class="pc-rating">
+            <span class="pc-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+            <span class="pc-rating-val">4.5</span>
+            <span class="pc-rating-count">(128)</span>
+          </div>
+          <div class="pc-footer">
+            <div class="pc-price-block">
+              <span class="pc-price">&#8377;{{ item.price | number }}</span>
+              <span class="pc-price-orig">&#8377;{{ (item.price * 1.15) | number:'1.0-0' }}</span>
+            </div>
+            <button *ngIf="cartEnabled" class="pc-cart-btn" [disabled]="!item.inStock" (click)="addToCart(item); $event.stopPropagation()">
+              <i class="fas fa-shopping-bag"></i>
+              <span>{{ item.inStock ? 'Add to Cart' : 'Sold Out' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="products-cta">
+      <button class="btn-outline" (click)="navigateToProducts()">
+        Explore Full Collection
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ALL PRODUCTS SECTION
+═══════════════════════════════════════════════════════════ -->
+<section class="products-section" *ngIf="showProductsSection && simpleFurniture.length > 0">
+  <div class="section-container">
+
+    <div class="products-section-header">
+      <div>
+        <span class="products-eyebrow">&#10022; Explore More</span>
+        <h2 class="products-title">All <em>Products</em></h2>
+        <p class="products-subtitle">Browse our complete furniture collection</p>
+      </div>
+      <button class="products-view-all" (click)="navigateToProducts()">
+        View All <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <div class="products-grid">
+      <div class="pc" *ngFor="let item of simpleFurniture.slice(0, 9); let i = index" (click)="viewProduct(item.id)" style="cursor: pointer;">
+        <div class="pc-img-wrap">
+          <img [src]="getProductImage(item)" [alt]="item.name" loading="lazy" class="pc-img"
+               onerror="this.src='assets/img-fallback.svg'">
+          <div class="pc-img-scrim"></div>
+          <div class="pc-badges">
+            <span class="pc-badge pc-badge--premium" *ngIf="isPremiumView">&#9733; Members</span>
+            <span class="pc-badge pc-badge--new" *ngIf="i === 0 && !isPremiumView">New</span>
+            <span class="pc-badge pc-badge--out" *ngIf="!item.inStock">Sold Out</span>
+          </div>
+          <div class="pc-actions">
+            <button *ngIf="wishlistEnabled" class="pc-action-btn" (click)="addToWishlist(item); $event.stopPropagation()" [class.pc-action-btn--active]="isInWishlist(item)" title="Wishlist"><i class="fas fa-heart"></i></button>
+          </div>
+        </div>
+        <div class="pc-info">
+          <span class="pc-cat">{{ item.category }}</span>
+          <h3 class="pc-name">{{ item.name }}</h3>
+          <div class="pc-rating">
+            <span class="pc-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
+            <span class="pc-rating-val">4.5</span>
+            <span class="pc-rating-count">(128)</span>
+          </div>
+          <div class="pc-footer">
+            <div class="pc-price-block">
+              <span class="pc-price">&#8377;{{ item.price | number }}</span>
+              <span class="pc-price-orig">&#8377;{{ (item.price * 1.15) | number:'1.0-0' }}</span>
+            </div>
+            <button *ngIf="cartEnabled" class="pc-cart-btn" [disabled]="!item.inStock" (click)="addToCart(item); $event.stopPropagation()">
+              <i class="fas fa-shopping-bag"></i>
+              <span>{{ item.inStock ? 'Add to Cart' : 'Sold Out' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     WHY CHOOSE US
+═══════════════════════════════════════════════════════════ -->
+<section class="features-section" id="features">
+  <div class="section-container">
+    <div class="section-header">
+      <h2 class="section-title">Why Choose Aura Vista</h2>
+      <p class="section-description">Excellence in every detail, from design to delivery</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-leaf"></i>
+        </div>
+        <h3>Sustainable Materials</h3>
+        <p>Environmentally responsible sourcing and manufacturing processes</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-tools"></i>
+        </div>
+        <h3>Expert Craftsmanship</h3>
+        <p>Skilled artisans bring decades of experience to every piece</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-palette"></i>
+        </div>
+        <h3>Custom Options</h3>
+        <p>Personalize colors, finishes, and dimensions to match your vision</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-clock"></i>
+        </div>
+        <h3>Lifetime Support</h3>
+        <p>Ongoing care and maintenance guidance for your furniture</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TESTIMONIALS &mdash; REDESIGNED
+═══════════════════════════════════════════════════════════ -->
+<section class="reviews-section" *ngIf="showReviewsSection">
+  <div class="reviews-container">
+
+    <!-- Left: heading + overall rating -->
+    <div class="reviews-left">
+      <span class="reviews-eyebrow">Customer Stories</span>
+      <h2 class="reviews-heading">Loved by<br><em>Thousands of Homes</em></h2>
+      <div class="reviews-overall">
+        <span class="reviews-score">4.8</span>
+        <div>
+          <div class="reviews-stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+          </div>
+          <span class="reviews-count">Based on 3,200+ reviews</span>
+        </div>
+      </div>
+      <div class="reviews-bars">
+        <div class="rb-row"><span>5&#9733;</span><div class="rb-track"><div class="rb-fill" style="width:78%"></div></div><span>78%</span></div>
+        <div class="rb-row"><span>4&#9733;</span><div class="rb-track"><div class="rb-fill" style="width:14%"></div></div><span>14%</span></div>
+        <div class="rb-row"><span>3&#9733;</span><div class="rb-track"><div class="rb-fill" style="width:5%"></div></div><span>5%</span></div>
+        <div class="rb-row"><span>2&#9733;</span><div class="rb-track"><div class="rb-fill" style="width:2%"></div></div><span>2%</span></div>
+        <div class="rb-row"><span>1&#9733;</span><div class="rb-track"><div class="rb-fill" style="width:1%"></div></div><span>1%</span></div>
+      </div>
+    </div>
+
+    <!-- Right: review cards -->
+    <div class="reviews-right">
+
+      <div class="review-card review-card--featured">
+        <div class="review-card-top">
+          <div class="review-avatar review-avatar--a">P</div>
+          <div>
+            <strong>Kirtan Vanani</strong>
+            <span>Mumbai &middot; Interior Stylist</span>
+          </div>
+          <div class="review-badge">Verified</div>
+        </div>
+        <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="review-text">"Aura Vista completely transformed our living room. The Linen Cloud Sofa is everything &mdash; the texture, the build quality, the colour. Guests always ask where we got it."</p>
+        <div class="review-meta"><i class="fas fa-sofa"></i> Linen Cloud Sofa &middot; <span>March 2026</span></div>
+      </div>
+
+      <div class="reviews-row">
+        <div class="review-card">
+          <div class="review-card-top">
+            <div class="review-avatar review-avatar--b">R</div>
+            <div>
+              <strong>Rahul Mehta</strong>
+              <span>Delhi &middot; Homeowner</span>
+            </div>
+          </div>
+          <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+          <p class="review-text">"Delivery was on time and the assembly team was professional. The dining table is solid and looks stunning."</p>
+          <div class="review-meta"><i class="fas fa-chair"></i> Oak Dining Set &middot; <span>Feb 2026</span></div>
+        </div>
+        <div class="review-card">
+          <div class="review-card-top">
+            <div class="review-avatar review-avatar--c">A</div>
+            <div>
+              <strong>Ananya Iyer</strong>
+              <span>Bangalore &middot; Architect</span>
+            </div>
+          </div>
+          <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+          <p class="review-text">"The craftsmanship is exceptional. I recommend Aura Vista to all my clients &mdash; premium quality at a fair price."</p>
+          <div class="review-meta"><i class="fas fa-bed"></i> Walnut Bed Frame &middot; <span>Jan 2026</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NEWSLETTER
+
+<!-- -------------------------------------------------------
+     LOOKBOOK SECTION
+------------------------------------------------------- -->
+<section class="lbs-section" *ngIf="lookbookItems.length > 0 && showLookbookSection">
+  <div class="section-container">
+
+    <div class="lbs-header fade-in-up">
+      <div class="lbs-header-left">
+        <span class="lbs-eyebrow">&#10022; Style Inspiration</span>
+        <h2 class="lbs-title">Our <em>Lookbook</em></h2>
+        <p class="lbs-subtitle">Curated interiors that inspire every room in your home</p>
+      </div>
+      <button class="lbs-view-all" (click)="openLookbookAt(0)">
+        <i class="fas fa-book-open"></i> Browse All
+      </button>
+    </div>
+
+    <div class="lbs-grid">
+      <div class="lbs-card fade-in-up"
+           *ngFor="let item of lookbookItems; let i = index"
+           (click)="openLookbookAt(i)"
+           [style.animation-delay.ms]="i * 80">
+
+        <div class="lbs-card-img">
+          <img [src]="item.image || item.media?.[0]?.url || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=700&fit=crop&q=85'"
+               [alt]="item.title" loading="lazy"
+               onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=700&fit=crop&q=85'">
+          <div class="lbs-card-overlay"></div>
+
+          <!-- Featured badge -->
+          <div class="lbs-card-badge" *ngIf="item.featured">
+            <i class="fas fa-star"></i> Featured
+          </div>
+
+          <!-- Media count -->
+          <div class="lbs-card-media" *ngIf="item.media?.length > 1">
+            <i class="fas fa-images"></i> {{ item.media.length }}
+          </div>
+
+          <!-- Hover CTA -->
+          <div class="lbs-card-hover">
+            <div class="lbs-card-open">
+              <i class="fas fa-book-open"></i>
+              <span>Open Lookbook</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lbs-card-body">
+          <span class="lbs-card-cat">{{ item.category }}</span>
+          <h3 class="lbs-card-title">{{ item.title }}</h3>
+          <p class="lbs-card-desc" *ngIf="item.description">{{ item.description }}</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<section class="pv-upgrade-cta" *ngIf="!isPremiumView && !isPremiumUser">
+  <div class="pv-upgrade-inner">
+    <div class="pv-upgrade-lock"><i class="fas fa-crown"></i></div>
+    <div class="pv-upgrade-text">
+      <h3>Unlock the Premium Experience</h3>
+      <p>Access exclusive collections, members-only pricing, and white-glove services.</p>
+    </div>
+    <button class="pv-upgrade-btn" (click)="goToPremium()">
+      <i class="fas fa-crown"></i> Upgrade to Premium
+    </button>
+  </div>
+</section>
+
+<!-- Shared Modern Footer -->
+<app-shared-footer
+  (newsletterSubscribe)="onNewsletterSubscribe($event)">
+</app-shared-footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LOOKBOOK MODAL
+═══════════════════════════════════════════════════════════ -->
+<div class="lb-backdrop" *ngIf="showLookbook" (click)="closeLookbook()">
+  <div class="lb-viewer" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="lb-header">
+      <div class="lb-header-left">
+        <div class="lb-book-icon"><i class="fas fa-book-open"></i></div>
+        <div>
+          <div class="lb-title">Aura Vista <em>Lookbook</em></div>
+          <div class="lb-meta">
+            <span class="lb-cat-chip" *ngIf="currentBook?.category">{{ currentBook.category }}</span>
+            <span class="lb-meta-sep" *ngIf="currentBook?.category">&middot;</span>
+            <span>{{ bookPages.length }} page{{ bookPages.length !== 1 ? 's' : '' }}</span>
+            <ng-container *ngIf="lookbookItems.length > 1">
+              <span class="lb-meta-sep">&middot;</span>
+              <span>{{ currentBookIndex + 1 }} of {{ lookbookItems.length }}</span>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+      <div class="lb-header-right">
+        <button class="lb-item-nav" (click)="prevBook()" [disabled]="currentBookIndex === 0" title="Previous">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="lb-item-nav" (click)="nextBook()" [disabled]="currentBookIndex === lookbookItems.length - 1" title="Next">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+        <button class="lb-shop-link" (click)="navigateToProducts(); closeLookbook()">
+          <i class="fas fa-shopping-bag"></i> Shop This Look
+        </button>
+        <button class="lb-close" (click)="closeLookbook()" title="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stage -->
+    <div class="lb-stage">
+      <button class="lb-nav lb-nav-prev" (click)="prevPage()" [disabled]="bookPage === 0">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <div class="lb-page-wrap">
+        <ng-container *ngIf="bookPages.length > 0">
+          <div class="lb-page" [class.lb-page-enter]="pageEntering">
+            <img *ngIf="bookPages[bookPage]?.type !== 'video'"
+                 [src]="bookPages[bookPage]?.url"
+                 [alt]="currentBook?.title"
+                 class="lb-page-img"
+                 onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=900&h=700&fit=crop&q=85'"/>
+            <video *ngIf="bookPages[bookPage]?.type === 'video'"
+                   [src]="bookPages[bookPage]?.url"
+                   controls autoplay class="lb-page-vid"></video>
+            <div class="lb-page-info" *ngIf="bookPage === bookPages.length - 1 && currentBook?.description">
+              <span class="lb-page-tag">{{ currentBook.category }}</span>
+              <div class="lb-page-title">{{ currentBook.title }}</div>
+              <div class="lb-page-desc">{{ currentBook.description }}</div>
+              <button class="lb-page-cta" (click)="navigateToProducts(); closeLookbook()">
+                Shop This Look <i class="fas fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </ng-container>
+        <div class="lb-page lb-page-empty" *ngIf="bookPages.length === 0">
+          <i class="fas fa-book-open"></i>
+          <p>No images available</p>
+        </div>
+      </div>
+
+      <button class="lb-nav lb-nav-next" (click)="nextPage()" [disabled]="bookPage >= bookPages.length - 1">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <div class="lb-footer">
+      <div class="lb-thumbs" *ngIf="bookPages.length > 1">
+        <div class="lb-thumb" *ngFor="let p of bookPages; let pi = index"
+             [class.active]="pi === bookPage" (click)="goToPage(pi)">
+          <img *ngIf="p.type !== 'video'" [src]="p.url" alt=""
+               onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=80&h=80&fit=crop'"/>
+          <div *ngIf="p.type === 'video'" class="lb-thumb-video"><i class="fas fa-play"></i></div>
+        </div>
+      </div>
+      <div class="lb-footer-right">
+        <span class="lb-page-counter"><strong>{{ bookPage + 1 }}</strong> / {{ bookPages.length }}</span>
+        <span class="lb-kbd-hint"><kbd>&larr;</kbd><kbd>&rarr;</kbd> navigate &nbsp;&middot;&nbsp; <kbd>Esc</kbd> close</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>

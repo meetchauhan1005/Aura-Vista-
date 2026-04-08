@@ -1,0 +1,73 @@
+<router-outlet></router-outlet>
+
+<!-- Global Scroll-to-Top Button -->
+<button class="scroll-top-btn" [class.visible]="showScrollTop" (click)="scrollToTop()" aria-label="Scroll to top">
+  <i class="fas fa-chevron-up"></i>
+</button>
+
+<!-- ══ MAINTENANCE MODE SCREEN ══ -->
+<div class="maint-screen" *ngIf="maintenanceMode">
+
+  <div class="maint-bg-blob maint-bg-blob--1"></div>
+  <div class="maint-bg-blob maint-bg-blob--2"></div>
+
+  <div class="maint-card">
+
+    <div class="maint-logo-wrap">
+      <img src="/logo.svg" alt="Aura Vista Furniture" class="maint-logo">
+    </div>
+
+    <div class="maint-divider"></div>
+
+    <span class="maint-eyebrow">Temporarily Unavailable</span>
+
+    <h1 class="maint-title">We're Making<br><em>Improvements</em></h1>
+
+    <p class="maint-body">
+      Our team is currently performing scheduled maintenance to bring you a better experience.
+      We'll be back up shortly — thank you for your patience.
+    </p>
+
+    <div class="maint-progress-wrap">
+      <div class="maint-progress-bar"></div>
+    </div>
+
+    <div class="maint-trust">
+      <div class="maint-trust-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Back soon
+      </div>
+      <div class="maint-trust-sep"></div>
+      <div class="maint-trust-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Your data is safe
+      </div>
+      <div class="maint-trust-sep"></div>
+      <div class="maint-trust-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/>
+        </svg>
+        Support available
+      </div>
+    </div>
+
+    <p class="maint-contact">
+      Questions? &nbsp;<a href="mailto:support@auravista.com">support&#64;auravista.com</a>
+    </p>
+
+    <div class="maint-admin-link">
+      <button class="maint-admin-btn" (click)="goToAdminLogin()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Admin Login
+      </button>
+    </div>
+
+  </div>
+</div>

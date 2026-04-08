@@ -1,0 +1,173 @@
+<div class="invoice-container">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="invoice-loading">
+    <div class="spinner"></div>
+    <p>Loading invoice...</p>
+  </div>
+
+  <!-- Not found -->
+  <div *ngIf="!loading && !invoiceData" class="invoice-not-found">
+    <i class="fas fa-file-invoice"></i>
+    <h3>Invoice Not Found</h3>
+    <p>We couldn't find the invoice for order <strong>{{ orderId }}</strong>.</p>
+    <button class="btn btn-secondary" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Back to Orders
+    </button>
+  </div>
+
+  <div class="invoice-wrapper" *ngIf="!loading && invoiceData">
+
+    <!-- Invoice Header -->
+    <div class="invoice-header">
+      <div class="company-info">
+        <div class="company-logo">
+          <img src="/logo.svg" alt="Aura Vista Furniture" class="logo-img">
+        </div>
+        <div class="company-details">
+          <p>{{ invoiceData.company.address }}</p>
+          <p>{{ invoiceData.company.city }}</p>
+          <p>{{ invoiceData.company.phone }} &nbsp;·&nbsp; {{ invoiceData.company.email }}</p>
+          <p>GSTIN: {{ invoiceData.company.gst }}</p>
+        </div>
+      </div>
+      <div class="invoice-info">
+        <h2>INVOICE</h2>
+        <div class="invoice-details">
+          <p><strong>Invoice #</strong> {{ invoiceData.invoiceNumber }}</p>
+          <p><strong>Order #</strong> {{ invoiceData.orderNumber }}</p>
+          <p><strong>Date</strong> {{ invoiceData.invoiceDate | date:'dd MMM yyyy' }}</p>
+          <p><strong>Status</strong> <span class="status-paid">{{ invoiceData.paymentStatus }}</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer & Payment Info -->
+    <div class="customer-section">
+      <div class="bill-to">
+        <h3>Bill To</h3>
+        <div class="customer-details">
+          <p><strong>{{ invoiceData.customer.name }}</strong></p>
+          <p>{{ invoiceData.customer.address }}</p>
+          <p>{{ invoiceData.customer.city }}</p>
+          <p>{{ invoiceData.customer.phone }}</p>
+          <p>{{ invoiceData.customer.email }}</p>
+        </div>
+      </div>
+      <div class="payment-info">
+        <h3>Payment Details</h3>
+        <div class="payment-details">
+          <p><strong>Method:</strong> {{ invoiceData.paymentMethod }}</p>
+          <p><strong>Status:</strong> <span class="status-paid">{{ invoiceData.paymentStatus }}</span></p>
+          <p><strong>Transaction ID:</strong></p>
+          <p class="txn-id">{{ invoiceData.transactionId }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="items-section">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item Description</th>
+            <th>HSN/SAC</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of invoiceData.items; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>
+              <div class="item-info">
+                <strong>{{ item.name }}</strong>
+                <small>{{ item.category }}</small>
+              </div>
+            </td>
+            <td>{{ item.hsn }}</td>
+            <td>{{ item.quantity }}</td>
+            <td class="price-cell">&#8377;{{ item.unitPrice | number }}</td>
+            <td class="price-cell">&#8377;{{ item.total | number }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Totals -->
+    <div class="totals-section">
+      <div class="totals-table">
+        <div class="total-row">
+          <span>Subtotal</span>
+          <span>&#8377;{{ invoiceData.subtotal | number }}</span>
+        </div>
+        <div class="total-row" *ngIf="invoiceData.discount > 0">
+          <span>Discount</span>
+          <span>−&#8377;{{ invoiceData.discount | number }}</span>
+        </div>
+        <div class="total-row" *ngIf="invoiceData.shippingCharges > 0">
+          <span>Shipping</span>
+          <span>&#8377;{{ invoiceData.shippingCharges | number }}</span>
+        </div>
+        <div class="total-row" *ngIf="invoiceData.cgst > 0">
+          <span>CGST (9%)</span>
+          <span>&#8377;{{ invoiceData.cgst | number }}</span>
+        </div>
+        <div class="total-row" *ngIf="invoiceData.sgst > 0">
+          <span>SGST (9%)</span>
+          <span>&#8377;{{ invoiceData.sgst | number }}</span>
+        </div>
+        <div class="total-row" *ngIf="invoiceData.igst > 0">
+          <span>IGST (18%)</span>
+          <span>&#8377;{{ invoiceData.igst | number }}</span>
+        </div>
+        <div class="total-row grand-total">
+          <span>Grand Total</span>
+          <span>&#8377;{{ invoiceData.grandTotal | number }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="invoice-footer">
+      <div class="terms">
+        <h4>Terms &amp; Conditions</h4>
+        <ul>
+          <li>Payment is due within 30 days of invoice date</li>
+          <li>All items are subject to availability</li>
+          <li>Delivery charges may apply for remote locations</li>
+          <li>Returns accepted within 30 days with original packaging</li>
+        </ul>
+      </div>
+      <div class="signature">
+        <div class="signature-line">
+          <p>Authorized Signature</p>
+          <div class="signature-space"></div>
+          <p><strong>{{ invoiceData.company.name }}</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brand Strip -->
+    <div class="brand-strip">
+      <span>Thank you for shopping with us</span>
+      <span class="gold-dot"></span>
+      <span>Aura Vista Furniture</span>
+      <span class="gold-dot"></span>
+      <span>{{ invoiceData.company.website || 'www.auravistafurniture.com' }}</span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="invoice-actions no-print">
+      <button class="btn btn-secondary" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i> Back to Orders
+      </button>
+      <button class="btn btn-success" (click)="downloadPDF()">
+        <i class="fas fa-download"></i> Download PDF
+      </button>
+    </div>
+
+  </div>
+</div>

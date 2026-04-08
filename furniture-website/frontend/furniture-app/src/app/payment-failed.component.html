@@ -1,0 +1,189 @@
+<app-shared-navbar
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [currentRoute]="''"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<div class="pf-page">
+
+  <!-- ── HERO ── -->
+  <section class="pf-hero">
+    <div class="pf-hero__bg">
+      <div class="pf-hero__blob pf-hero__blob--1"></div>
+      <div class="pf-hero__blob pf-hero__blob--2"></div>
+      <div class="pf-hero__blob pf-hero__blob--3"></div>
+    </div>
+
+    <div class="pf-container pf-hero__inner">
+
+      <!-- Animated failure badge -->
+      <div class="pf-badge-wrap">
+        <div class="pf-badge">
+          <div class="pf-badge__ring pf-badge__ring--1"></div>
+          <div class="pf-badge__ring pf-badge__ring--2"></div>
+          <div class="pf-badge__icon">
+            <i class="fas fa-times"></i>
+          </div>
+        </div>
+      </div>
+
+      <span class="pf-eyebrow">Transaction Failed</span>
+
+      <h1 class="pf-hero__title">Payment <em>Could Not</em><br>Be Completed</h1>
+
+      <p class="pf-hero__sub">
+        Don't worry — no amount has been deducted from your account.
+        You can retry or choose a different payment method.
+      </p>
+
+      <!-- Error pill -->
+      <div class="pf-error-pill" *ngIf="errorMessage">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <!-- Order ID pill -->
+      <div class="pf-order-pill" *ngIf="orderId">
+        <i class="fas fa-hashtag"></i>
+        <span>Order Ref: <strong>{{ orderId }}</strong></span>
+      </div>
+
+      <!-- Primary CTA -->
+      <div class="pf-hero__actions">
+        <button class="pf-btn pf-btn--primary" (click)="retryPayment()">
+          <i class="fas fa-redo"></i>
+          <span>Retry Payment</span>
+          <i class="fas fa-arrow-right pf-btn__arrow"></i>
+        </button>
+        <button class="pf-btn pf-btn--ghost" (click)="continueShopping()">
+          <i class="fas fa-shopping-bag"></i>
+          <span>Continue Shopping</span>
+        </button>
+        <button class="pf-btn pf-btn--ghost" (click)="goHome()">
+          <i class="fas fa-home"></i>
+          <span>Back to Home</span>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── BODY ── -->
+  <section class="pf-body">
+    <div class="pf-container pf-body__grid">
+
+      <!-- LEFT: Why it failed -->
+      <div class="pf-reasons">
+        <span class="pf-section-eyebrow">Common Causes</span>
+        <h2 class="pf-section-title">Why Did This Happen?</h2>
+        <p class="pf-section-sub">Here are the most common reasons a payment fails:</p>
+
+        <ul class="pf-reason-list">
+          <li class="pf-reason" *ngFor="let r of reasons">
+            <div class="pf-reason__icon">
+              <i [class]="r.icon"></i>
+            </div>
+            <div class="pf-reason__text">
+              <strong>{{ r.title }}</strong>
+              <span>{{ r.desc }}</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- RIGHT: What to do next -->
+      <div class="pf-next">
+        <span class="pf-section-eyebrow">Next Steps</span>
+        <h2 class="pf-section-title">What Can You Do?</h2>
+
+        <div class="pf-steps">
+          <div class="pf-step">
+            <div class="pf-step__num">01</div>
+            <div class="pf-step__content">
+              <strong>Check your card details</strong>
+              <span>Ensure the card number, expiry date, and CVV are correct.</span>
+            </div>
+          </div>
+          <div class="pf-step">
+            <div class="pf-step__num">02</div>
+            <div class="pf-step__content">
+              <strong>Try a different payment method</strong>
+              <span>Use UPI, Net Banking, or a different card.</span>
+            </div>
+          </div>
+          <div class="pf-step">
+            <div class="pf-step__num">03</div>
+            <div class="pf-step__content">
+              <strong>Contact your bank</strong>
+              <span>Your bank may have blocked the transaction. Call them to allow it.</span>
+            </div>
+          </div>
+          <div class="pf-step">
+            <div class="pf-step__num">04</div>
+            <div class="pf-step__content">
+              <strong>Reach out to support</strong>
+              <span>Our team is available Mon–Sat 9 AM–8 PM to help you.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action cards -->
+        <div class="pf-action-cards">
+          <button class="pf-action-card pf-action-card--primary" (click)="retryPayment()">
+            <div class="pf-action-card__icon"><i class="fas fa-redo"></i></div>
+            <div class="pf-action-card__text">
+              <strong>Retry Payment</strong>
+              <span>Go back to checkout</span>
+            </div>
+            <i class="fas fa-chevron-right pf-action-card__arrow"></i>
+          </button>
+
+          <button class="pf-action-card pf-action-card--shop" (click)="continueShopping()">
+            <div class="pf-action-card__icon"><i class="fas fa-shopping-bag"></i></div>
+            <div class="pf-action-card__text">
+              <strong>Continue Shopping</strong>
+              <span>Browse our product catalog</span>
+            </div>
+            <i class="fas fa-chevron-right pf-action-card__arrow"></i>
+          </button>
+
+          <button class="pf-action-card" (click)="goOrders()">
+            <div class="pf-action-card__icon"><i class="fas fa-box"></i></div>
+            <div class="pf-action-card__text">
+              <strong>My Orders</strong>
+              <span>View your order history</span>
+            </div>
+            <i class="fas fa-chevron-right pf-action-card__arrow"></i>
+          </button>
+
+          <button class="pf-action-card" (click)="goSupport()">
+            <div class="pf-action-card__icon"><i class="fas fa-headset"></i></div>
+            <div class="pf-action-card__text">
+              <strong>Contact Support</strong>
+              <span>We're here to help</span>
+            </div>
+            <i class="fas fa-chevron-right pf-action-card__arrow"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── BOTTOM STRIP ── -->
+  <section class="pf-strip">
+    <div class="pf-container pf-strip__inner">
+      <div class="pf-strip__text">
+        <i class="fas fa-shield-alt pf-strip__icon"></i>
+        <span>Your payment information is <strong>100% secure</strong>. No amount was deducted.</span>
+      </div>
+      <button class="pf-strip__link" (click)="goSupport()">
+        Need Help? <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<app-shared-footer></app-shared-footer>

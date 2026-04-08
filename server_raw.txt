@@ -1,0 +1,1878 @@
+﻿require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Multer configuration for file uploads
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, 'uploads/')
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + '-' + file.originalname)
+  }
+});
+
+const upload = multer({ storage: storage });
+
+// Middleware
+app.use(cors());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
+app.use('/uploads', express.static('uploads'));
+
+// MongoDB connection
+mongoose.connect(process.env.MONGO_URI, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+  serverSelectionTimeoutMS: 5000,
+  socketTimeoutMS: 45000,
+}).catch(err => {
+  console.error('MongoDB connection error:', err.message);
+  console.log('Server will continue running without database connection');
+});
+
+const db = mongoose.connection;
+db.on('error', (err) => {
+  console.error('MongoDB error:', err.message);
+});
+db.once('open', () => {
+  console.log('Connected to MongoDB database: Minor');
+});
+
+// OTP Schema for password reset
+const otpSchema = new mongoose.Schema({
+  email: { type: String, required: true },
+  otp: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now, expires: 600 }, // auto-delete after 10 min
+  expiresAt: { type: Date, required: true },
+  used: { type: Boolean, default: false },
+  attempts: { type: Number, default: 0 }
+});
+
+const OTP = mongoose.model('OTP', otpSchema);
+
+// User Schema
+const userSchema = new mongoose.Schema({
+  fullname: { type: String, default: '' },
+  email: { type: String, required: true, unique: true },
+  phoneno: { type: String, default: '' },
+  password: { type: String, required: true },
+  googleId: { type: String, default: '' },
+  emailVerified: { type: Boolean, default: false },
+  verificationToken: { type: String },
+  verificationTokenExpiry: { type: Date },
+  profileImage: { type: String, default: '' },
+  dateOfBirth: { type: Date },
+  address: { type: String, default: '' },
+  lastPasswordChange: { type: Date, default: Date.now },
+  failedLoginAttempts: { type: Number, default: 0 },
+  accountLocked: { type: Boolean, default: false },
+  lockUntil: Date,
+  isDeleted: { type: Boolean, default: false },
+  deletedAt: { type: Date },
+  settings: {
+    notifications: {
+      emailNotifications: { type: Boolean, default: true },
+      smsNotifications: { type: Boolean, default: false },
+      pushNotifications: { type: Boolean, default: true },
+      orderUpdates: { type: Boolean, default: true },
+      promotionalEmails: { type: Boolean, default: false },
+      weeklyNewsletter: { type: Boolean, default: true },
+      priceAlerts: { type: Boolean, default: true }
+    },
+    privacy: {
+      profileVisibility: { type: String, default: 'public' },
+      showOnlineStatus: { type: Boolean, default: true },
+      allowDataCollection: { type: Boolean, default: false },
+      shareWithPartners: { type: Boolean, default: false },
+      twoFactorAuth: { type: Boolean, default: false }
+    },
+    app: {
+      theme: { type: String, default: 'light' },
+      language: { type: String, default: 'en' },
+      currency: { type: String, default: 'USD' },
+      timezone: { type: String, default: 'UTC' },
+      autoSave: { type: Boolean, default: true },
+      soundEffects: { type: Boolean, default: true }
+    },
+    security: {
+      loginAlerts: { type: Boolean, default: true },
+      sessionTimeout: { type: Number, default: 30 }
+    }
+  },
+  createdAt: { type: Date, default: Date.now }
+});
+
+const User = mongoose.model('User', userSchema);
+
+// Furniture Schema
+const furnitureSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  category: { type: String, required: true },
+  price: { type: Number, required: true },
+  originalPrice: { type: Number, default: 0 },
+  discount: { type: Number, default: 0 },
+  description: String,
+  image: String,
+  media: { type: mongoose.Schema.Types.Mixed, default: [] },
+  sku: String,
+  brand: String,
+  weight: String,
+  dimensions: String,
+  material: String,
+  color: String,
+  warranty: String,
+  stock: { type: Number, default: 0 },
+  inStock: { type: Boolean, default: true },
+  featured: { type: Boolean, default: false },
+  imageUrl: String,
+  productReviews: { type: Array, default: [] }
+}, { strict: false });
+
+// Order Schema
+const orderSchema = new mongoose.Schema({
+  orderId: { type: String, required: true, unique: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  customerName: { type: String, required: true },
+  customerEmail: { type: String },
+  orderDate: { type: Date, default: Date.now },
+  deliveredDate: { type: Date },
+  status: { type: String, enum: ['pending', 'processing', 'shipped', 'delivered', 'completed', 'cancelled'], default: 'pending' },
+  returnEligible: { type: Boolean, default: false },
+  total: { type: Number, required: true },
+  items: [{
+    productId: mongoose.Schema.Types.Mixed,
+    name: String,
+    category: String,
+    price: Number,
+    quantity: Number,
+    image: String
+  }],
+  returns: [{
+    returnId: String,
+    itemId: String,
+    reason: String,
+    description: String,
+    status: { type: String, enum: ['requested', 'approved', 'rejected', 'completed'], default: 'requested' },
+    requestDate: Date,
+    approvedDate: Date,
+    completedDate: Date
+  }],
+  shippingAddress: String,
+  paymentMethod: String,
+  createdAt: { type: Date, default: Date.now }
+});
+
+const Order = mongoose.model('Order', orderSchema);
+
+const Furniture = mongoose.model('Furniture', furnitureSchema);
+
+// Coupon Schema
+const couponSchema = new mongoose.Schema({
+  code: { type: String, required: true, unique: true, uppercase: true },
+  description: { type: String, required: true },
+  discountType: { type: String, enum: ['percentage', 'fixed'], required: true },
+  discountValue: { type: Number, required: true },
+  minPurchase: { type: Number, default: 0 },
+  maxDiscount: { type: Number },
+  validFrom: { type: Date, required: true },
+  validUntil: { type: Date, required: true },
+  usageLimit: { type: Number, default: null },
+  usedCount: { type: Number, default: 0 },
+  isActive: { type: Boolean, default: true },
+  applicableProducts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Furniture' }],
+  applicableCategories: [String],
+  createdAt: { type: Date, default: Date.now }
+});
+
+const Coupon = mongoose.model('Coupon', couponSchema);
+
+// Review Schema
+const reviewSchema = new mongoose.Schema({
+  productId:   { type: mongoose.Schema.Types.ObjectId, ref: 'Furniture', required: true },
+  productName: { type: String },
+  customer:    { type: String, required: true },
+  userId:      { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  rating:      { type: Number, required: true, min: 1, max: 5 },
+  text:        { type: String, required: true },
+  status:      { type: String, enum: ['Pending','Approved','Rejected','Featured'], default: 'Pending' },
+  date:        { type: Date, default: Date.now }
+});
+const Review = mongoose.model('Review', reviewSchema);
+
+// Category Schema
+const categorySchema = new mongoose.Schema({
+  name:        { type: String, required: true },
+  slug:        { type: String, required: true, unique: true },
+  parent:      { type: mongoose.Schema.Types.ObjectId, ref: 'Category', default: null },
+  description: { type: String, default: '' },
+  status:      { type: String, enum: ['Active','Inactive'], default: 'Active' },
+  createdAt:   { type: Date, default: Date.now }
+});
+const Category = mongoose.model('Category', categorySchema);
+
+// Campaign Schema
+const campaignSchema = new mongoose.Schema({
+  name:        { type: String, required: true },
+  type:        { type: String, required: true },
+  status:      { type: String, enum: ['Active','Scheduled','Ended','Draft'], default: 'Draft' },
+  budget:      { type: Number, default: 0 },
+  spent:       { type: Number, default: 0 },
+  reach:       { type: Number, default: 0 },
+  conversions: { type: Number, default: 0 },
+  start:       { type: Date },
+  end:         { type: Date },
+  createdAt:   { type: Date, default: Date.now }
+});
+const Campaign = mongoose.model('Campaign', campaignSchema);
+
+// Promotion Schema
+const promotionSchema = new mongoose.Schema({
+  name:    { type: String, required: true },
+  type:    { type: String, required: true },
+  status:  { type: String, enum: ['Active','Scheduled','Ended'], default: 'Active' },
+  applies: { type: String, default: 'All Products' },
+  start:   { type: Date },
+  end:     { type: Date },
+  createdAt: { type: Date, default: Date.now }
+});
+const Promotion = mongoose.model('Promotion', promotionSchema);
+
+// Subscriber Schema
+const subscriberSchema = new mongoose.Schema({
+  email:  { type: String, required: true, unique: true },
+  name:   { type: String, default: '' },
+  status: { type: String, enum: ['Subscribed','Unsubscribed'], default: 'Subscribed' },
+  tags:   [{ type: String }],
+  joined: { type: Date, default: Date.now }
+});
+const Subscriber = mongoose.model('Subscriber', subscriberSchema);
+
+// ShippingZone Schema
+const shippingZoneSchema = new mongoose.Schema({
+  name:    { type: String, required: true },
+  regions: [{ type: String }],
+  methods: [{
+    name:    String,
+    carrier: String,
+    rate:    { type: Number, default: 0 },
+    minDays: { type: Number, default: 1 },
+    maxDays: { type: Number, default: 7 },
+    enabled: { type: Boolean, default: true }
+  }],
+  createdAt: { type: Date, default: Date.now }
+});
+const ShippingZone = mongoose.model('ShippingZone', shippingZoneSchema);
+
+// MediaFile Schema
+const mediaFileSchema = new mongoose.Schema({
+  name:     { type: String, required: true },
+  type:     { type: String, enum: ['image','video'], default: 'image' },
+  url:      { type: String, required: true },
+  size:     { type: String },
+  uploadedAt: { type: Date, default: Date.now }
+});
+const MediaFile = mongoose.model('MediaFile', mediaFileSchema);
+
+// AdminLog Schema
+const adminLogSchema = new mongoose.Schema({
+  user:   { type: String, default: 'Admin User' },
+  action: { type: String, required: true },
+  type:   { type: String, enum: ['Auth','Order','Product','Settings','User'], default: 'Settings' },
+  ip:     { type: String, default: 'System' },
+  level:  { type: String, enum: ['info','success','warning','error'], default: 'info' },
+  time:   { type: Date, default: Date.now }
+});
+const AdminLog = mongoose.model('AdminLog', adminLogSchema);
+
+// Notification Schema
+const notificationSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  body:  { type: String, required: true },
+  type:  { type: String, enum: ['Orders','Stock','System'], default: 'System' },
+  icon:  { type: String, default: 'system' },
+  read:  { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now }
+});
+const Notification = mongoose.model('Notification', notificationSchema);
+
+// Banner Schema
+const bannerSchema = new mongoose.Schema({
+  name:     { type: String, required: true },
+  type:     { type: String, enum: ['Hero','Promotional','Slider','Category'], default: 'Hero' },
+  status:   { type: String, enum: ['Active','Scheduled','Inactive'], default: 'Active' },
+  position: { type: String, default: 'Homepage Hero' },
+  imageUrl: { type: String, default: '' },
+  colour:   { type: String, default: '#8B5E3C' },
+  link:     { type: String, default: '' },
+  updatedAt: { type: Date, default: Date.now }
+});
+const Banner = mongoose.model('Banner', bannerSchema);
+
+// SiteSettings Schema
+const siteSettingsSchema = new mongoose.Schema({
+  key:   { type: String, required: true, unique: true },
+  value: { type: mongoose.Schema.Types.Mixed, required: true },
+  updatedAt: { type: Date, default: Date.now }
+});
+const SiteSettings = mongoose.model('SiteSettings', siteSettingsSchema);
+
+const transporter = nodemailer.createTransport({
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  }
+});
+
+// Verify SMTP connection on startup
+transporter.verify((err) => {
+  if (err) console.error('SMTP connection failed:', err.message);
+  else console.log('SMTP ready — emails will be delivered via', process.env.EMAIL_USER);
+});
+
+// Rate limiting for password reset
+const resetAttempts = new Map();
+
+function checkRateLimit(email, maxAttempts = 3, windowMs = 15 * 60 * 1000) {
+  const now = Date.now();
+  const attempts = resetAttempts.get(email) || [];
+  
+  // Remove old attempts outside the window
+  const recentAttempts = attempts.filter(time => now - time < windowMs);
+  
+  if (recentAttempts.length >= maxAttempts) {
+    return false;
+  }
+  
+  recentAttempts.push(now);
+  resetAttempts.set(email, recentAttempts);
+  return true;
+}
+
+// Password strength validation
+function validatePasswordStrength(password) {
+  const minLength = 8;
+  const hasUpperCase = /[A-Z]/.test(password);
+  const hasLowerCase = /[a-z]/.test(password);
+  const hasNumbers = /\d/.test(password);
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+  
+  const errors = [];
+  
+  if (password.length < minLength) {
+    errors.push(`Password must be at least ${minLength} characters long`);
+  }
+  if (!hasUpperCase) {
+    errors.push('Password must contain at least one uppercase letter');
+  }
+  if (!hasLowerCase) {
+    errors.push('Password must contain at least one lowercase letter');
+  }
+  if (!hasNumbers) {
+    errors.push('Password must contain at least one number');
+  }
+  if (!hasSpecialChar) {
+    errors.push('Password must contain at least one special character');
+  }
+  
+  // Check for common weak patterns
+  const commonPatterns = [
+    /^(.)\1+$/, // All same character
+    /^(012|123|234|345|456|567|678|789|890|abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm|lmn|mno|nop|opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)/i,
+    /^(password|123456|qwerty|admin|letmein|welcome|monkey|dragon)/i
+  ];
+  
+  for (const pattern of commonPatterns) {
+    if (pattern.test(password)) {
+      errors.push('Password is too common or predictable');
+      break;
+    }
+  }
+  
+  return {
+    isValid: errors.length === 0,
+    errors
+  };
+}
+
+// User Routes
+app.post('/api/register', async (req, res) => {
+  try {
+    const { fullname, email, phoneno, password } = req.body;
+    
+    const passwordValidation = validatePasswordStrength(password);
+    if (!passwordValidation.isValid) {
+      return res.status(400).json({ message: 'Password does not meet security requirements', errors: passwordValidation.errors });
+    }
+    
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: 'User already exists with this email' });
+    }
+    
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    const verificationTokenExpiry = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
+    
+    const user = new User({
+      fullname, email, phoneno,
+      password: hashedPassword,
+      emailVerified: true,   // auto-verify so forgot-password works immediately
+      verificationToken: null,
+      verificationTokenExpiry: null
+    });
+    
+    const savedUser = await user.save();
+    
+    // Send welcome email (no verification gate)
+    const emailHtml = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">
+        <div style="background:linear-gradient(135deg,#8B5E3C,#5C3D2E);padding:30px;text-align:center;color:white;border-radius:8px 8px 0 0">
+          <h1 style="margin:0;font-size:24px">Welcome to Aura Vista!</h1>
+          <p style="margin:8px 0 0;opacity:.85">Aura Vista Furniture</p>
+        </div>
+        <div style="padding:30px;background:#fafafa;border:1px solid #eee;border-radius:0 0 8px 8px">
+          <p>Hello <strong>${fullname}</strong>,</p>
+          <p>Your account has been created successfully. You can now log in and start shopping.</p>
+          <div style="text-align:center;margin:30px 0">
+            <a href="${process.env.FRONTEND_URL}/login" style="background:linear-gradient(135deg,#8B5E3C,#5C3D2E);color:white;padding:14px 32px;text-decoration:none;border-radius:6px;font-weight:bold;display:inline-block">Login to Your Account</a>
+          </div>
+          <p style="color:#666;font-size:13px">If you did not create this account, please ignore this email.</p>
+        </div>
+      </div>`;
+    
+    try {
+      await transporter.sendMail({
+        from: process.env.EMAIL_FROM,
+        to: email,
+        subject: 'Welcome to Aura Vista Furniture!',
+        html: emailHtml
+      });
+    } catch (emailErr) {
+      console.error('Welcome email failed:', emailErr.message);
+    }
+    
+    res.status(201).json({ 
+      message: 'Registration successful! You can now log in.',
+      requiresVerification: false,
+      user: { id: savedUser._id, fullname: savedUser.fullname, email: savedUser.email }
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Verify Email Route
+app.get('/api/verify-email', async (req, res) => {
+  try {
+    const { token } = req.query;
+    if (!token) return res.status(400).json({ message: 'Verification token is required' });
+    
+    const user = await User.findOne({
+      verificationToken: token,
+      verificationTokenExpiry: { $gt: new Date() }
+    });
+    
+    if (!user) {
+      return res.status(400).json({ message: 'Invalid or expired verification link. Please request a new one.' });
+    }
+    
+    user.emailVerified = true;
+    user.verificationToken = undefined;
+    user.verificationTokenExpiry = undefined;
+    await user.save();
+    
+    res.json({ message: 'Email verified successfully! You can now log in.', success: true });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Resend Verification Email Route
+app.post('/api/resend-verification', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!checkRateLimit(email + '_verify', 3, 10 * 60 * 1000)) {
+      return res.status(429).json({ message: 'Too many requests. Please wait before trying again.' });
+    }
+    
+    const user = await User.findOne({ email });
+    if (!user || user.emailVerified) {
+      return res.json({ message: 'If this email exists and is unverified, a new link has been sent.' });
+    }
+    
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    user.verificationToken = verificationToken;
+    user.verificationTokenExpiry = new Date(Date.now() + 30 * 60 * 1000);
+    await user.save();
+    
+    const verifyURL = `${process.env.FRONTEND_URL}/verify-email?token=${verificationToken}`;
+    const emailHtml = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">
+        <div style="background:linear-gradient(135deg,#8B5E3C,#5C3D2E);padding:30px;text-align:center;color:white;border-radius:8px 8px 0 0">
+          <h1 style="margin:0;font-size:24px">Verify Your Email</h1>
+        </div>
+        <div style="padding:30px;background:#fafafa;border:1px solid #eee">
+          <p>Hello <strong>${user.fullname}</strong>,</p>
+          <p>Here is your new email verification link:</p>
+          <div style="text-align:center;margin:30px 0">
+            <a href="${verifyURL}" style="background:linear-gradient(135deg,#8B5E3C,#5C3D2E);color:white;padding:14px 32px;text-decoration:none;border-radius:6px;font-weight:bold;display:inline-block">Verify Email Address</a>
+          </div>
+          <p style="color:#666;font-size:13px">This link expires in <strong>30 minutes</strong>.</p>
+        </div>
+      </div>`;
+    
+    try {
+      await transporter.sendMail({
+        from: process.env.EMAIL_FROM || `"Aura Vista Furniture" <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: 'New Verification Link — Aura Vista Furniture',
+        html: emailHtml
+      });
+    } catch (emailErr) {
+      console.error('Resend verification email failed:', emailErr.message);
+    }
+    
+    res.json({ message: 'A new verification link has been sent to your email.' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.post('/api/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    
+    // Find user
+    const user = await User.findOne({ email });
+    if (!user || user.isDeleted) {
+      return res.status(400).json({ message: 'Invalid email or password' });
+    }
+    
+    // Check if account is locked
+    if (user.accountLocked && user.lockUntil && user.lockUntil > Date.now()) {
+      return res.status(423).json({ 
+        message: 'Account is temporarily locked due to too many failed login attempts',
+        lockUntil: user.lockUntil
+      });
+    }
+    
+    // Check email verification
+    if (!user.emailVerified) {
+      return res.status(403).json({ 
+        message: 'Please verify your email address before logging in.',
+        requiresVerification: true,
+        email: user.email
+      });
+    }
+    
+    // Check password
+    const isValidPassword = await bcrypt.compare(password, user.password);
+    if (!isValidPassword) {
+      // Increment failed attempts
+      user.failedLoginAttempts = (user.failedLoginAttempts || 0) + 1;
+      
+      if (user.failedLoginAttempts >= 5) {
+        user.accountLocked = true;
+        user.lockUntil = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
+      }
+      
+      await user.save();
+      return res.status(400).json({ message: 'Invalid email or password' });
+    }
+    
+    // Reset failed attempts on successful login
+    if (user.failedLoginAttempts > 0) {
+      user.failedLoginAttempts = 0;
+      user.accountLocked = false;
+      user.lockUntil = undefined;
+      await user.save();
+    }
+    
+    // Generate JWT token
+    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '24h' });
+    
+    res.json({
+      message: 'Login successful',
+      token,
+      user: {
+        id: user._id,
+        fullname: user.fullname,
+        email: user.email,
+        phoneno: user.phoneno || '',
+        dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString().split('T')[0] : '',
+        address: user.address || '',
+        profileImage: user.profileImage || ''
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Send OTP for password reset
+app.post('/api/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ message: 'Email is required' });
+
+    // Rate limiting: max 3 OTP requests per 15 min per email
+    if (!checkRateLimit(email)) {
+      return res.status(429).json({ message: 'Too many requests. Please wait 15 minutes before trying again.' });
+    }
+
+    const user = await User.findOne({ email, isDeleted: { $ne: true } });
+    // Always respond the same way to prevent email enumeration
+    if (!user) {
+      return res.json({ message: 'If an account with that email exists, an OTP has been sent.' });
+    }
+
+    // Delete any existing unused OTPs for this email
+    await OTP.deleteMany({ email });
+
+    // Generate 6-digit OTP
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const hashedOtp = crypto.createHash('sha256').update(otpCode).digest('hex');
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    await OTP.create({ email, otp: hashedOtp, expiresAt });
+
+    const emailHtml = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">
+        <div style="background:linear-gradient(135deg,#8B5E3C,#5C3D2E);padding:30px;text-align:center;color:white;border-radius:8px 8px 0 0">
+          <h1 style="margin:0;font-size:24px">Password Reset OTP</h1>
+          <p style="margin:8px 0 0;opacity:.85">Aura Vista Furniture</p>
+        </div>
+        <div style="padding:30px;background:#fafafa;border:1px solid #eee;border-radius:0 0 8px 8px">
+          <p>Hello <strong>${user.fullname}</strong>,</p>
+          <p>Your password reset verification code is:</p>
+          <div style="text-align:center;margin:30px 0">
+            <div style="display:inline-block;background:#f3f4f6;border:2px dashed #8B5E3C;border-radius:12px;padding:20px 40px">
+              <span style="font-size:36px;font-weight:700;letter-spacing:10px;color:#8B5E3C">${otpCode}</span>
+            </div>
+          </div>
+          <p style="color:#666;font-size:13px">This code will expire in <strong>10 minutes</strong>.</p>
+          <p style="color:#666;font-size:13px">If you did not request a password reset, please ignore this email.</p>
+          <hr style="border:none;border-top:1px solid #ddd;margin:20px 0">
+          <p style="font-size:11px;color:#999">Do not share this code with anyone. Aura Vista Furniture will never ask for your OTP.</p>
+        </div>
+      </div>`;
+
+    try {
+      await transporter.sendMail({
+        from: process.env.EMAIL_FROM || `"Aura Vista Furniture" <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: 'Password Reset OTP — Aura Vista Furniture',
+        html: emailHtml
+      });
+    } catch (emailErr) {
+      console.error('OTP email failed:', emailErr.message);
+      return res.status(500).json({ message: 'Failed to send OTP email. Please try again.' });
+    }
+
+    console.log(`OTP sent to ${email}`);
+    res.json({ message: 'If an account with that email exists, an OTP has been sent.' });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Verify OTP
+app.post('/api/verify-otp', async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    if (!email || !otp) return res.status(400).json({ message: 'Email and OTP are required' });
+
+    const otpRecord = await OTP.findOne({ email, used: false });
+    if (!otpRecord) {
+      return res.status(400).json({ message: 'Invalid or expired OTP. Please request a new one.' });
+    }
+
+    // Check expiry
+    if (new Date() > otpRecord.expiresAt) {
+      await OTP.deleteOne({ _id: otpRecord._id });
+      return res.status(400).json({ message: 'OTP has expired. Please request a new one.' });
+    }
+
+    // Max 5 attempts
+    if (otpRecord.attempts >= 5) {
+      await OTP.deleteOne({ _id: otpRecord._id });
+      return res.status(429).json({ message: 'Too many incorrect attempts. Please request a new OTP.' });
+    }
+
+    const hashedInput = crypto.createHash('sha256').update(otp.trim()).digest('hex');
+    if (hashedInput !== otpRecord.otp) {
+      otpRecord.attempts += 1;
+      await otpRecord.save();
+      const remaining = 5 - otpRecord.attempts;
+      return res.status(400).json({ message: `Invalid OTP. ${remaining} attempt(s) remaining.` });
+    }
+
+    // Mark OTP as verified (not yet used — will be consumed on password reset)
+    otpRecord.used = true;
+    await otpRecord.save();
+
+    res.json({ message: 'OTP verified successfully.', verified: true });
+  } catch (error) {
+    console.error('OTP verification error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Reset Password (after OTP verification)
+app.post('/api/reset-password', async (req, res) => {
+  try {
+    const { email, otp, password, confirmPassword } = req.body;
+
+    if (!email || !otp || !password || !confirmPassword) {
+      return res.status(400).json({ message: 'All fields are required' });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: 'Passwords do not match' });
+    }
+
+    const passwordValidation = validatePasswordStrength(password);
+    if (!passwordValidation.isValid) {
+      return res.status(400).json({ message: passwordValidation.errors[0] });
+    }
+
+    // Re-verify OTP (must be marked used=true from verify-otp step)
+    const otpRecord = await OTP.findOne({ email, used: true });
+    if (!otpRecord) {
+      return res.status(400).json({ message: 'OTP not verified. Please complete OTP verification first.' });
+    }
+
+    if (new Date() > otpRecord.expiresAt) {
+      await OTP.deleteOne({ _id: otpRecord._id });
+      return res.status(400).json({ message: 'OTP session expired. Please start over.' });
+    }
+
+    const hashedInput = crypto.createHash('sha256').update(otp.trim()).digest('hex');
+    if (hashedInput !== otpRecord.otp) {
+      return res.status(400).json({ message: 'Invalid OTP.' });
+    }
+
+    const user = await User.findOne({ email, isDeleted: { $ne: true } });
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+    await User.findByIdAndUpdate(user._id, {
+      password: hashedPassword,
+      lastPasswordChange: new Date(),
+      failedLoginAttempts: 0,
+      accountLocked: false,
+      lockUntil: undefined
+    });
+
+    // Consume OTP
+    await OTP.deleteOne({ _id: otpRecord._id });
+
+    console.log(`Password reset successful for ${email}`);
+    res.json({ message: 'Password has been reset successfully.', success: true });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Change Password Route (for logged-in users)
+app.post('/api/change-password', async (req, res) => {
+  try {
+    const { currentPassword, newPassword, userId, timestamp } = req.body;
+    
+    // Validate input
+    if (!currentPassword || !newPassword || !userId) {
+      return res.status(400).json({ message: 'All fields are required' });
+    }
+    
+    // Validate new password strength
+    const passwordValidation = validatePasswordStrength(newPassword);
+    if (!passwordValidation.isValid) {
+      return res.status(400).json({ 
+        message: 'New password does not meet security requirements',
+        errors: passwordValidation.errors
+      });
+    }
+    
+    // Find user
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    
+    // Verify current password
+    const isValidPassword = await bcrypt.compare(currentPassword, user.password);
+    if (!isValidPassword) {
+      return res.status(400).json({ message: 'Current password is incorrect' });
+    }
+    
+    // Check if new password is different from current
+    const isSamePassword = await bcrypt.compare(newPassword, user.password);
+    if (isSamePassword) {
+      return res.status(400).json({ message: 'New password must be different from current password' });
+    }
+    
+    // Hash new password
+    const hashedNewPassword = await bcrypt.hash(newPassword, 12);
+    
+    // Update password
+    await User.findByIdAndUpdate(userId, {
+      password: hashedNewPassword,
+      lastPasswordChange: new Date()
+    });
+    
+    // Invalidate any OTPs for this user
+    await OTP.deleteMany({ email: (await User.findById(userId))?.email });
+    
+    res.json({ message: 'Password changed successfully' });
+    
+  } catch (error) {
+    console.error('Change password error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Order Routes
+app.post('/api/orders', async (req, res) => {
+  try {
+    const orderData = req.body;
+    console.log('Creating new order:', orderData.orderId);
+    const order = new Order(orderData);
+    const savedOrder = await order.save();
+    
+    // Update product stock when order is confirmed
+    if (orderData.items && orderData.items.length > 0) {
+      for (const item of orderData.items) {
+        if (item.productId) {
+          await Furniture.findByIdAndUpdate(item.productId, {
+            $inc: { stock: -item.quantity }
+          });
+          
+          // Update inStock status if stock reaches 0
+          const product = await Furniture.findById(item.productId);
+          if (product && product.stock <= 0) {
+            await Furniture.findByIdAndUpdate(item.productId, { inStock: false });
+          }
+        }
+      }
+    }
+    
+    console.log('Order saved successfully:', savedOrder.orderId);
+
+    // Auto-create notification for new order
+    try {
+      await Notification.create({
+        title: 'New Order Received',
+        body: `Order ${savedOrder.orderId} placed by ${savedOrder.customerName} for ₹${(savedOrder.total||0).toLocaleString('en-IN')}.`,
+        type: 'Orders', icon: 'order'
+      });
+      await AdminLog.create({ action: `New order ${savedOrder.orderId} created`, type: 'Order', level: 'info' });
+    } catch (_) {}
+
+    // Check for low stock after order
+    try {
+      for (const item of (orderData.items || [])) {
+        if (item.productId) {
+          const prod = await Furniture.findById(item.productId);
+          if (prod && prod.stock > 0 && prod.stock <= 5) {
+            await Notification.create({
+              title: 'Low Stock Alert',
+              body: `${prod.name} has only ${prod.stock} unit(s) remaining.`,
+              type: 'Stock', icon: 'stock'
+            });
+          }
+        }
+      }
+    } catch (_) {}
+
+    res.status(201).json({ message: 'Order created successfully', order: savedOrder });
+  } catch (error) {
+    console.error('Order creation error:', error);
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get('/api/orders/:userId', async (req, res) => {
+  try {
+    let mongoId = req.params.userId;
+    if (!isValidObjectId(mongoId)) {
+      const user = await User.findOne({ googleId: mongoId });
+      if (!user) return res.json([]);
+      mongoId = user._id;
+    }
+    const orders = await Order.find({ userId: mongoId }).sort({ orderDate: -1 });
+    res.json(orders);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Update order status and handle stock
+app.put('/api/orders/:orderId/status', async (req, res) => {
+  try {
+    const { status } = req.body;
+    const order = await Order.findOne({ orderId: req.params.orderId });
+    
+    if (!order) {
+      return res.status(404).json({ message: 'Order not found' });
+    }
+    
+    const oldStatus = order.status;
+    order.status = status;
+    
+    // Set delivered date when status changes to delivered
+    if (status === 'delivered' && oldStatus !== 'delivered') {
+      order.deliveredDate = new Date();
+      order.returnEligible = true;
+    }
+    
+    await order.save();
+    res.json({ message: 'Order status updated', order });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Return request route
+app.post('/api/orders/:orderId/return', async (req, res) => {
+  try {
+    const { itemId, reason, description } = req.body;
+    const order = await Order.findOne({ orderId: req.params.orderId });
+    
+    if (!order) {
+      return res.status(404).json({ message: 'Order not found' });
+    }
+    
+    // Check if order is eligible for return
+    if (order.status !== 'delivered') {
+      return res.status(400).json({ message: 'Only delivered orders can be returned' });
+    }
+    
+    const deliveredDate = new Date(order.deliveredDate || order.orderDate);
+    const daysSinceDelivery = Math.floor((Date.now() - deliveredDate.getTime()) / (1000 * 3600 * 24));
+    
+    if (daysSinceDelivery > 7) {
+      return res.status(400).json({ message: 'Return period has expired (7 days)' });
+    }
+    
+    // Create return request
+    const returnId = `RET${Date.now()}`;
+    const returnRequest = {
+      returnId,
+      orderId: order.orderId,
+      itemId,
+      reason,
+      description,
+      status: 'requested',
+      requestDate: new Date()
+    };
+    
+    // Add return request to order
+    if (!order.returns) order.returns = [];
+    order.returns.push(returnRequest);
+    await order.save();
+    
+    res.json({ message: 'Return request submitted successfully', returnId, returnRequest });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Process return and restore stock
+app.put('/api/returns/:returnId/approve', async (req, res) => {
+  try {
+    const order = await Order.findOne({ 'returns.returnId': req.params.returnId });
+    
+    if (!order) {
+      return res.status(404).json({ message: 'Return request not found' });
+    }
+    
+    const returnRequest = order.returns.find(r => r.returnId === req.params.returnId);
+    returnRequest.status = 'approved';
+    returnRequest.approvedDate = new Date();
+    
+    // Restore stock for returned item
+    const item = order.items.find(i => i._id.toString() === returnRequest.itemId);
+    if (item && item.productId) {
+      await Furniture.findByIdAndUpdate(item.productId, {
+        $inc: { stock: item.quantity },
+        inStock: true
+      });
+    }
+    
+    // Change order status to completed after return is approved
+    order.status = 'completed';
+    
+    await order.save();
+    res.json({ message: 'Return approved and stock restored', returnRequest });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Reject return request
+app.put('/api/returns/:returnId/reject', async (req, res) => {
+  try {
+    const order = await Order.findOne({ 'returns.returnId': req.params.returnId });
+    
+    if (!order) {
+      return res.status(404).json({ message: 'Return request not found' });
+    }
+    
+    const returnRequest = order.returns.find(r => r.returnId === req.params.returnId);
+    returnRequest.status = 'rejected';
+    
+    await order.save();
+    res.json({ message: 'Return request rejected', returnRequest });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Admin API Routes
+app.get('/api/admin/stats', async (req, res) => {
+  try {
+    const totalUsers = await User.countDocuments();
+    const totalProducts = await Furniture.countDocuments();
+    const totalOrders = await Order.countDocuments();
+    const totalRevenue = await Order.aggregate([
+      { $match: { status: 'completed' } },
+      { $group: { _id: null, total: { $sum: '$total' } } }
+    ]);
+    
+    res.json({
+      users: totalUsers,
+      products: totalProducts,
+      orders: totalOrders,
+      revenue: totalRevenue[0]?.total || 0
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get('/api/admin/orders', async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate('userId', 'fullname email phoneno')
+      .sort({ createdAt: -1, orderDate: -1 });
+    
+    const formattedOrders = orders.map(order => {
+      const user = order.userId;
+      return {
+        _id: order._id,
+        id: order.orderId,
+        orderId: order.orderId,
+        customerName: order.customerName || user?.fullname || 'Unknown',
+        customerEmail: user?.email || 'N/A',
+        customerPhone: user?.phoneno || 'N/A',
+        userId: user?._id,
+        total: order.total,
+        status: order.status,
+        paymentMethod: order.paymentMethod || 'N/A',
+        paymentStatus: order.status === 'completed' ? 'paid' : 'pending',
+        date: order.orderDate,
+        orderDate: order.orderDate,
+        createdAt: order.createdAt,
+        items: order.items || [],
+        itemCount: order.items?.length || 0,
+        shippingAddress: order.shippingAddress
+      };
+    });
+    
+    console.log(`Admin orders API: Returning ${formattedOrders.length} orders`);
+    res.json(formattedOrders);
+  } catch (error) {
+    console.error('Admin orders API error:', error);
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get('/api/admin/users', async (req, res) => {
+  try {
+    const users = await User.find().select('-password').sort({ createdAt: -1 });
+    
+    // Get order counts for each user
+    const usersWithStats = await Promise.all(users.map(async (user) => {
+      const userOrders = await Order.find({ userId: user._id });
+      const completedOrders = userOrders.filter(o => o.status === 'completed' || o.status === 'delivered');
+      const pendingOrders = userOrders.filter(o => o.status === 'pending' || o.status === 'processing');
+      const totalSpent = completedOrders.reduce((sum, order) => sum + order.total, 0);
+      
+      return {
+        id: user._id,
+        name: user.fullname,
+        email: user.email,
+        phone: user.phoneno,
+        profileImage: user.profileImage,
+        location: user.address || 'Not provided',
+        joinDate: user.createdAt.toISOString().split('T')[0],
+        active: !user.accountLocked && !user.isDeleted,
+        isDeleted: user.isDeleted || false,
+        deletedAt: user.deletedAt,
+        isPremium: false,
+        isVerified: true,
+        orderCount: userOrders.length,
+        completedOrders: completedOrders.length,
+        pendingOrders: pendingOrders.length,
+        totalSpent: totalSpent,
+        loginCount: 0,
+        lastActive: user.createdAt.toISOString()
+      };
+    }));
+    
+    res.json(usersWithStats);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get('/api/admin/products', async (req, res) => {
+  try {
+    const products = await Furniture.find().sort({ _id: -1 });
+    res.json(products);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.put('/api/admin/orders/:id', async (req, res) => {
+  try {
+    const { status } = req.body;
+    const order = await Order.findByIdAndUpdate(req.params.id, { status }, { new: true });
+    try { await AdminLog.create({ action: `Order ${order?.orderId} status changed to ${status}`, type: 'Order', level: 'info' }); } catch (_) {}
+    res.json(order);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.put('/api/admin/users/:id/toggle', async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    user.accountLocked = !user.accountLocked;
+    await user.save();
+    try { await AdminLog.create({ action: `User ${user.email} ${user.accountLocked ? 'blocked' : 'unblocked'}`, type: 'User', level: user.accountLocked ? 'warning' : 'info' }); } catch (_) {}
+    res.json({ message: 'User status updated', active: !user.accountLocked });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.put('/api/admin/users/:id', async (req, res) => {
+  try {
+    const { fullname, email, phoneno, address } = req.body;
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      { fullname, email, phoneno, address },
+      { new: true }
+    ).select('-password');
+    res.json({ message: 'User updated successfully', user });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.delete('/api/admin/users/:id', async (req, res) => {
+  try {
+    await User.findByIdAndDelete(req.params.id);
+    res.json({ message: 'User deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.delete('/api/admin/products/:id', async (req, res) => {
+  try {
+    const product = await Furniture.findByIdAndDelete(req.params.id);
+    try { if (product) await AdminLog.create({ action: `Product deleted: ${product.name}`, type: 'Product', level: 'warning' }); } catch (_) {}
+    res.json({ message: 'Product deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.put('/api/admin/products/:id', async (req, res) => {
+  try {
+    console.log('Updating product:', req.params.id, req.body);
+    const product = await Furniture.findByIdAndUpdate(
+      req.params.id, 
+      req.body, 
+      { new: true, runValidators: false }
+    );
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+    try { await AdminLog.create({ action: `Product updated: ${product.name}`, type: 'Product', level: 'info' }); } catch (_) {}
+    console.log('Product updated successfully:', product);
+    res.json(product);
+  } catch (error) {
+    console.error('Product update error:', error);
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// File upload endpoint
+app.post('/api/upload', upload.single('file'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ message: 'No file uploaded' });
+  }
+  const fileUrl = `${process.env.BACKEND_URL || 'http://localhost:5000'}/uploads/${req.file.filename}`;
+  res.json({ url: fileUrl, type: req.file.mimetype.startsWith('video') ? 'video' : 'image', name: req.file.originalname });
+});
+
+// Routes
+app.get('/api/furniture/featured', async (req, res) => {
+  try {
+    const furniture = await Furniture.find({ featured: true });
+    res.json(furniture);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get('/api/furniture', async (req, res) => {
+  try {
+    const furniture = await Furniture.find();
+    res.json(furniture);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.post('/api/furniture', async (req, res) => {
+  try {
+    const furniture = new Furniture(req.body);
+    const savedFurniture = await furniture.save();
+    try { await AdminLog.create({ action: `Product created: ${savedFurniture.name}`, type: 'Product', level: 'info' }); } catch (_) {}
+    res.status(201).json(savedFurniture);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+app.get('/api/furniture/:id', async (req, res) => {
+  try {
+    const furniture = await Furniture.findById(req.params.id);
+    if (!furniture) return res.status(404).json({ message: 'Furniture not found' });
+    res.json(furniture);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.post('/api/furniture/:id/review', async (req, res) => {
+  try {
+    const { userName, userImage, rating, comment, date } = req.body;
+    const furniture = await Furniture.findById(req.params.id);
+    
+    if (!furniture) return res.status(404).json({ message: 'Product not found' });
+    
+    if (!furniture.productReviews) {
+      furniture.productReviews = [];
+    }
+    
+    furniture.productReviews.unshift({ userName, userImage, rating, comment, date });
+    await furniture.save();
+    
+    res.json({ message: 'Review submitted successfully', review: { userName, userImage, rating, comment, date } });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Helper: find user by MongoDB _id OR by googleId (for Google-login users)
+function isValidObjectId(id) {
+  return mongoose.Types.ObjectId.isValid(id) && String(new mongoose.Types.ObjectId(id)) === id;
+}
+
+async function findUserById(userId) {
+  if (isValidObjectId(userId)) {
+    return await User.findById(userId);
+  }
+  // Google users have a numeric googleId stored in userData.id
+  return await User.findOne({ googleId: userId });
+}
+
+async function updateUserById(userId, update, options = {}) {
+  if (isValidObjectId(userId)) {
+    return await User.findByIdAndUpdate(userId, update, { new: true, ...options });
+  }
+  return await User.findOneAndUpdate({ googleId: userId }, update, { new: true, ...options });
+}
+
+// Profile Routes
+app.get('/api/profile/:userId', async (req, res) => {
+  try {
+    let user = await findUserById(req.params.userId);
+    // For Google users not yet in DB, return empty profile (not 404)
+    if (!user && !isValidObjectId(req.params.userId)) {
+      return res.json({ profileImage: '', fullname: '', email: '', phoneno: '', address: '', dateOfBirth: null });
+    }
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    const u = user.toObject();
+    delete u.password;
+    res.json(u);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.put('/api/profile/:userId', async (req, res) => {
+  try {
+    const { fullname, email, phoneno, profileImage, dateOfBirth, address } = req.body;
+    const update = { fullname, email, phoneno, profileImage: profileImage || '', dateOfBirth: dateOfBirth || null, address: address || '' };
+
+    let updatedUser;
+
+    if (isValidObjectId(req.params.userId)) {
+      // Normal email/password user — update by _id
+      updatedUser = await User.findByIdAndUpdate(req.params.userId, update, { new: true, runValidators: false });
+    } else {
+      // Google user — try to find existing record by googleId first, then by email
+      let existingUser = await User.findOne({ googleId: req.params.userId })
+                      || await User.findOne({ email });
+
+      if (existingUser) {
+        // Merge googleId into existing record and update profile fields
+        updatedUser = await User.findByIdAndUpdate(
+          existingUser._id,
+          { $set: { ...update, googleId: req.params.userId } },
+          { new: true, runValidators: false }
+        );
+      } else {
+        // Truly new Google user — create fresh record
+        updatedUser = await User.findOneAndUpdate(
+          { googleId: req.params.userId },
+          {
+            $set: { ...update, googleId: req.params.userId },
+            $setOnInsert: { password: 'google-oauth', emailVerified: true }
+          },
+          { new: true, upsert: true, runValidators: false, setDefaultsOnInsert: true }
+        );
+      }
+    }
+
+    if (!updatedUser) return res.status(404).json({ message: 'User not found' });
+    const u = updatedUser.toObject();
+    delete u.password;
+    res.json({ message: 'Profile updated successfully', user: u });
+  } catch (error) {
+    console.error('Profile update error:', error);
+    res.status(500).json({ message: 'Error updating profile: ' + error.message });
+  }
+});
+
+// Password change route
+app.put('/api/profile/:userId/password', async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    const user = await findUserById(req.params.userId);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    const isValidPassword = await bcrypt.compare(currentPassword, user.password);
+    if (!isValidPassword) return res.status(400).json({ message: 'Current password is incorrect' });
+    const hashedNewPassword = await bcrypt.hash(newPassword, 12);
+    await updateUserById(req.params.userId, { password: hashedNewPassword, lastPasswordChange: new Date() });
+    res.json({ message: 'Password changed successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Settings route
+app.put('/api/profile/:userId/settings', async (req, res) => {
+  try {
+    const updatedUser = await updateUserById(
+      req.params.userId,
+      { settings: req.body },
+      {}
+    );
+    if (!updatedUser) return res.status(404).json({ message: 'User not found' });
+    res.json({ message: 'Settings saved successfully', settings: updatedUser.settings });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Delete user account permanently
+app.delete('/api/profile/:userId', async (req, res) => {
+  try {
+    const updatedUser = await updateUserById(
+      req.params.userId,
+      { isDeleted: true, deletedAt: new Date(), accountLocked: true },
+      {}
+    );
+    if (!updatedUser) return res.status(404).json({ message: 'User not found' });
+    console.log(`User account marked as deleted: ${updatedUser.email}`);
+    res.json({ message: 'Account permanently deleted', success: true });
+  } catch (error) {
+    console.error('Account deletion error:', error);
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Cleanup expired OTPs periodically
+setInterval(async () => {
+  try {
+    if (mongoose.connection.readyState === 1) {
+      await OTP.deleteMany({ expiresAt: { $lt: new Date() } });
+    }
+  } catch (error) {
+    console.error('OTP cleanup error:', error.message);
+  }
+}, 5 * 60 * 1000);
+
+// ─── REVIEWS ────────────────────────────────────────────────────────────────
+app.get('/api/admin/reviews', async (req, res) => {
+  try {
+    const reviews = await Review.find().sort({ date: -1 });
+    res.json(reviews);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/admin/reviews', async (req, res) => {
+  try {
+    const review = new Review(req.body);
+    await review.save();
+    res.status(201).json(review);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+app.put('/api/admin/reviews/:id', async (req, res) => {
+  try {
+    const review = await Review.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(review);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/reviews/:id', async (req, res) => {
+  try {
+    await Review.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Review deleted' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── CATEGORIES ──────────────────────────────────────────────────────────────
+app.get('/api/admin/categories', async (req, res) => {
+  try {
+    const cats = await Category.find().sort({ createdAt: -1 });
+    res.json(cats);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/admin/categories', async (req, res) => {
+  try {
+    const cat = new Category(req.body);
+    await cat.save();
+    res.status(201).json(cat);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+app.put('/api/admin/categories/:id', async (req, res) => {
+  try {
+    const cat = await Category.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(cat);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/categories/:id', async (req, res) => {
+  try {
+    await Category.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Category deleted' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── CAMPAIGNS ───────────────────────────────────────────────────────────────
+app.get('/api/admin/campaigns', async (req, res) => {
+  try {
+    const campaigns = await Campaign.find().sort({ createdAt: -1 });
+    res.json(campaigns);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/admin/campaigns', async (req, res) => {
+  try {
+    const campaign = new Campaign(req.body);
+    await campaign.save();
+    res.status(201).json(campaign);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+app.put('/api/admin/campaigns/:id', async (req, res) => {
+  try {
+    const campaign = await Campaign.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(campaign);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/campaigns/:id', async (req, res) => {
+  try {
+    await Campaign.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Campaign deleted' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── PROMOTIONS ───────────────────────────────────────────────────────────────
+app.get('/api/admin/promotions', async (req, res) => {
+  try {
+    const promos = await Promotion.find().sort({ createdAt: -1 });
+    res.json(promos);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/admin/promotions', async (req, res) => {
+  try {
+    const promo = new Promotion(req.body);
+    await promo.save();
+    res.status(201).json(promo);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+app.put('/api/admin/promotions/:id', async (req, res) => {
+  try {
+    const promo = await Promotion.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(promo);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/promotions/:id', async (req, res) => {
+  try {
+    await Promotion.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Promotion deleted' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── DISCOUNT CODES (Coupon) ──────────────────────────────────────────────────
+app.get('/api/admin/discounts', async (req, res) => {
+  try {
+    const coupons = await Coupon.find().sort({ createdAt: -1 });
+    res.json(coupons);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/admin/discounts', async (req, res) => {
+  try {
+    const coupon = new Coupon(req.body);
+    await coupon.save();
+    res.status(201).json(coupon);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+app.put('/api/admin/discounts/:id', async (req, res) => {
+  try {
+    const coupon = await Coupon.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(coupon);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/discounts/:id', async (req, res) => {
+  try {
+    await Coupon.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Discount deleted' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── SUBSCRIBERS ─────────────────────────────────────────────────────────────
+app.get('/api/admin/subscribers', async (req, res) => {
+  try {
+    const subs = await Subscriber.find().sort({ joined: -1 });
+    res.json(subs);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/subscribers', async (req, res) => {
+  try {
+    const { email, name } = req.body;
+    const existing = await Subscriber.findOne({ email });
+    if (existing) {
+      existing.status = 'Subscribed';
+      await existing.save();
+      return res.json({ message: 'Already subscribed.' });
+    }
+    const sub = new Subscriber({ email, name });
+    await sub.save();
+    res.status(201).json({ message: 'Subscribed successfully.' });
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+app.put('/api/admin/subscribers/:id', async (req, res) => {
+  try {
+    const sub = await Subscriber.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(sub);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/subscribers/:id', async (req, res) => {
+  try {
+    await Subscriber.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Subscriber removed' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── SHIPPING ZONES ───────────────────────────────────────────────────────────
+app.get('/api/admin/shipping', async (req, res) => {
+  try {
+    const zones = await ShippingZone.find().sort({ createdAt: -1 });
+    res.json(zones);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/admin/shipping', async (req, res) => {
+  try {
+    const zone = new ShippingZone(req.body);
+    await zone.save();
+    res.status(201).json(zone);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+app.put('/api/admin/shipping/:id', async (req, res) => {
+  try {
+    const zone = await ShippingZone.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(zone);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/shipping/:id', async (req, res) => {
+  try {
+    await ShippingZone.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Shipping zone deleted' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── MEDIA FILES ──────────────────────────────────────────────────────────────
+app.get('/api/admin/media', async (req, res) => {
+  try {
+    const files = await MediaFile.find().sort({ uploadedAt: -1 });
+    res.json(files);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/admin/media', upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
+    const url = `${process.env.BACKEND_URL || 'http://localhost:5000'}/uploads/${req.file.filename}`;
+    const mediaFile = new MediaFile({
+      name: req.file.originalname.replace(/\.[^.]+$/, ''),
+      type: req.file.mimetype.startsWith('video') ? 'video' : 'image',
+      url,
+      size: (req.file.size / (1024 * 1024)).toFixed(1) + ' MB'
+    });
+    await mediaFile.save();
+    res.status(201).json(mediaFile);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/media/:id', async (req, res) => {
+  try {
+    await MediaFile.findByIdAndDelete(req.params.id);
+    res.json({ message: 'File deleted' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── ADMIN LOGS ───────────────────────────────────────────────────────────────
+app.get('/api/admin/logs', async (req, res) => {
+  try {
+    const logs = await AdminLog.find().sort({ time: -1 }).limit(200);
+    res.json(logs);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/admin/logs', async (req, res) => {
+  try {
+    const log = new AdminLog(req.body);
+    await log.save();
+    res.status(201).json(log);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/logs', async (req, res) => {
+  try {
+    await AdminLog.deleteMany({});
+    res.json({ message: 'Logs cleared' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── NOTIFICATIONS ────────────────────────────────────────────────────────────
+app.get('/api/admin/notifications', async (req, res) => {
+  try {
+    const notifs = await Notification.find().sort({ createdAt: -1 });
+    res.json(notifs);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.put('/api/admin/notifications/:id/read', async (req, res) => {
+  try {
+    const notif = await Notification.findByIdAndUpdate(req.params.id, { read: true }, { new: true });
+    res.json(notif);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.put('/api/admin/notifications/read-all', async (req, res) => {
+  try {
+    await Notification.updateMany({}, { read: true });
+    res.json({ message: 'All notifications marked as read' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── BANNERS ──────────────────────────────────────────────────────────────────
+app.get('/api/admin/banners', async (req, res) => {
+  try {
+    const banners = await Banner.find().sort({ updatedAt: -1 });
+    res.json(banners);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.get('/api/banners/active', async (req, res) => {
+  try {
+    const banners = await Banner.find({ status: 'Active' });
+    res.json(banners);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.post('/api/admin/banners', async (req, res) => {
+  try {
+    const banner = new Banner(req.body);
+    await banner.save();
+    res.status(201).json(banner);
+  } catch (e) { res.status(400).json({ message: e.message }); }
+});
+
+app.put('/api/admin/banners/:id', async (req, res) => {
+  try {
+    const banner = await Banner.findByIdAndUpdate(req.params.id, { ...req.body, updatedAt: new Date() }, { new: true });
+    res.json(banner);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.delete('/api/admin/banners/:id', async (req, res) => {
+  try {
+    await Banner.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Banner deleted' });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── INVENTORY (products with stock info) ────────────────────────────────────
+app.get('/api/admin/inventory', async (req, res) => {
+  try {
+    const products = await Furniture.find({}, 'name category stock sku price inStock').sort({ stock: 1 });
+    res.json(products);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.put('/api/admin/inventory/:id', async (req, res) => {
+  try {
+    const { stock } = req.body;
+    const product = await Furniture.findByIdAndUpdate(
+      req.params.id,
+      { stock, inStock: stock > 0 },
+      { new: true }
+    );
+    res.json(product);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── ANALYTICS ──────────────────────────────────────────────────────────────
+app.get('/api/admin/analytics', async (req, res) => {
+  try {
+    const orders = await Order.find().sort({ orderDate: 1 });
+    const rev = new Array(12).fill(0);
+    const ord = new Array(12).fill(0);
+    orders.forEach(o => {
+      const m = new Date(o.orderDate).getMonth();
+      ord[m]++;
+      if (['completed','delivered'].includes(o.status)) rev[m] += o.total || 0;
+    });
+    const productMap = {};
+    orders.forEach(o => {
+      (o.items || []).forEach(item => {
+        const key = item.name || 'Unknown';
+        if (!productMap[key]) productMap[key] = { name: key, revenue: 0, orders: 0 };
+        productMap[key].revenue += (item.price || 0) * (item.quantity || 1);
+        productMap[key].orders += item.quantity || 1;
+      });
+    });
+    const maxRev = Math.max(...Object.values(productMap).map(p => p.revenue), 1);
+    const topProducts = Object.values(productMap)
+      .sort((a, b) => b.revenue - a.revenue).slice(0, 5)
+      .map(p => ({ ...p, pct: Math.round((p.revenue / maxRev) * 100) }));
+    res.json({ revenueData: rev, ordersData: ord, topProducts });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── ENHANCED ADMIN STATS ─────────────────────────────────────────────────────
+app.get('/api/admin/dashboard', async (req, res) => {
+  try {
+    const [totalUsers, totalProducts, totalOrders, revenueAgg,
+           pendingOrders, lowStockProducts, totalReviews, pendingReviews] = await Promise.all([
+      User.countDocuments({ isDeleted: { $ne: true } }),
+      Furniture.countDocuments(),
+      Order.countDocuments(),
+      Order.aggregate([{ $match: { status: { $in: ['completed','delivered'] } } }, { $group: { _id: null, total: { $sum: '$total' } } }]),
+      Order.countDocuments({ status: 'pending' }),
+      Furniture.countDocuments({ stock: { $gt: 0, $lte: 5 } }),
+      Review.countDocuments(),
+      Review.countDocuments({ status: 'Pending' })
+    ]);
+    res.json({
+      totalUsers, totalProducts, totalOrders,
+      totalRevenue: revenueAgg[0]?.total || 0,
+      pendingOrders, lowStockProducts, totalReviews, pendingReviews
+    });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── COUPON VALIDATION (public) ───────────────────────────────────────────────
+app.post('/api/coupons/validate', async (req, res) => {
+  try {
+    const { code, cartTotal } = req.body;
+    const coupon = await Coupon.findOne({ code: code.toUpperCase(), isActive: true });
+    if (!coupon) return res.status(404).json({ message: 'Invalid coupon code' });
+    if (new Date() > coupon.validUntil) return res.status(400).json({ message: 'Coupon has expired' });
+    if (new Date() < coupon.validFrom) return res.status(400).json({ message: 'Coupon is not yet active' });
+    if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) return res.status(400).json({ message: 'Coupon usage limit reached' });
+    if (cartTotal < coupon.minPurchase) return res.status(400).json({ message: `Minimum purchase of ₹${coupon.minPurchase} required` });
+    let discount = coupon.discountType === 'percentage' ? (cartTotal * coupon.discountValue / 100) : coupon.discountValue;
+    if (coupon.maxDiscount) discount = Math.min(discount, coupon.maxDiscount);
+    res.json({ valid: true, discount, coupon: { code: coupon.code, description: coupon.description, discountType: coupon.discountType, discountValue: coupon.discountValue } });
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+// ─── SITE SETTINGS (generic key/value store) ───────────────────────────────────────
+app.get('/api/admin/settings/:key', async (req, res) => {
+  try {
+    const doc = await SiteSettings.findOne({ key: req.params.key });
+    res.json(doc ? doc.value : null);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.put('/api/admin/settings/:key', async (req, res) => {
+  try {
+    const doc = await SiteSettings.findOneAndUpdate(
+      { key: req.params.key },
+      { value: req.body, updatedAt: new Date() },
+      { upsert: true, new: true }
+    );
+    try { await AdminLog.create({ action: `Settings updated: ${req.params.key}`, type: 'Settings', level: 'info' }); } catch (_) {}
+    res.json(doc.value);
+  } catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});

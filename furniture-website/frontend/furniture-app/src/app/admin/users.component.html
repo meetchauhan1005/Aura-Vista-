@@ -1,0 +1,292 @@
+<div class="page">
+  <div class="toast" [class.show]="toast" [class.toast-error]="toastType==='error'">{{ toast }}</div>
+
+  <!-- User Detail Modal -->
+  <div class="modal-overlay" *ngIf="selectedUser" (click)="selectedUser=null">
+    <div class="modal" style="max-width:520px" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>User Profile</h3>
+        <button class="close-btn" (click)="selectedUser=null">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+          <div class="user-avatar-wrap" style="width:64px;height:64px;flex-shrink:0">
+            <img *ngIf="selectedUser.profileImage" [src]="selectedUser.profileImage" class="user-avatar-img" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+            <div class="user-avatar" style="width:64px;height:64px;font-size:22px" [style.display]="selectedUser.profileImage ? 'none' : 'flex'">{{ selectedUser.name?.charAt(0)?.toUpperCase() || '?' }}</div>
+          </div>
+          <div>
+            <div style="font-size:17px;font-weight:700;color:var(--text-1)">{{ selectedUser.name || 'Unknown' }}</div>
+            <div style="font-size:13px;color:var(--text-2);margin-top:2px">{{ selectedUser.email }}</div>
+            <span class="badge" style="margin-top:6px" [ngClass]="selectedUser.active ? 'badge-success' : 'badge-danger'">{{ selectedUser.active ? 'Active' : 'Blocked' }}</span>
+          </div>
+        </div>
+        <div class="order-detail-grid">
+          <div class="detail-section">
+            <h4>Contact Info</h4>
+            <p><strong>Phone:</strong> {{ selectedUser.phone || selectedUser.phoneno || '—' }}</p>
+            <p><strong>Joined:</strong> {{ selectedUser.joinDate }}</p>
+            <p><strong>Location:</strong> {{ selectedUser.location || '—' }}</p>
+          </div>
+          <div class="detail-section">
+            <h4>Order Stats</h4>
+            <p><strong>Total Orders:</strong> {{ selectedUser.orderCount || 0 }}</p>
+            <p><strong>Completed:</strong> {{ selectedUser.completedOrders || 0 }}</p>
+            <p><strong>Pending:</strong> {{ selectedUser.pendingOrders || 0 }}</p>
+            <p><strong>Total Spent:</strong> <strong>₹{{ (selectedUser.totalSpent || 0) | number:'1.0-0' }}</strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="selectedUser=null">Close</button>
+        <button class="btn btn-primary" (click)="openEditUser(selectedUser)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div class="modal-overlay" *ngIf="editUserMode" (click)="editUserMode=false">
+    <div class="modal" style="max-width:480px" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Edit User Profile</h3>
+        <button class="close-btn" (click)="editUserMode=false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field full"><label>Full Name</label><input type="text" [(ngModel)]="editUserForm.fullname" placeholder="Full name"/></div>
+          <div class="field full"><label>Email</label><input type="email" [(ngModel)]="editUserForm.email" placeholder="email@example.com"/></div>
+          <div class="field"><label>Phone</label><input type="text" [(ngModel)]="editUserForm.phoneno" placeholder="Phone number"/></div>
+          <div class="field"><label>Address</label><input type="text" [(ngModel)]="editUserForm.address" placeholder="Address"/></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="editUserMode=false">Cancel</button>
+        <button class="btn btn-primary" (click)="saveUser()" [disabled]="savingUser">
+          <span *ngIf="!savingUser">Save Changes</span>
+          <span *ngIf="savingUser" class="spinner-sm"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="deleteConfirm" (click)="deleteConfirm=null">
+    <div class="confirm-modal" (click)="$event.stopPropagation()">
+      <h3>Confirm Delete</h3>
+      <p>Delete <strong>{{ deleteConfirm.name || deleteConfirm.email }}</strong>? This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" (click)="deleteConfirm=null">Cancel</button>
+        <button class="btn btn-danger" (click)="viewMode==='roles' ? deleteAdminUser(deleteConfirm) : deleteUser(deleteConfirm)">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role Modal -->
+  <div class="modal-overlay" *ngIf="showRoleModal" (click)="showRoleModal=false">
+    <div class="modal" style="max-width:480px" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editRoleMode ? 'Edit Admin User' : 'Add Admin User' }}</h3>
+        <button class="close-btn" (click)="showRoleModal=false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field full"><label>Full Name</label><input type="text" [(ngModel)]="roleForm.name" placeholder="Name"/></div>
+          <div class="field full"><label>Email</label><input type="email" [(ngModel)]="roleForm.email" placeholder="email@example.com"/></div>
+          <div class="field"><label>Role</label>
+            <select [(ngModel)]="roleForm.role">
+              <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+            </select>
+          </div>
+          <div class="field"><label>Status</label>
+            <select [(ngModel)]="roleForm.status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="showRoleModal=false">Cancel</button>
+        <button class="btn btn-primary" (click)="saveRole()" [disabled]="saving">
+          <span *ngIf="!saving">Save</span><span *ngIf="saving" class="spinner-sm"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" *ngIf="viewMode === 'roles'" (click)="openAddRole()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Admin User
+    </button>
+  <!-- USERS TABLE -->
+  <ng-container *ngIf="viewMode === 'users'">
+    <div class="filters-bar">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search users..." [(ngModel)]="search" (ngModelChange)="applyFilter()"/>
+      </div>
+      <div class="view-toggle">
+        <button class="view-toggle-btn" [class.active]="!gridView" (click)="gridView=false" title="List view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+        <button class="view-toggle-btn" [class.active]="gridView" (click)="gridView=true" title="Grid view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="skeleton-table" *ngIf="loading"><div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]"></div></div>
+
+    <!-- TABLE VIEW -->
+    <div class="card" *ngIf="!loading && !gridView">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>User</th><th>Phone</th><th>Orders</th><th>Spent</th><th>Joined</th><th>Status</th><th>Premium</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let u of filtered">
+              <td>
+                <div class="product-cell">
+                  <div class="user-avatar-wrap">
+                    <img *ngIf="u.profileImage" [src]="u.profileImage" class="user-avatar-img" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+                    <div class="user-avatar" [style.display]="u.profileImage ? 'none' : 'flex'">{{ u.name?.charAt(0)?.toUpperCase() || '?' }}</div>
+                  </div>
+                  <div>
+                    <span class="product-name">{{ u.name || 'Unknown' }}</span>
+                    <span class="product-sku">{{ u.email }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="text-muted">{{ u.phone || u.phoneno || '—' }}</td>
+              <td>{{ u.orderCount || 0 }}</td>
+              <td><strong>₹{{ (u.totalSpent || 0) | number:'1.0-0' }}</strong></td>
+              <td class="text-muted">{{ u.joinDate }}</td>
+              <td>
+                <span class="badge" [ngClass]="u.active ? 'badge-success' : 'badge-danger'">
+                  {{ u.active ? 'Active' : 'Blocked' }}
+                </span>
+              </td>
+              <td>
+                <span *ngIf="u.isPremium" class="badge badge-gold" title="Expires: {{ u.premiumExpiry | date:'mediumDate' }}">👑 {{ u.premiumPlan | titlecase }}</span>
+                <span *ngIf="!u.isPremium" class="badge badge-muted">Free</span>
+              </td>
+              <td>
+                <div class="action-btns">
+                  <button class="icon-btn view-btn" (click)="selectedUser=u" title="View profile">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <button class="icon-btn edit-btn" (click)="openEditUser(u)" title="Edit profile">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button *ngIf="!u.isPremium" class="icon-btn" style="color:#B8860B;border-color:#B8860B" (click)="quickUpgrade(u)" title="Upgrade to Premium">👑</button>
+                  <button *ngIf="u.isPremium" class="icon-btn delete-btn" (click)="quickDowngrade(u)" title="Remove Premium">✕</button>
+                  <button class="icon-btn" [class.edit-btn]="!u.active" [class.delete-btn]="u.active" (click)="toggleUser(u)" [title]="u.active ? 'Block' : 'Unblock'">
+                    <svg *ngIf="u.active" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                    <svg *ngIf="!u.active" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  </button>
+                  <button class="icon-btn delete-btn" (click)="deleteConfirm=u" title="Delete">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filtered.length === 0"><td colspan="8" class="empty-row">No users found</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <div class="products-grid" *ngIf="!loading && gridView">
+      <div class="pg-card ug-card" *ngFor="let u of filtered">
+        <div class="ug-card-top">
+          <span class="pg-status-badge" [ngClass]="u.active ? 'pg-active' : 'pg-inactive'">{{ u.active ? 'ACTIVE' : 'BLOCKED' }}</span>
+          <div class="ug-round-wrap">
+            <img *ngIf="u.profileImage" [src]="u.profileImage" class="ug-round-img" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+            <div class="ug-round-fallback" [style.display]="u.profileImage ? 'none' : 'flex'">{{ u.name?.charAt(0)?.toUpperCase() || '?' }}</div>
+          </div>
+        </div>
+        <div class="pg-body">
+          <div class="pg-name">{{ u.name || 'Unknown' }}</div>
+          <div class="pg-cat">{{ u.email }}</div>
+          <div class="ug-stats">
+            <div class="ug-stat"><span class="ug-stat-val">{{ u.orderCount || 0 }}</span><span class="ug-stat-lbl">Orders</span></div>
+            <div class="ug-stat"><span class="ug-stat-val">₹{{ (u.totalSpent || 0) | number:'1.0-0' }}</span><span class="ug-stat-lbl">Spent</span></div>
+          </div>
+          <div class="ug-phone">{{ u.phone || u.phoneno || 'No phone' }}</div>
+        </div>
+        <div class="pg-footer">
+          <div class="action-btns">
+            <button class="icon-btn view-btn" (click)="selectedUser=u" title="View profile">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button class="icon-btn edit-btn" (click)="openEditUser(u)" title="Edit profile">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="icon-btn" [class.edit-btn]="!u.active" [class.delete-btn]="u.active" (click)="toggleUser(u)" [title]="u.active ? 'Block' : 'Unblock'">
+              <svg *ngIf="u.active" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              <svg *ngIf="!u.active" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </button>
+            <button class="icon-btn delete-btn" (click)="deleteConfirm=u" title="Delete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>
+          <label class="pg-check"><input type="checkbox"/></label>
+        </div>
+      </div>
+      <div class="pg-empty" *ngIf="filtered.length === 0">No users found</div>
+    </div>
+  </ng-container>
+
+  <!-- ADMIN ROLES TABLE -->
+  <ng-container *ngIf="viewMode === 'roles'">
+    <div class="skeleton-table" *ngIf="loading"><div class="skeleton-row" *ngFor="let i of [1,2,3]"></div></div>
+    <div class="card" *ngIf="!loading">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let u of adminUsers">
+              <td><strong>{{ u.name }}</strong></td>
+              <td class="text-muted">{{ u.email }}</td>
+              <td><span class="badge badge-info">{{ u.role }}</span></td>
+              <td><span class="badge" [ngClass]="u.status==='Active' ? 'badge-success' : 'badge-danger'">{{ u.status }}</span></td>
+              <td class="text-muted">{{ u.lastLogin | date:'dd MMM yyyy' }}</td>
+              <td>
+                <div class="action-btns">
+                  <button class="icon-btn edit-btn" (click)="openEditRole(u)" title="Edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                  <button class="icon-btn delete-btn" (click)="deleteConfirm=u" title="Delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="adminUsers.length === 0"><td colspan="6" class="empty-row">No admin users yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- PERMISSIONS VIEW -->
+  <ng-container *ngIf="viewMode === 'permissions'">
+    <div class="permissions-grid">
+      <div class="card perm-card" *ngFor="let role of roles">
+        <div class="perm-role">{{ role }}</div>
+        <ul class="perm-list">
+          <li *ngFor="let p of permissions[role]">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            {{ p }}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<style>
+.permissions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.perm-card { padding: 20px; }
+.perm-role { font-size: 14px; font-weight: 700; color: var(--text-1); margin-bottom: 12px; }
+.perm-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.perm-list li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+</style>

@@ -1,0 +1,272 @@
+<div class="page">
+
+  <!-- ── Stat Cards ── -->
+  <div class="stats-grid" *ngIf="stats">
+    <div class="stat-card gold">
+      <div class="stat-body">
+        <span class="stat-label">Active Premium</span>
+        <span class="stat-value">{{ stats.totalPremium }}</span>
+        <span class="stat-meta">Total subscribers</span>
+      </div>
+      <div class="stat-icon-wrap gold">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M5 20l-2-12 7 6 5-8 5 8 7-6-2 12"/></svg>
+      </div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-body">
+        <span class="stat-label">Monthly Plans</span>
+        <span class="stat-value">{{ stats.activeMonthly }}</span>
+        <span class="stat-meta">Active subscribers</span>
+      </div>
+      <div class="stat-icon-wrap blue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-body">
+        <span class="stat-label">Yearly Plans</span>
+        <span class="stat-value">{{ stats.activeYearly }}</span>
+        <span class="stat-meta">Active subscribers</span>
+      </div>
+      <div class="stat-icon-wrap purple">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-body">
+        <span class="stat-label">Total Revenue</span>
+        <span class="stat-value">{{ formatINR(stats.totalRevenue) }}</span>
+        <span class="stat-meta">All time earnings</span>
+      </div>
+      <div class="stat-icon-wrap green">
+        <span class="rupee-icon">₹</span>
+      </div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-body">
+        <span class="stat-label">Expired</span>
+        <span class="stat-value">{{ stats.expiredCount }}</span>
+        <span class="stat-meta">Expired subscriptions</span>
+      </div>
+      <div class="stat-icon-wrap red">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Row 1: Donut Chart + Monthly Revenue Bar ── -->
+  <div class="charts-row" *ngIf="stats">
+
+    <!-- Plan Split Donut -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Plan Distribution</h3>
+        <span class="card-sub">Active subscribers</span>
+      </div>
+      <div class="donut-body">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 140 140" class="donut-svg">
+            <circle cx="70" cy="70" r="54" fill="none" stroke="var(--card-border)" stroke-width="18"/>
+            <g [class.donut-spin-in]="donutAnimated">
+              <circle *ngFor="let seg of donutSegments; let i=index"
+                cx="70" cy="70" r="54" fill="none"
+                [attr.stroke]="seg.color" stroke-width="18" stroke-linecap="butt"
+                [attr.stroke-dasharray]="seg.dash + ' ' + (DONUT_CIRC - seg.dash)"
+                [attr.stroke-dashoffset]="donutAnimated ? seg.offset : DONUT_CIRC"
+                [style.transition]="'stroke-dashoffset 700ms cubic-bezier(0.4,0,0.2,1) ' + (i*120) + 'ms'"
+                class="donut-seg"/>
+            </g>
+          </svg>
+          <div class="donut-center">
+            <span class="donut-num">{{ donutTotal }}</span>
+            <span class="donut-lbl">Total</span>
+          </div>
+        </div>
+        <div class="donut-legend">
+          <div class="legend-item" *ngFor="let seg of donutSegments">
+            <div class="legend-row">
+              <span class="legend-dot" [style.background]="seg.color"></span>
+              <span class="legend-label">{{ seg.label }}</span>
+              <span class="legend-val">{{ seg.value }}</span>
+              <span class="legend-pct">{{ donutTotal > 0 ? ((seg.value/donutTotal)*100 | number:'1.0-0') : 0 }}%</span>
+            </div>
+            <div class="legend-bar-track">
+              <div class="legend-bar-fill" [style.background]="seg.color"
+                [style.width.%]="donutAnimated && donutTotal > 0 ? (seg.value/donutTotal)*100 : 0"
+                style="transition: width 700ms ease"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Revenue Chart.js -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Monthly Revenue</h3>
+        <span class="chart-pill green">{{ formatINR(stats.totalRevenue) }} total</span>
+      </div>
+      <div class="revenue-canvas-wrap">
+        <canvas #revenueCanvas></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Row 2: Growth Chart (Chart.js) ── -->
+  <div class="section-gap"></div>
+  <div class="card growth-card" *ngIf="subsLoaded">
+    <div class="card-header">
+      <div>
+        <h3>Subscriber Growth</h3>
+        <span class="card-sub">Cumulative total · 12 months</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="growth-pill">{{ cumulativeSubs[11] }} total</span>
+        <span class="growth-new-pill">+{{ monthlySubs[currentMonth] }} this month</span>
+      </div>
+    </div>
+    <div class="growth-canvas-wrap">
+      <canvas #growthCanvas></canvas>
+    </div>
+  </div>
+
+  <!-- ── Recent Subscriptions ── -->
+  <div class="section-gap"></div>
+  <div class="card" *ngIf="stats">
+    <div class="card-header">
+      <h3>Recent Subscriptions</h3>
+      <span class="card-sub">Latest activity</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>User</th><th>Email</th><th>Plan</th><th>Amount</th><th>Date</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of stats.recentSubscriptions">
+            <td><strong>{{ s.userId?.fullname || 'N/A' }}</strong></td>
+            <td>{{ s.userId?.email || 'N/A' }}</td>
+            <td><span class="badge" [class.badge-gold]="s.planType==='yearly'" [class.badge-info]="s.planType==='monthly'">{{ s.planType }}</span></td>
+            <td><strong>{{ formatINR(s.amount) }}</strong></td>
+            <td>{{ s.createdAt | date:'dd MMM yyyy' }}</td>
+          </tr>
+          <tr *ngIf="!stats.recentSubscriptions?.length">
+            <td colspan="5" class="empty">No subscriptions yet</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Transaction Logs ── -->
+  <div class="section-gap"></div>
+  <div class="card">
+    <div class="card-header">
+      <h3>Transaction Logs</h3>
+      <span class="card-sub">{{ filteredSubs.length }} record{{ filteredSubs.length !== 1 ? 's' : '' }}</span>
+    </div>
+    <div class="toolbar">
+      <input class="search-input" [(ngModel)]="searchLog" (ngModelChange)="filterLogs()" placeholder="Search by name, email, plan or payment ID…"/>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>User</th><th>Email</th><th>Plan</th><th>Amount</th><th>Payment ID</th><th>Start</th><th>Expiry</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of filteredSubs">
+            <td><strong>{{ s.userId?.fullname || 'N/A' }}</strong></td>
+            <td>{{ s.userId?.email || 'N/A' }}</td>
+            <td><span class="badge" [class.badge-gold]="s.planType==='yearly'" [class.badge-info]="s.planType==='monthly'">{{ s.planType }}</span></td>
+            <td><strong>{{ formatINR(s.amount) }}</strong></td>
+            <td class="pid">{{ s.paymentId || '—' }}</td>
+            <td>{{ s.startDate | date:'dd MMM yyyy' }}</td>
+            <td [class.expired-text]="isExpired(s.expiryDate)">{{ s.expiryDate | date:'dd MMM yyyy' }}</td>
+            <td><span class="status-badge" [class.status-success]="s.status==='success'">{{ s.status }}</span></td>
+          </tr>
+          <tr *ngIf="filteredSubs.length === 0">
+            <td colspan="8" class="empty">No transactions found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Plans + Upgrade side by side ── -->
+  <div class="section-gap"></div>
+  <div class="two-col">
+
+    <!-- Manage Plans -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Subscription Plans</h3>
+        <span class="card-sub">{{ plans.length }} plans</span>
+      </div>
+      <div class="plans-list">
+        <div class="plan-row" *ngFor="let plan of plans">
+          <div *ngIf="editingPlan?._id !== plan._id" class="plan-view">
+            <div class="plan-info">
+              <span class="plan-name">{{ plan.name }}</span>
+              <span class="badge" [class.badge-gold]="plan.planType==='yearly'" [class.badge-info]="plan.planType==='monthly'">{{ plan.planType }}</span>
+              <span class="plan-price">{{ formatINR(plan.price) }}</span>
+              <span class="plan-days">{{ plan.durationDays }}d</span>
+              <span class="status-badge" [class.status-success]="plan.isActive">{{ plan.isActive ? 'Active' : 'Inactive' }}</span>
+            </div>
+            <button class="btn-edit" (click)="editingPlan = { ...plan }">Edit</button>
+          </div>
+          <div *ngIf="editingPlan?._id === plan._id" class="plan-edit">
+            <div class="edit-row"><label>Name</label><input type="text" [(ngModel)]="editingPlan.name"/></div>
+            <div class="edit-row"><label>Price (₹)</label><input type="number" [(ngModel)]="editingPlan.price"/></div>
+            <div class="edit-row"><label>Duration (days)</label><input type="number" [(ngModel)]="editingPlan.durationDays"/></div>
+            <div class="edit-row"><label>Active</label><input type="checkbox" [(ngModel)]="editingPlan.isActive"/></div>
+            <div class="edit-actions">
+              <button class="btn-save" (click)="savePlan(editingPlan)">Save</button>
+              <button class="btn-cancel" (click)="editingPlan=null">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="empty" *ngIf="plans.length === 0">No plans configured</div>
+      </div>
+    </div>
+
+    <!-- Premium Users + Upgrade -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Premium Users</h3>
+        <span class="card-sub">{{ premiumUsers.length }} active</span>
+      </div>
+      <div class="upgrade-form">
+        <div class="form-row">
+          <select [(ngModel)]="upgradeUserId" class="user-select">
+            <option value="">— Select a user to upgrade —</option>
+            <option *ngFor="let u of allUsers" [value]="u.id">{{ u.name }} ({{ u.email }})</option>
+          </select>
+          <select [(ngModel)]="upgradePlanType">
+            <option value="monthly">Monthly — ₹99</option>
+            <option value="yearly">Yearly — ₹999</option>
+          </select>
+          <button class="btn-upgrade" [disabled]="actionLoading || !upgradeUserId" (click)="manualUpgrade()">
+            {{ actionLoading ? 'Processing…' : 'Upgrade' }}
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>User</th><th>Plan</th><th>Expiry</th><th>Days</th><th></th></tr></thead>
+          <tbody>
+            <tr *ngFor="let u of premiumUsers">
+              <td><strong>{{ u.name || 'N/A' }}</strong></td>
+              <td><span class="badge" [class.badge-gold]="u.premiumPlan==='yearly'" [class.badge-info]="u.premiumPlan==='monthly'">{{ u.premiumPlan }}</span></td>
+              <td [class.expired-text]="isExpired(u.premiumExpiry)">{{ u.premiumExpiry | date:'dd MMM' }}</td>
+              <td>
+                <span *ngIf="!isExpired(u.premiumExpiry)" class="days-left">{{ daysLeft(u.premiumExpiry) }}d</span>
+                <span *ngIf="isExpired(u.premiumExpiry)" class="badge badge-danger">Expired</span>
+              </td>
+              <td><button class="btn-revoke" (click)="manualDowngrade(u.id)">Revoke</button></td>
+            </tr>
+            <tr *ngIf="premiumUsers.length === 0"><td colspan="5" class="empty">No premium users</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>

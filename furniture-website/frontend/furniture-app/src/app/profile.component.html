@@ -1,0 +1,870 @@
+<!-- Shared Modern Navbar -->
+<app-shared-navbar 
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [notifications]="notifications"
+  [currentRoute]="'profile'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<!-- Modern Profile Dashboard -->
+<div class="profile-dashboard-v2">
+  <div class="container-fluid">
+    
+    <!-- Hero Header with User Info -->
+    <div class="profile-hero">
+      <div class="hero-background"></div>
+      <div class="hero-content">
+
+        <!-- Skeleton: shown only on first load before localStorage hydration -->
+        <ng-container *ngIf="profileLoading">
+          <div class="skeleton-profile-header av-fade-in">
+            <div class="skeleton skeleton-avatar-lg"></div>
+            <div class="skeleton-info">
+              <div class="skeleton skeleton-title" style="width:180px"></div>
+              <div class="skeleton skeleton-text"  style="width:140px"></div>
+              <div class="skeleton skeleton-badge" style="margin-top:8px"></div>
+            </div>
+          </div>
+          <div class="quick-stats av-stagger" style="margin-top:1.5rem;display:flex;gap:1rem;">
+            <div class="skeleton-stat-card" style="flex:1" *ngFor="let i of [1,2,3]">
+              <div class="skeleton skeleton-text" style="width:50%"></div>
+              <div class="skeleton skeleton-title" style="width:70%"></div>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!profileLoading">
+          <div class="profile-hero__top">
+            <div class="profile-avatar-large" (click)="triggerImageUpload()">
+              <img *ngIf="profileImage" [src]="profileImage" alt="{{userName}}"
+                loading="eager"
+                (error)="onAvatarError($event)"
+                (click)="openImagePreview($event)">
+              <div *ngIf="!profileImage" class="avatar-placeholder-large">
+                <span>{{userName.charAt(0) || 'U'}}</span>
+              </div>
+              <div class="avatar-edit-overlay">
+                <i class="fas fa-camera"></i>
+                <span>Change Photo</span>
+              </div>
+              <input type="file" id="heroImageUpload" #imageInput accept="image/jpeg,image/png,image/webp" (change)="onImageSelect($event)" hidden>
+            </div>
+
+            <div class="user-info">
+              <h1 class="user-name">{{userName || 'Welcome Back'}}</h1>
+              <p class="user-email"><i class="fas fa-envelope"></i> {{userEmail}}</p>
+
+              <!-- saved info pills -->
+              <div class="user-info-pills">
+                <span class="info-pill" *ngIf="profileForm.value.phone">
+                  <i class="fas fa-phone"></i> {{profileForm.value.phone}}
+                </span>
+                <span class="info-pill" *ngIf="profileForm.value.dateOfBirth">
+                  <i class="fas fa-birthday-cake"></i> {{profileForm.value.dateOfBirth | date:'mediumDate'}}
+                </span>
+                <span class="info-pill info-pill--address" *ngIf="profileForm.value.address">
+                  <i class="fas fa-map-marker-alt"></i> {{profileForm.value.address}}
+                </span>
+              </div>
+
+              <div class="user-badges">
+                <span class="badge badge-verified"><i class="fas fa-check-circle"></i> Verified Account</span>
+                <span class="badge badge-premium" *ngIf="premiumStatus?.isPremium">
+                  <i class="fas fa-crown"></i> Premium Member
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-stats">
+            <div class="stat-item">
+              <div class="stat-icon blue"><i class="fas fa-shopping-bag"></i></div>
+              <div class="stat-details">
+                <span class="stat-value">{{activityStats.totalOrders}}</span>
+                <span class="stat-label">Total Orders</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon pink"><i class="fas fa-heart"></i></div>
+              <div class="stat-details">
+                <span class="stat-value">{{activityStats.wishlistItems}}</span>
+                <span class="stat-label">Wishlist Items</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon purple"><i class="fas fa-calendar-alt"></i></div>
+              <div class="stat-details">
+                <span class="stat-value">{{ activityStats.memberSince }}</span>
+                <span class="stat-label">Member Since</span>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="profile-navigation">
+      <div class="nav-container">
+        <button class="nav-tab" [class.active]="activeTab === 'profile'" (click)="setActiveTab('profile')">
+          <i class="fas fa-user-circle"></i>
+          <span>Personal Information</span>
+        </button>
+        <button class="nav-tab" [class.active]="activeTab === 'orders'" (click)="setActiveTab('orders')">
+          <i class="fas fa-box"></i>
+          <span>My Orders</span>
+        </button>
+        <button class="nav-tab" [class.active]="activeTab === 'security'" (click)="setActiveTab('security')">
+          <i class="fas fa-shield-alt"></i>
+          <span>Security & Privacy</span>
+        </button>
+        <button class="nav-tab" [class.active]="activeTab === 'settings'" (click)="setActiveTab('settings')">
+          <i class="fas fa-sliders-h"></i>
+          <span>Account Settings</span>
+        </button>
+        <button class="nav-tab" [class.active]="activeTab === 'subscription'" (click)="setActiveTab('subscription')">
+          <i class="fas fa-crown"></i>
+          <span>Subscription</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Main Content Area -->
+      <div class="col-12">
+        <div class="content-wrapper">
+          
+          <!-- Save Message -->
+          <div class="alert alert-success" *ngIf="saveMessage">
+            <i class="fas fa-check-circle"></i>
+            {{saveMessage}}
+          </div>
+
+          <!-- Personal Information Tab -->
+          <div class="tab-content av-fade-in" *ngIf="activeTab === 'profile'">
+            <div class="content-header">
+              <div>
+                <h2 class="content-title">Personal Information</h2>
+                <p class="content-subtitle">Manage your personal details and contact information</p>
+              </div>
+            </div>
+
+            <!-- Success/Error Messages -->
+            <div class="alert-modern alert-success" *ngIf="saveMessage">
+              <i class="fas fa-check-circle"></i>
+              <div>
+                <strong>Success!</strong>
+                <p>{{saveMessage}}</p>
+              </div>
+            </div>
+
+            <div class="alert-modern alert-error" *ngIf="imageError">
+              <i class="fas fa-exclamation-circle"></i>
+              <div>
+                <strong>Error</strong>
+                <p>{{imageError}}</p>
+              </div>
+            </div>
+
+            <!-- Profile Form -->
+            <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="modern-form">
+              <div class="form-section">
+                <h3 class="section-title">Basic Information</h3>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-user"></i>
+                      Full Name
+                      <span class="required">*</span>
+                    </label>
+                    <input 
+                      type="text" 
+                      class="form-control-modern" 
+                      formControlName="fullName" 
+                      placeholder="Enter your full name">
+                    <span class="form-hint">This name will be displayed on your profile</span>
+                  </div>
+                  
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-envelope"></i>
+                      Email Address
+                      <span class="required">*</span>
+                    </label>
+                    <input 
+                      type="email" 
+                      class="form-control-modern" 
+                      formControlName="email" 
+                      placeholder="your.email@example.com">
+                    <span class="form-hint">We'll use this for important notifications</span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-phone"></i>
+                      Phone Number
+                    </label>
+                    <input 
+                      type="tel" 
+                      class="form-control-modern" 
+                      formControlName="phone" 
+                      placeholder="+91 XXXXX XXXXX">
+                    <span class="form-hint">For order updates and delivery notifications</span>
+                  </div>
+                  
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-calendar"></i>
+                      Date of Birth
+                    </label>
+                    <input 
+                      type="date" 
+                      class="form-control-modern" 
+                      formControlName="dateOfBirth">
+                    <span class="form-hint">Get special birthday offers</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <h3 class="section-title">Address Information</h3>
+                <div class="form-group full-width">
+                  <label class="form-label">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Delivery Address
+                  </label>
+                  <textarea 
+                    class="form-control-modern" 
+                    formControlName="address" 
+                    rows="4" 
+                    placeholder="Enter your complete address including street, city, state, and PIN code"></textarea>
+                  <span class="form-hint">This will be used as your default delivery address</span>
+                </div>
+              </div>
+
+              <div class="form-actions-modern">
+                <button type="button" class="btn-secondary-modern" (click)="profileForm.reset()">
+                  <i class="fas fa-undo"></i>
+                  Reset Changes
+                </button>
+                <button type="submit" class="btn-primary-modern" [disabled]="profileForm.invalid || loading">
+                  <i class="fas fa-spinner fa-spin" *ngIf="loading"></i>
+                  <i class="fas fa-save" *ngIf="!loading"></i>
+                  {{ loading ? 'Saving Changes...' : 'Save Changes' }}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Account Activity -->
+          <div class="settings-section" *ngIf="activeTab === 'activity'">
+            <div class="section-header">
+              <h2>Account Activity</h2>
+              <p>Track your account usage and recent activities</p>
+            </div>
+
+            <div class="activity-stats">
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <i class="fas fa-shopping-bag"></i>
+                </div>
+                <div class="stat-info">
+                  <h3>Total Orders</h3>
+                  <p class="stat-number">{{activityStats.totalOrders}}</p>
+                </div>
+              </div>
+              
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <i class="fas fa-heart"></i>
+                </div>
+                <div class="stat-info">
+                  <h3>Wishlist Items</h3>
+                  <p class="stat-number">{{activityStats.wishlistItems}}</p>
+                </div>
+              </div>
+              
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <i class="fas fa-calendar"></i>
+                </div>
+                <div class="stat-info">
+                  <h3>Member Since</h3>
+                  <p class="stat-text">{{activityStats.memberSince}}</p>
+                </div>
+              </div>
+              
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                  <h3>Last Login</h3>
+                  <p class="stat-text">{{activityStats.lastLogin}}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="recent-activity">
+              <h4>Recent Activity</h4>
+              <div class="activity-list">
+                <div class="activity-item" *ngFor="let activity of recentActivities">
+                  <div class="activity-icon">
+                    <i [class]="activity.icon"></i>
+                  </div>
+                  <div class="activity-details">
+                    <p class="activity-text">{{activity.text}}</p>
+                    <span class="activity-time">{{activity.time}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- My Orders Tab -->
+          <div class="tab-content av-fade-in" *ngIf="activeTab === 'orders'">
+            <div class="content-header">
+              <div>
+                <h2 class="content-title">Order History</h2>
+                <p class="content-subtitle">Track and manage all your orders in one place</p>
+              </div>
+            </div>
+
+            <div class="orders-empty-modern" *ngIf="!userOrders || userOrders.length === 0">
+              <div class="empty-icon">
+                <i class="fas fa-shopping-bag"></i>
+              </div>
+              <h3>No Orders Yet</h3>
+              <p>Start exploring our premium furniture collection and place your first order</p>
+              <button class="btn-primary-modern" (click)="router.navigate(['/products'])">
+                <i class="fas fa-shopping-cart"></i>
+                Browse Products
+              </button>
+            </div>
+
+            <div class="orders-grid-modern" *ngIf="userOrders && userOrders.length > 0">
+              <div class="order-card-modern" *ngFor="let order of userOrders">
+                <div class="order-header-modern">
+                  <div class="order-info">
+                    <span class="order-id">Order #{{order.orderId}}</span>
+                    <span class="order-date"><i class="far fa-calendar"></i> {{order.orderDate | date:'MMM d, y'}}</span>
+                  </div>
+                  <span class="order-status-badge" [class]="'status-' + order.status">
+                    {{order.status | titlecase}}
+                  </span>
+                </div>
+                <div class="order-items-modern">
+                  <div class="order-item-modern" *ngFor="let item of order.items">
+                    <img [src]="item.image || 'assets/placeholder.jpg'" [alt]="item.name">
+                    <div class="item-info">
+                      <h4>{{item.name}}</h4>
+                      <p>Quantity: {{item.quantity}} × ₹{{item.price}}</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="order-footer-modern">
+                  <div class="order-total-modern">
+                    <span>Total Amount</span>
+                    <strong>₹{{order.total}}</strong>
+                  </div>
+                  <button class="btn-outline-modern" (click)="viewOrderDetails(order)">
+                    <i class="fas fa-eye"></i>
+                    View Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Security & Privacy Tab -->
+          <div class="tab-content av-fade-in" *ngIf="activeTab === 'security'">
+            <div class="content-header">
+              <div>
+                <h2 class="content-title">Security & Privacy</h2>
+                <p class="content-subtitle">Manage your account security and privacy settings</p>
+              </div>
+            </div>
+
+            <!-- Password Change Section -->
+            <div class="security-card-modern">
+              <div class="card-header-modern">
+                <div class="header-icon-modern blue">
+                  <i class="fas fa-key"></i>
+                </div>
+                <div>
+                  <h3>Change Password</h3>
+                  <p>Update your password regularly to keep your account secure</p>
+                </div>
+              </div>
+              
+              <div class="success-message-modern" *ngIf="passwordSuccess">
+                <i class="fas fa-check-circle"></i>
+                <span>Password changed successfully!</span>
+              </div>
+              
+              <form class="modern-form">
+                <div class="form-row">
+                  <div class="form-group full-width">
+                    <label class="form-label">Current Password</label>
+                    <div class="password-input-modern">
+                      <input 
+                        [type]="showCurrentPassword ? 'text' : 'password'" 
+                        class="form-control-modern" 
+                        [(ngModel)]="securitySettings.currentPassword" 
+                        name="currentPassword"
+                        placeholder="Enter your current password">
+                      <button type="button" class="password-toggle-modern" (click)="showCurrentPassword = !showCurrentPassword">
+                        <i [class]="showCurrentPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <div class="password-input-modern">
+                      <input 
+                        [type]="showNewPassword ? 'text' : 'password'" 
+                        class="form-control-modern" 
+                        [(ngModel)]="securitySettings.newPassword" 
+                        name="newPassword"
+                        placeholder="Enter new password">
+                      <button type="button" class="password-toggle-modern" (click)="showNewPassword = !showNewPassword">
+                        <i [class]="showNewPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                      </button>
+                    </div>
+                    <span class="form-hint">Minimum 8 characters with letters and numbers</span>
+                  </div>
+                  
+                  <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <div class="password-input-modern">
+                      <input 
+                        [type]="showConfirmPassword ? 'text' : 'password'" 
+                        class="form-control-modern" 
+                        [(ngModel)]="securitySettings.confirmPassword" 
+                        name="confirmPassword"
+                        placeholder="Confirm new password">
+                      <button type="button" class="password-toggle-modern" (click)="showConfirmPassword = !showConfirmPassword">
+                        <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <button type="button" class="btn-primary-modern" (click)="changePassword()" [disabled]="passwordLoading">
+                  <i class="fas fa-spinner fa-spin" *ngIf="passwordLoading"></i>
+                  <i class="fas fa-lock" *ngIf="!passwordLoading"></i>
+                  {{ passwordLoading ? 'Updating Password...' : 'Update Password' }}
+                </button>
+              </form>
+            </div>
+
+            <!-- Two-Factor Authentication -->
+            <div class="security-card-modern">
+              <div class="card-header-modern">
+                <div class="header-icon-modern green">
+                  <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="flex-grow">
+                  <h3>Two-Factor Authentication</h3>
+                  <p>Add an extra layer of security to your account with 2FA</p>
+                </div>
+                <div class="status-badge-modern" [class.active]="privacySettings.twoFactorAuth">
+                  <i class="fas" [class.fa-check-circle]="privacySettings.twoFactorAuth" [class.fa-times-circle]="!privacySettings.twoFactorAuth"></i>
+                  {{privacySettings.twoFactorAuth ? 'Enabled' : 'Disabled'}}
+                </div>
+              </div>
+
+              <div class="card-body-modern" *ngIf="twoFAStep === 'idle'">
+                <div class="info-box-modern">
+                  <i class="fas fa-info-circle"></i>
+                  <p>When enabled, you'll receive a verification code via email each time you log in from a new device.</p>
+                </div>
+                <button class="btn-toggle-modern" 
+                  [class.btn-danger]="privacySettings.twoFactorAuth"
+                  (click)="toggle2FA()" 
+                  [disabled]="twoFALoading">
+                  <i class="fas fa-spinner fa-spin" *ngIf="twoFALoading"></i>
+                  <i class="fas" [class.fa-lock]="!privacySettings.twoFactorAuth" [class.fa-unlock]="privacySettings.twoFactorAuth" *ngIf="!twoFALoading"></i>
+                  {{privacySettings.twoFactorAuth ? 'Disable Two-Factor Authentication' : 'Enable Two-Factor Authentication'}}
+                </button>
+              </div>
+
+              <!-- OTP Verification -->
+              <div class="otp-verification-modern" *ngIf="twoFAStep === 'otp'">
+                <div class="otp-header">
+                  <i class="fas fa-envelope-open-text"></i>
+                  <h4>Verify Your Email</h4>
+                  <p>Enter the 6-digit code sent to <strong>{{twoFAMaskedEmail}}</strong></p>
+                </div>
+
+                <div class="otp-input-container">
+                  <input type="text" 
+                    class="otp-input-modern" 
+                    [(ngModel)]="twoFAOtp" 
+                    maxlength="6" 
+                    placeholder="000000"
+                    (keyup.enter)="verify2FAOTP()">
+                </div>
+
+                <div class="alert-modern alert-error" *ngIf="twoFAError">
+                  <i class="fas fa-exclamation-circle"></i>
+                  <div>
+                    <strong>Error</strong>
+                    <p>{{twoFAError}}</p>
+                  </div>
+                </div>
+
+                <div class="otp-actions">
+                  <button class="btn-primary-modern" (click)="verify2FAOTP()" [disabled]="twoFALoading || twoFAOtp.length < 6">
+                    <i class="fas fa-spinner fa-spin" *ngIf="twoFALoading"></i>
+                    <i class="fas fa-check-circle" *ngIf="!twoFALoading"></i>
+                    Verify Code
+                  </button>
+                  <button class="btn-secondary-modern" (click)="cancel2FA()" [disabled]="twoFALoading">
+                    Cancel
+                  </button>
+                </div>
+
+                <div class="resend-link">
+                  <button class="link-button" (click)="resend2FAOTP()" [disabled]="resendCountdown > 0">
+                    <i class="fas fa-redo"></i>
+                    {{resendCountdown > 0 ? 'Resend in ' + resendCountdown + 's' : 'Resend Code'}}
+                  </button>
+                </div>
+              </div>
+
+              <div class="alert-modern alert-success" *ngIf="twoFAMessage && twoFAStep === 'idle'">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                  <strong>Success!</strong>
+                  <p>{{twoFAMessage}}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Additional Security Settings -->
+            <div class="security-card-modern">
+              <div class="card-header-modern">
+                <div class="header-icon-modern purple">
+                  <i class="fas fa-cog"></i>
+                </div>
+                <div>
+                  <h3>Additional Security</h3>
+                  <p>Configure additional security preferences</p>
+                </div>
+              </div>
+
+              <div class="card-body-modern">
+                <div class="toggle-item-modern">
+                  <div class="toggle-info">
+                    <h4>Login Alerts</h4>
+                    <p>Get notified when someone logs into your account</p>
+                  </div>
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="securitySettings.loginAlerts" (change)="saveSettings()">
+                    <span class="slider-modern"></span>
+                  </label>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Session Timeout</label>
+                  <select class="form-control-modern" [(ngModel)]="securitySettings.sessionTimeout" (change)="saveSettings()">
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="120">2 hours</option>
+                  </select>
+                  <span class="form-hint">Automatically log out after period of inactivity</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account Settings Tab -->
+          <div class="tab-content av-fade-in" *ngIf="activeTab === 'settings'">
+            <div class="content-header">
+              <div>
+                <h2 class="content-title">Account Settings</h2>
+                <p class="content-subtitle">Manage your preferences, notifications, and account data</p>
+              </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="security-card-modern">
+              <div class="card-header-modern">
+                <div class="header-icon-modern blue"><i class="fas fa-bell"></i></div>
+                <div>
+                  <h3>Notification Preferences</h3>
+                  <p>Choose what updates you want to receive</p>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <div class="toggle-item-modern">
+                  <div class="toggle-info">
+                    <h4>Order Updates</h4>
+                    <p>Shipping, delivery, and order status changes</p>
+                  </div>
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="notifSettings.orderUpdates" (change)="saveSettings()">
+                    <span class="slider-modern"></span>
+                  </label>
+                </div>
+                <div class="toggle-item-modern">
+                  <div class="toggle-info">
+                    <h4>Promotions &amp; Offers</h4>
+                    <p>Exclusive deals, discounts, and seasonal sales</p>
+                  </div>
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="notifSettings.promotions" (change)="saveSettings()">
+                    <span class="slider-modern"></span>
+                  </label>
+                </div>
+                <div class="toggle-item-modern">
+                  <div class="toggle-info">
+                    <h4>New Arrivals</h4>
+                    <p>Be first to know when new products are added</p>
+                  </div>
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="notifSettings.newArrivals" (change)="saveSettings()">
+                    <span class="slider-modern"></span>
+                  </label>
+                </div>
+                <div class="toggle-item-modern">
+                  <div class="toggle-info">
+                    <h4>Wishlist Alerts</h4>
+                    <p>Price drops and back-in-stock for wishlisted items</p>
+                  </div>
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="notifSettings.wishlistAlerts" (change)="saveSettings()">
+                    <span class="slider-modern"></span>
+                  </label>
+                </div>
+                <div class="toggle-item-modern">
+                  <div class="toggle-info">
+                    <h4>Account Activity</h4>
+                    <p>Login alerts and profile change notifications</p>
+                  </div>
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="notifSettings.accountActivity" (change)="saveSettings()">
+                    <span class="slider-modern"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Communication -->
+            <div class="security-card-modern">
+              <div class="card-header-modern">
+                <div class="header-icon-modern orange"><i class="fas fa-envelope-open-text"></i></div>
+                <div>
+                  <h3>Communication Channels</h3>
+                  <p>Choose how we reach you</p>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <div class="toggle-item-modern">
+                  <div class="toggle-info">
+                    <h4>Email Notifications</h4>
+                    <p>Receive updates and offers via email</p>
+                  </div>
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="commSettings.email" (change)="saveSettings()">
+                    <span class="slider-modern"></span>
+                  </label>
+                </div>
+                <div class="toggle-item-modern">
+                  <div class="toggle-info">
+                    <h4>SMS Notifications</h4>
+                    <p>Order updates and delivery alerts via SMS</p>
+                  </div>
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="commSettings.sms" (change)="saveSettings()">
+                    <span class="slider-modern"></span>
+                  </label>
+                </div>
+                <div class="toggle-item-modern">
+                  <div class="toggle-info">
+                    <h4>WhatsApp Updates</h4>
+                    <p>Get order tracking and support on WhatsApp</p>
+                  </div>
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="commSettings.whatsapp" (change)="saveSettings()">
+                    <span class="slider-modern"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Data & Account Actions -->
+            <div class="security-card-modern">
+              <div class="card-header-modern">
+                <div class="header-icon-modern blue"><i class="fas fa-database"></i></div>
+                <div>
+                  <h3>Your Data</h3>
+                  <p>Download or manage your account data</p>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <p class="text-muted-modern">Get a full export of your profile, orders, and preferences in JSON format.</p>
+                <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+                  <button class="btn-outline-modern" (click)="exportData()">
+                    <i class="fas fa-download"></i> Download My Data
+                  </button>
+                  <button class="btn-outline-modern warning" (click)="resetSettings()">
+                    <i class="fas fa-undo"></i> Reset All Settings
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="security-card-modern danger-card">
+              <div class="card-header-modern">
+                <div class="header-icon-modern red"><i class="fas fa-exclamation-triangle"></i></div>
+                <div>
+                  <h3>Danger Zone</h3>
+                  <p>Irreversible actions — proceed with caution</p>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <div class="warning-box-modern">
+                  <i class="fas fa-exclamation-triangle"></i>
+                  <div>
+                    <strong>Warning: This action cannot be undone</strong>
+                    <p>Deleting your account permanently removes all orders, wishlist items, and profile data.</p>
+                  </div>
+                </div>
+                <button class="btn-danger-modern" (click)="showDeleteModal = true">
+                  <i class="fas fa-trash-alt"></i> Delete My Account
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Subscription Tab -->
+          <div class="tab-content av-fade-in" *ngIf="activeTab === 'subscription'">
+            <div class="content-header">
+              <div>
+                <h2 class="content-title">Subscription</h2>
+                <p class="content-subtitle">Manage your Aura Vista Premium membership</p>
+              </div>
+            </div>
+
+            <!-- Active Premium Card -->
+            <div class="sub-active-card" *ngIf="premiumStatus?.isPremium">
+              <div class="sub-active-card__header">
+                <div class="sub-crown-icon"><i class="fas fa-crown"></i></div>
+                <div class="sub-active-card__info">
+                  <h3>Premium Active</h3>
+                  <span class="sub-plan-badge">{{ premiumStatus.premiumPlan === 'yearly' ? 'Yearly Plan' : 'Monthly Plan' }}</span>
+                </div>
+                <span class="sub-status-pill"><i class="fas fa-check-circle"></i> Active</span>
+              </div>
+              <div class="sub-active-card__details">
+                <div class="sub-detail-row">
+                  <span><i class="fas fa-calendar-alt"></i> Expires on</span>
+                  <strong>{{ premiumStatus.premiumExpiry | date:'longDate' }}</strong>
+                </div>
+                <div class="sub-detail-row">
+                  <span><i class="fas fa-clock"></i> Days remaining</span>
+                  <strong>{{ premiumDaysLeft }} days</strong>
+                </div>
+                <div class="sub-detail-row">
+                  <span><i class="fas fa-tag"></i> Plan type</span>
+                  <strong>{{ premiumStatus.premiumPlan === 'yearly' ? 'Yearly Premium' : 'Monthly Premium' }}</strong>
+                </div>
+              </div>
+              <div class="sub-benefits">
+                <h4><i class="fas fa-star"></i> Your Premium Benefits</h4>
+                <ul class="sub-benefits-list">
+                  <li><i class="fas fa-check"></i> Exclusive furniture collections</li>
+                  <li><i class="fas fa-check"></i> 10–25% discount on all products</li>
+                  <li><i class="fas fa-check"></i> Free delivery on every order</li>
+                  <li><i class="fas fa-check"></i> Priority order processing</li>
+                  <li><i class="fas fa-check"></i> Early access to new arrivals</li>
+                  <li><i class="fas fa-check"></i> Unlimited wishlist</li>
+                </ul>
+              </div>
+              <button class="btn-danger-modern sub-cancel-btn" (click)="cancelSubscription()">
+                <i class="fas fa-times-circle"></i> Cancel Membership
+              </button>
+            </div>
+
+            <!-- No Subscription Card -->
+            <div class="sub-inactive-card" *ngIf="!premiumStatus?.isPremium">
+              <div class="sub-inactive-card__icon"><i class="fas fa-crown"></i></div>
+              <h3>No Active Subscription</h3>
+              <p>Unlock exclusive collections, priority service, and curated benefits with Aura Vista Premium.</p>
+              <div class="sub-preview-benefits">
+                <div class="sub-preview-item"><i class="fas fa-percentage"></i><span>Up to 25% off all products</span></div>
+                <div class="sub-preview-item"><i class="fas fa-shipping-fast"></i><span>Free priority delivery</span></div>
+                <div class="sub-preview-item"><i class="fas fa-bolt"></i><span>Early access to new arrivals</span></div>
+                <div class="sub-preview-item"><i class="fas fa-couch"></i><span>Exclusive premium collections</span></div>
+              </div>
+              <button class="btn-primary-modern sub-upgrade-btn" (click)="router.navigate(['/premium'])">
+                <i class="fas fa-crown"></i> Upgrade to Premium
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shared Modern Footer -->
+<app-shared-footer 
+  (newsletterSubscribe)="onNewsletterSubscribe($event)">
+</app-shared-footer>
+
+<!-- Image Preview Lightbox -->
+<div class="img-preview-overlay" *ngIf="showImagePreview" (click)="closeImagePreview()">
+  <div class="img-preview-box" (click)="$event.stopPropagation()">
+    <button class="img-preview-close" (click)="closeImagePreview()">
+      <i class="fas fa-times"></i>
+    </button>
+    <img [src]="profileImage" alt="Profile Photo" class="img-preview-full">
+    <div class="img-preview-actions">
+      <button class="img-preview-btn img-preview-btn--change" (click)="closeImagePreview(); triggerImageUpload()">
+        <i class="fas fa-camera"></i> Change Photo
+      </button>
+      <button class="img-preview-btn img-preview-btn--remove" (click)="closeImagePreview(); deleteImage()">
+        <i class="fas fa-trash-alt"></i> Remove Photo
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal-overlay-modern" *ngIf="showDeleteModal" (click)="showDeleteModal = false">
+  <div class="modal-modern" (click)="$event.stopPropagation()">
+    <div class="modal-icon-modern danger">
+      <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    <h3 class="modal-title-modern">Delete Account?</h3>
+    <p class="modal-text-modern">This action is permanent and cannot be undone. All your data including orders, wishlist, and profile information will be permanently deleted.</p>
+    <div class="modal-actions-modern">
+      <button class="btn-secondary-modern" (click)="showDeleteModal = false">
+        <i class="fas fa-times"></i>
+        Cancel
+      </button>
+      <button class="btn-danger-modern" (click)="confirmDelete()">
+        <i class="fas fa-trash-alt"></i>
+        Yes, Delete My Account
+      </button>
+    </div>
+  </div>
+</div>

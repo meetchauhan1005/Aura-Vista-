@@ -1,0 +1,115 @@
+<app-shared-navbar
+
+
+
+
+  [cartItems]="cartCount"
+  [wishlistItems]="wishlistItems.length"
+  [notifications]="notifications"
+  [currentRoute]="'wishlist'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<div class="wl-page">
+
+  <!-- Hero -->
+  <div class="wl-hero">
+    <span class="wl-hero__eyebrow">Your Collection</span>
+    <h1 class="wl-hero__title">My Wishlist</h1>
+    <p class="wl-hero__sub">{{ wishlistItems.length }} saved {{ wishlistItems.length === 1 ? 'item' : 'items' }}</p>
+  </div>
+
+  <!-- Grid -->
+  <div class="wl-grid" *ngIf="wishlistItems.length > 0">
+    <div class="wl-card" *ngFor="let item of wishlistItems" (click)="viewProductDetails(item)" style="cursor:pointer">
+
+      <div class="wl-card__img">
+        <img [src]="item.image" [alt]="item.name">
+  
+        <button class="wl-card__remove" (click)="removeFromWishlist(item); $event.stopPropagation()" title="Remove from Wishlist">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <span class="wl-card__stock wl-card__stock--in"  *ngIf="item.inStock">In Stock</span>
+        <span class="wl-card__stock wl-card__stock--out" *ngIf="!item.inStock">Sold Out</span>
+      </div>
+
+      <div class="wl-card__body">
+        <span class="wl-card__cat">{{ item.category }}</span>
+        <h3 class="wl-card__name">{{ item.name }}</h3>
+
+        <div class="wl-card__rating">
+          <span class="wl-card__stars">★★★★☆</span>
+          <span class="wl-card__rcount">(128)</span>
+        </div>
+
+        <div class="wl-card__price-row">
+          <span class="wl-card__price">&#8377;{{ item.price?.toLocaleString('en-IN') }}</span>
+          <span class="wl-card__orig" *ngIf="item.originalPrice">&#8377;{{ item.originalPrice?.toLocaleString('en-IN') }}</span>
+          <span class="wl-card__disc" *ngIf="item.originalPrice">10% OFF</span>
+        </div>
+
+        <div class="wl-card__actions">
+          <button class="wl-card__cart" (click)="addToCart(item); $event.stopPropagation()" [disabled]="!item.inStock">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            Add to Cart
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Empty -->
+  <div class="wl-empty" *ngIf="wishlistItems.length === 0">
+    <div class="wl-empty__icon">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </div>
+    <h2 class="wl-empty__title">Your wishlist is empty</h2>
+    <p class="wl-empty__sub">Save items you love and come back to them anytime.</p>
+    <a routerLink="/products" class="wl-empty__cta">Browse Products</a>
+  </div>
+
+  <!-- Suggested -->
+  <section class="wl-suggest" *ngIf="suggestedProducts.length > 0">
+    <div class="wl-suggest__header">
+      <span class="wl-suggest__eyebrow">Curated for You</span>
+      <h2 class="wl-suggest__title">{{ wishlistItems.length > 0 ? 'You May Also Like' : 'Discover Our Products' }}</h2>
+    </div>
+    <div class="wl-suggest__grid">
+      <div class="wl-scard" *ngFor="let s of suggestedProducts" (click)="viewProductDetails(s)">
+        <div class="wl-scard__img">
+          <img [src]="s.image" [alt]="s.name">
+          <div class="wl-scard__overlay">
+            <button class="wl-scard__wish"
+                    [disabled]="!s.inStock"
+                    (click)="addToWishlist(s); $event.stopPropagation()"
+                    [title]="s.inStock ? 'Add to Wishlist' : 'Out of Stock'">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+          </div>
+          <span class="wl-scard__badge wl-scard__badge--in" *ngIf="s.inStock">In Stock</span>
+          <span class="wl-scard__badge wl-scard__badge--out" *ngIf="!s.inStock">Sold Out</span>
+        </div>
+        <div class="wl-scard__body">
+          <span class="wl-scard__cat">{{ s.category }}</span>
+          <h6 class="wl-scard__name">{{ s.name }}</h6>
+          <div class="wl-scard__foot">
+            <span class="wl-scard__price">&#8377;{{ s.price?.toLocaleString('en-IN') }}</span>
+            <button class="wl-scard__add" (click)="addToCart(s); $event.stopPropagation()" [disabled]="!s.inStock">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              Add
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<app-shared-footer (newsletterSubscribe)="onNewsletterSubscribe($event)"></app-shared-footer>

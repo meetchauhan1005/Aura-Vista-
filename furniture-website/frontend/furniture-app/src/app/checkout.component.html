@@ -1,0 +1,686 @@
+﻿<app-shared-navbar 
+
+
+
+
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [notifications]="notifications"
+  [currentRoute]="'checkout'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<div class="checkout-page">
+  <div class="container">
+    
+    <!-- Payment Error State -->
+    <div class="error-container" *ngIf="paymentError && !orderSuccess">
+      <div class="error-card">
+        <div class="error-icon">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2>Payment Failed</h2>
+        <p>{{errorMessage}}</p>
+        <div class="error-actions">
+          <button class="btn btn-primary" (click)="paymentError = false; errorMessage = ''">
+            Try Again
+          </button>
+          <button class="btn btn-outline-primary" (click)="continueShopping()">
+            Continue Shopping
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Success State -->
+    <div class="success-page" *ngIf="orderSuccess">
+
+      <!-- Confetti dots (pure CSS) -->
+      <div class="confetti-wrap" aria-hidden="true">
+        <span *ngFor="let i of [1,2,3,4,5,6,7,8,9,10,11,12]" class="dot dot-{{i}}"></span>
+      </div>
+
+      <div class="success-wrapper">
+
+        <!-- -- Hero Card -- -->
+        <div class="hero-card">
+          <div class="hero-glow"></div>
+
+          <!-- Animated check -->
+          <div class="check-ring">
+            <svg class="check-svg" viewBox="0 0 52 52">
+              <circle class="check-circle" cx="26" cy="26" r="24" fill="none"/>
+              <path  class="check-tick"   fill="none" d="M14 27l8 8 16-16"/>
+            </svg>
+          </div>
+
+          <p class="hero-label">ORDER CONFIRMED</p>
+          <h1 class="hero-title">Thank You, {{checkoutForm.get('fullName')?.value?.split(' ')[0]}}!</h1>
+          <p class="hero-sub">Your order has been placed successfully and is being processed.</p>
+
+          <!-- Redirect bar -->
+          <div class="redirect-bar" *ngIf="redirectCountdown > 0">
+            <div class="redirect-progress" [style.width.%]="(redirectCountdown / 5) * 100"></div>
+          </div>
+          <p class="redirect-text" *ngIf="redirectCountdown > 0">
+            Redirecting to My Orders in <strong>{{redirectCountdown}}s</strong>
+            <button class="cancel-redirect" (click)="cancelRedirect()">Cancel</button>
+          </p>
+        </div>
+
+        <!-- -- Details Grid -- -->
+        <div class="details-grid">
+
+          <!-- Order Info Card -->
+          <div class="detail-card order-info-card">
+            <div class="card-header">
+              <span class="card-icon"><i class="fas fa-receipt"></i></span>
+              <h3>Order Details</h3>
+              <span class="status-badge confirmed"><i class="fas fa-check-circle"></i> Confirmed</span>
+            </div>
+            <div class="info-rows">
+              <div class="info-row">
+                <span class="info-label"><i class="fas fa-hashtag"></i> Order ID</span>
+                <span class="info-value mono">{{orderId}}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label"><i class="fas fa-calendar-alt"></i> Date</span>
+                <span class="info-value">{{getCurrentDateTime()}}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label"><i class="fas fa-credit-card"></i> Payment</span>
+                <span class="info-value capitalize">{{selectedPayment === 'cod' ? 'Cash on Delivery' : selectedPayment | titlecase}}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label"><i class="fas fa-truck"></i> Delivery</span>
+                <span class="info-value">Est. {{getEstimatedDelivery()}}</span>
+              </div>
+              <div class="info-row total-row">
+                <span class="info-label"><i class="fas fa-rupee-sign"></i> Total Paid</span>
+                <span class="info-value total-amount">&#8377;{{total | number}}</span>
+              </div>
+            </div>
+
+            <!-- Shipping address collapsible -->
+            <div class="address-section">
+              <button class="address-toggle" (click)="addressExpanded = !addressExpanded">
+                <span><i class="fas fa-map-marker-alt"></i> Shipping Address</span>
+                <i class="fas" [class.fa-chevron-down]="!addressExpanded" [class.fa-chevron-up]="addressExpanded"></i>
+              </button>
+              <div class="address-body" [class.open]="addressExpanded">
+                <p>{{checkoutForm.get('fullName')?.value}}</p>
+                <p>{{checkoutForm.get('address')?.value}}</p>
+                <p>{{checkoutForm.get('city')?.value}}, {{checkoutForm.get('state')?.value}} � {{checkoutForm.get('pincode')?.value}}</p>
+                <p>{{checkoutForm.get('phone')?.value}}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tracking Card -->
+          <div class="detail-card tracking-card">
+            <div class="card-header">
+              <span class="card-icon"><i class="fas fa-map-marked-alt"></i></span>
+              <h3>Order Tracking</h3>
+            </div>
+            <div class="tracker">
+              <div class="track-step done">
+                <div class="track-icon"><i class="fas fa-check"></i></div>
+                <div class="track-line"></div>
+                <div class="track-label">
+                  <strong>Confirmed</strong>
+                  <span>{{getCurrentDateTime()}}</span>
+                </div>
+              </div>
+              <div class="track-step active">
+                <div class="track-icon"><i class="fas fa-cog"></i></div>
+                <div class="track-line"></div>
+                <div class="track-label">
+                  <strong>Processing</strong>
+                  <span>Within 24 hours</span>
+                </div>
+              </div>
+              <div class="track-step">
+                <div class="track-icon"><i class="fas fa-truck"></i></div>
+                <div class="track-line"></div>
+                <div class="track-label">
+                  <strong>Shipped</strong>
+                  <span>{{getEstimatedShipping()}}</span>
+                </div>
+              </div>
+              <div class="track-step">
+                <div class="track-icon"><i class="fas fa-home"></i></div>
+                <div class="track-line last"></div>
+                <div class="track-label">
+                  <strong>Delivered</strong>
+                  <span>{{getEstimatedDelivery()}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- -- Notification strip -- -->
+        <div class="notif-strip">
+          <div class="notif-item">
+            <i class="fas fa-envelope-open-text"></i>
+            <span>Confirmation sent to <strong>{{checkoutForm.get('email')?.value}}</strong></span>
+          </div>
+          <div class="notif-divider"></div>
+          <div class="notif-item">
+            <i class="fas fa-sms"></i>
+            <span>SMS updates to <strong>{{checkoutForm.get('phone')?.value}}</strong></span>
+          </div>
+        </div>
+
+        <!-- -- Trust badges -- -->
+        <div class="trust-row">
+          <div class="trust-badge">
+            <div class="trust-icon"><i class="fas fa-shield-alt"></i></div>
+            <div><strong>Secure Payment</strong><span>256-bit SSL</span></div>
+          </div>
+          <div class="trust-badge">
+            <div class="trust-icon"><i class="fas fa-shipping-fast"></i></div>
+            <div><strong>Fast Delivery</strong><span>Tracked shipping</span></div>
+          </div>
+          <div class="trust-badge">
+            <div class="trust-icon"><i class="fas fa-undo-alt"></i></div>
+            <div><strong>Easy Returns</strong><span>7-day policy</span></div>
+          </div>
+          <div class="trust-badge">
+            <div class="trust-icon"><i class="fas fa-headset"></i></div>
+            <div><strong>24/7 Support</strong><span>Always here</span></div>
+          </div>
+        </div>
+
+        <!-- -- CTA Buttons -- -->
+        <div class="cta-row">
+          <button class="cta-primary" (click)="viewOrder()">
+            <i class="fas fa-map-marker-alt"></i> Track My Order
+          </button>
+          <button class="cta-secondary" (click)="continueShopping()">
+            <i class="fas fa-shopping-bag"></i> Continue Shopping
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Checkout Form -->
+    <div class="checkout-container" *ngIf="!orderSuccess && !paymentError">
+      <div class="checkout-header">
+
+        <h1 class="ch-heading"><i class="fas fa-shopping-bag"></i> Checkout</h1>
+
+        <!-- Premium banner -->
+        <div class="premium-checkout-banner" *ngIf="isPremiumUser">
+          <div class="pcb-left">
+            <div class="pcb-icon"><i class="fas fa-crown"></i></div>
+            <div>
+              <strong>Premium Member Perks Active</strong>
+              <span>
+                <i class="fas fa-check"></i> Free delivery &nbsp;
+                <i class="fas fa-check"></i> Priority processing &nbsp;
+                <i class="fas fa-check"></i> Exclusive discounts
+              </span>
+            </div>
+          </div>
+          <span class="pcb-badge">PREMIUM</span>
+        </div>
+
+        <!-- Progress steps -->
+        <div class="progress-steps">
+          <div class="step active">
+            <div class="step-number">1</div>
+            <span>Shipping</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <span>Payment</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <span>Review</span>
+          </div>
+        </div>
+
+      </div>
+
+      <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
+        <div class="row">
+          <!-- Left Column - Forms -->
+          <div class="col-lg-8">
+            
+            <!-- Shipping Information -->
+            <div class="checkout-section">
+              <div class="section-title">
+                <div class="title-icon">
+                  <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div>
+                  <h3>Delivery Address</h3>
+                  <p>Where should we deliver your order?</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Full Name *</label>
+                  <input type="text" class="form-control" formControlName="fullName" 
+                         [class.is-invalid]="checkoutForm.get('fullName')?.invalid && checkoutForm.get('fullName')?.touched">
+                  <div class="invalid-feedback" *ngIf="checkoutForm.get('fullName')?.invalid && checkoutForm.get('fullName')?.touched">
+                    Full name is required
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label>Email *</label>
+                  <input type="email" class="form-control" formControlName="email"
+                         [class.is-invalid]="checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched">
+                  <div class="invalid-feedback" *ngIf="checkoutForm.get('email')?.invalid && checkoutForm.get('email')?.touched">
+                    Valid email is required
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label>Phone Number *</label>
+                  <input type="tel" class="form-control" formControlName="phone"
+                         [class.is-invalid]="checkoutForm.get('phone')?.invalid && checkoutForm.get('phone')?.touched">
+                  <div class="invalid-feedback" *ngIf="checkoutForm.get('phone')?.invalid && checkoutForm.get('phone')?.touched">
+                    Phone number is required
+                  </div>
+                </div>
+                
+                <div class="form-group full-width">
+                  <label>Address *</label>
+                  <textarea class="form-control" formControlName="address" rows="3"
+                            [class.is-invalid]="checkoutForm.get('address')?.invalid && checkoutForm.get('address')?.touched"></textarea>
+                  <div class="invalid-feedback" *ngIf="checkoutForm.get('address')?.invalid && checkoutForm.get('address')?.touched">
+                    Address is required
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label>City *</label>
+                  <input type="text" class="form-control" formControlName="city"
+                         [class.is-invalid]="checkoutForm.get('city')?.invalid && checkoutForm.get('city')?.touched">
+                  <div class="invalid-feedback" *ngIf="checkoutForm.get('city')?.invalid && checkoutForm.get('city')?.touched">
+                    City is required
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label>State *</label>
+                  <input type="text" class="form-control" formControlName="state"
+                         [class.is-invalid]="checkoutForm.get('state')?.invalid && checkoutForm.get('state')?.touched">
+                  <div class="invalid-feedback" *ngIf="checkoutForm.get('state')?.invalid && checkoutForm.get('state')?.touched">
+                    State is required
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label>PIN Code *</label>
+                  <input type="text" class="form-control" formControlName="pincode"
+                         [class.is-invalid]="checkoutForm.get('pincode')?.invalid && checkoutForm.get('pincode')?.touched">
+                  <div class="invalid-feedback" *ngIf="checkoutForm.get('pincode')?.invalid && checkoutForm.get('pincode')?.touched">
+                    Valid 6-digit PIN code is required
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Delivery Options -->
+            <div class="checkout-section">
+              <div class="section-title">
+                <div class="title-icon"><i class="fas fa-truck"></i></div>
+                <div>
+                  <h3>Delivery Options</h3>
+                  <p>Choose how fast you want your order delivered</p>
+                </div>
+              </div>
+
+              <div class="delivery-options">
+                <div class="delivery-option"
+                     *ngFor="let opt of deliveryOptions"
+                     [class.active]="selectedDelivery === opt.id"
+                     (click)="selectDelivery(opt.id)">
+
+                  <input type="radio" name="deliveryOption" [value]="opt.id" formControlName="deliveryOption">
+
+                  <div class="do-icon">
+                    <i [class]="opt.icon"></i>
+                  </div>
+
+                  <div class="do-body">
+                    <div class="do-name">
+                      {{ opt.name }}
+                      <!-- Premium: FREE badge on standard -->
+                      <span class="do-free-badge" *ngIf="isPremiumUser && opt.id === 'standard'">
+                        <i class="fas fa-crown"></i> FREE
+                      </span>
+                      <!-- Normal user: lock icon on standard to hint upgrade -->
+                      <span class="do-unlock-hint" *ngIf="!isPremiumUser && opt.id === 'standard'">
+                        <i class="fas fa-crown"></i> Free with Premium
+                      </span>
+                    </div>
+                    <div class="do-meta">
+                      <span class="do-time"><i class="fas fa-clock"></i> {{ opt.time }}</span>
+                      <span class="do-desc">{{ opt.description }}</span>
+                    </div>
+                  </div>
+
+                  <div class="do-price">
+                    <!-- Premium user: standard is free -->
+                    <ng-container *ngIf="isPremiumUser && opt.id === 'standard'">
+                      <span class="do-price-free">FREE</span>
+                      <span class="do-price-was">&#8377;{{ opt.price }}</span>
+                    </ng-container>
+                    <!-- All other cases -->
+                    <ng-container *ngIf="!(isPremiumUser && opt.id === 'standard')">
+                      <span class="do-price-amount">&#8377;{{ opt.price }}</span>
+                    </ng-container>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Normal user upgrade nudge -->
+              <div class="do-upgrade-nudge" *ngIf="!isPremiumUser">
+                <div class="do-nudge-left">
+                  <i class="fas fa-crown"></i>
+                  <span>Get <strong>Free Standard Delivery</strong> on every order with Premium</span>
+                </div>
+                <button type="button" class="do-nudge-btn" (click)="goToPremium()">
+                  Upgrade <i class="fas fa-arrow-right"></i>
+                </button>
+              </div>
+
+            </div>
+
+            <!-- Payment Method -->
+            <div class="checkout-section pm-section">
+              <div class="section-title">
+                <div class="title-icon"><i class="fas fa-lock"></i></div>
+                <div>
+                  <h3>Payment Method</h3>
+                  <p>All transactions are secured with 256-bit SSL encryption</p>
+                </div>
+                <div class="pm-ssl-badge"><i class="fas fa-shield-alt"></i> Secure</div>
+              </div>
+
+              <!-- Method Tabs -->
+              <div class="pm-tabs">
+                <button type="button" class="pm-tab"
+                  *ngFor="let method of paymentMethods"
+                  [class.active]="selectedPayment === method.id"
+                  (click)="selectPayment(method.id)">
+                  <i [class]="method.icon"></i>
+                  <span>{{ method.name }}</span>
+                  <span class="pm-tab-popular" *ngIf="method.popular">Popular</span>
+                </button>
+              </div>
+
+              <!-- Detail Panel -->
+              <div class="pm-panel">
+
+                <!-- Card -->
+                <div *ngIf="selectedPayment === 'card'">
+                  <div class="pm-panel-header">
+                    <i class="fas fa-credit-card"></i>
+                    <div>
+                      <strong>Credit / Debit Card</strong>
+                      <span>Visa, Mastercard, RuPay, Amex accepted</span>
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-group full-width">
+                      <label>Card Number *</label>
+                      <div class="pm-input-wrap">
+                        <i class="fas fa-credit-card"></i>
+                        <input type="text" class="form-control" formControlName="cardNumber" placeholder="1234  5678  9012  3456"
+                               [class.is-invalid]="checkoutForm.get('cardNumber')?.invalid && checkoutForm.get('cardNumber')?.touched">
+                      </div>
+                      <div class="invalid-feedback" *ngIf="checkoutForm.get('cardNumber')?.invalid && checkoutForm.get('cardNumber')?.touched">Valid 16-digit card number required</div>
+                    </div>
+                    <div class="form-group">
+                      <label>Expiry Date *</label>
+                      <div class="pm-input-wrap">
+                        <i class="fas fa-calendar"></i>
+                        <input type="text" class="form-control" formControlName="expiryDate" placeholder="MM / YY"
+                               [class.is-invalid]="checkoutForm.get('expiryDate')?.invalid && checkoutForm.get('expiryDate')?.touched">
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label>CVV *</label>
+                      <div class="pm-input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="text" class="form-control" formControlName="cvv" placeholder="â€¢ â€¢ â€¢"
+                               [class.is-invalid]="checkoutForm.get('cvv')?.invalid && checkoutForm.get('cvv')?.touched">
+                      </div>
+                    </div>
+                    <div class="form-group full-width">
+                      <label>Cardholder Name *</label>
+                      <div class="pm-input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" class="form-control" formControlName="cardName" placeholder="Name as on card"
+                               [class.is-invalid]="checkoutForm.get('cardName')?.invalid && checkoutForm.get('cardName')?.touched">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- UPI -->
+                <div *ngIf="selectedPayment === 'upi'">
+                  <div class="pm-panel-header">
+                    <i class="fas fa-mobile-alt"></i>
+                    <div>
+                      <strong>UPI Payment</strong>
+                      <span>PhonePe, Google Pay, Paytm, BHIM &amp; more</span>
+                    </div>
+                  </div>
+                  <div class="pm-upi-apps">
+                    <div class="pm-upi-app"><div class="pm-upi-icon" style="background:#5F259F"><i class="fas fa-phone"></i></div><span>PhonePe</span></div>
+                    <div class="pm-upi-app"><div class="pm-upi-icon" style="background:#4285F4"><i class="fab fa-google"></i></div><span>GPay</span></div>
+                    <div class="pm-upi-app"><div class="pm-upi-icon" style="background:#00BAF2"><i class="fas fa-mobile-alt"></i></div><span>Paytm</span></div>
+                    <div class="pm-upi-app"><div class="pm-upi-icon" style="background:#FF6B00"><i class="fas fa-rupee-sign"></i></div><span>BHIM</span></div>
+                  </div>
+                  <div class="form-group">
+                    <label>UPI ID *</label>
+                    <div class="pm-input-wrap">
+                      <i class="fas fa-at"></i>
+                      <input type="text" class="form-control" formControlName="upiId" placeholder="yourname@upi"
+                             [class.is-invalid]="checkoutForm.get('upiId')?.invalid && checkoutForm.get('upiId')?.touched">
+                    </div>
+                    <div class="invalid-feedback" *ngIf="checkoutForm.get('upiId')?.invalid && checkoutForm.get('upiId')?.touched">Valid UPI ID required (e.g. name@paytm)</div>
+                  </div>
+                </div>
+
+                <!-- Net Banking -->
+                <div *ngIf="selectedPayment === 'netbanking'">
+                  <div class="pm-panel-header">
+                    <i class="fas fa-university"></i>
+                    <div>
+                      <strong>Net Banking</strong>
+                      <span>All major Indian banks supported</span>
+                    </div>
+                  </div>
+                  <div class="pm-bank-grid">
+                    <div class="pm-bank" *ngFor="let b of [{v:'sbi',l:'SBI'},{v:'hdfc',l:'HDFC'},{v:'icici',l:'ICICI'},{v:'axis',l:'Axis'},{v:'kotak',l:'Kotak'},{v:'other',l:'Other'}]"
+                         [class.active]="checkoutForm.get('bankName')?.value === b.v"
+                         (click)="checkoutForm.get('bankName')?.setValue(b.v)">
+                      <i class="fas fa-university"></i>
+                      <span>{{ b.l }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Wallet -->
+                <div *ngIf="selectedPayment === 'wallet'">
+                  <div class="pm-panel-header">
+                    <i class="fas fa-wallet"></i>
+                    <div>
+                      <strong>Digital Wallet</strong>
+                      <span>Instant payment with your preferred wallet</span>
+                    </div>
+                  </div>
+                  <div class="pm-wallet-grid">
+                    <div class="pm-wallet-card"
+                         *ngFor="let w of [{v:'paytm',l:'Paytm',bg:'#00BAF2',icon:'fas fa-mobile-alt',tag:'Popular'},{v:'phonepe',l:'PhonePe',bg:'#5F259F',icon:'fas fa-phone',tag:'Secure'},{v:'amazonpay',l:'Amazon Pay',bg:'#FF9900',icon:'fab fa-amazon',tag:''},{v:'googlepay',l:'Google Pay',bg:'#4285F4',icon:'fab fa-google',tag:''},{v:'mobikwik',l:'MobiKwik',bg:'#D32F2F',icon:'fas fa-wallet',tag:''},{v:'freecharge',l:'FreeCharge',bg:'#7B1FA2',icon:'fas fa-bolt',tag:''}]"
+                         [class.active]="checkoutForm.get('walletType')?.value === w.v"
+                         (click)="checkoutForm.get('walletType')?.setValue(w.v)">
+                      <div class="pm-wallet-icon" [style.background]="w.bg"><i [class]="w.icon"></i></div>
+                      <span class="pm-wallet-name">{{ w.l }}</span>
+                      <span class="pm-wallet-tag" *ngIf="w.tag">{{ w.tag }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- EMI -->
+                <div *ngIf="selectedPayment === 'emi'">
+                  <div class="pm-panel-header">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div>
+                      <strong>EMI Options</strong>
+                      <span>No-cost EMI available on select tenures</span>
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-group full-width">
+                      <label>Card Number *</label>
+                      <div class="pm-input-wrap">
+                        <i class="fas fa-credit-card"></i>
+                        <input type="text" class="form-control" formControlName="cardNumber" placeholder="1234  5678  9012  3456">
+                      </div>
+                    </div>
+                    <div class="form-group full-width">
+                      <label>Select EMI Tenure *</label>
+                      <div class="pm-emi-grid">
+                        <div class="pm-emi-option"
+                             *ngFor="let t of [{v:'3',l:'3 Months',sub:'No Cost EMI'},{v:'6',l:'6 Months',sub:'No Cost EMI'},{v:'9',l:'9 Months',sub:'Low Interest'},{v:'12',l:'12 Months',sub:'Standard'}]"
+                             [class.active]="checkoutForm.get('emiTenure')?.value === t.v"
+                             (click)="checkoutForm.get('emiTenure')?.setValue(t.v)">
+                          <strong>{{ t.l }}</strong>
+                          <span>{{ t.sub }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- COD -->
+                <div *ngIf="selectedPayment === 'cod'">
+                  <div class="pm-cod-card">
+                    <div class="pm-cod-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                    <div>
+                      <strong>Cash on Delivery</strong>
+                      <p>Pay in cash when your order arrives. No advance payment needed.</p>
+                      <div class="pm-cod-tags">
+                        <span><i class="fas fa-check"></i> No online payment</span>
+                        <span><i class="fas fa-check"></i> Pay on delivery</span>
+                        <span><i class="fas fa-check"></i> 100% safe</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Security footer -->
+              <div class="pm-security-row">
+                <span><i class="fas fa-lock"></i> 256-bit SSL</span>
+                <span><i class="fas fa-shield-alt"></i> PCI DSS Compliant</span>
+                <span><i class="fas fa-user-shield"></i> Data Protected</span>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Right Column - Order Summary -->
+          <div class="col-lg-4">
+            <div class="order-summary sticky-summary">
+              <div class="summary-header">
+                <i class="fas fa-receipt"></i>
+                <h3>Order Summary</h3>
+              </div>
+              
+              <!-- Cart Items -->
+              <div class="summary-items">
+                <div class="summary-item" *ngFor="let item of cartProducts">
+                  <img [src]="item.image || item.images?.[0]" [alt]="item.name">
+                  <div class="item-info">
+                    <h6>{{item.name}}</h6>
+                    <p>Qty: {{item.quantity}}</p>
+                  </div>
+                  <div class="item-price">
+                    &#8377;{{item.price * item.quantity | number}}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Coupon Code -->
+              <div class="coupon-section" style="margin-bottom:1rem;padding:1rem;background:#fafafa;border-radius:8px;border:1px solid #eee">
+                <div *ngIf="!couponApplied" style="display:flex;gap:8px">
+                  <input type="text" class="form-control" formControlName="couponCode" placeholder="Coupon code" style="flex:1;padding:8px 12px;border:1px solid #ddd;border-radius:6px;font-size:14px">
+                  <button type="button" (click)="applyCoupon()" style="padding:8px 16px;background:#8B5E3C;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px" [disabled]="checkoutForm.get('couponCode')?.invalid">Apply</button>
+                </div>
+                <div *ngIf="couponApplied" style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="color:#2d6a4f;font-size:14px">? {{checkoutForm.get('couponCode')?.value?.toUpperCase()}} applied</span>
+                  <button type="button" (click)="removeCoupon()" style="background:none;border:none;color:#dc3545;cursor:pointer;font-size:13px">Remove</button>
+                </div>
+                <p *ngIf="couponMessage" [style.color]="couponApplied ? '#2d6a4f' : '#dc3545'" style="margin:6px 0 0;font-size:13px">{{couponMessage}}</p>
+              </div>
+
+              <!-- Price Breakdown -->
+              <div class="price-breakdown">
+                <div class="price-row">
+                  <span>Subtotal ({{cartProducts.length}} items)</span>
+                  <span>&#8377;{{subtotal | number}}</span>
+                </div>
+                <div class="price-row">
+                  <span>Shipping</span>
+                  <span *ngIf="isPremiumUser && selectedDelivery === 'standard'" class="free-delivery-label">
+                    <i class="fas fa-crown"></i> Free (Premium)
+                  </span>
+                  <span *ngIf="!(isPremiumUser && selectedDelivery === 'standard')">&#8377;{{shipping | number}}</span>
+                </div>
+                <div class="price-row upgrade-delivery-row" *ngIf="!isPremiumUser">
+                  <span class="upgrade-delivery-hint">
+                    <i class="fas fa-crown"></i>
+                    <a (click)="goToPremium()">Upgrade to Premium</a> for Free Delivery
+                  </span>
+                </div>
+                <div class="price-row">
+                  <span>Tax (GST 18%)</span>
+                  <span>&#8377;{{tax | number}}</span>
+                </div>
+                <div class="price-row" *ngIf="couponDiscount > 0" style="color:#2d6a4f">
+                  <span>Coupon Discount</span>
+                  <span>-&#8377;{{couponDiscount | number}}</span>
+                </div>
+                <div class="price-row total">
+                  <span>Total</span>
+                  <span>&#8377;{{total | number}}</span>
+                </div>
+              </div>
+
+              <!-- Place Order Button -->
+              <button type="submit" class="place-order-btn" [disabled]="isProcessing">
+                <i class="fas fa-spinner fa-spin" *ngIf="isProcessing"></i>
+                <i class="fas fa-lock" *ngIf="!isProcessing"></i>
+                {{isProcessing ? 'Processing...' : 'Place Order'}}
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<app-shared-footer (newsletterSubscribe)="onNewsletterSubscribe($event)"></app-shared-footer>

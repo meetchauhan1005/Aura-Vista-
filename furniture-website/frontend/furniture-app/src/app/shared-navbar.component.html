@@ -1,0 +1,403 @@
+<!-- Premium Modern Navbar -->
+<nav class="premium-navbar" [class.scrolled]="isScrolled">
+  <div class="nav-container">
+    <!-- Brand Logo -->
+    <div class="nav-brand" (click)="navigateToHome()">
+      <img src="/logo.svg" alt="Aura Vista Furniture" class="brand-logo-img">
+    </div>
+
+    <!-- Desktop Navigation -->
+    <div class="nav-menu">
+      <div class="nav-links">
+        <a class="nav-item" [class.active]="currentRoute === 'home'" (click)="navigateToHome()">
+          Home
+        </a>
+
+        <!-- Products with Mega Menu -->
+        <div class="nav-item dropdown" (mouseenter)="showMegaMenu = true" (mouseleave)="showMegaMenu = false">
+          <a class="nav-link" [class.active]="currentRoute === 'products'" (click)="navigateToProducts()">
+            Products <i class="fas fa-chevron-down"></i>
+          </a>
+          <div class="mega-menu" [class.show]="showMegaMenu">
+            <div class="mega-container">
+              <div class="mega-section">
+                <h4>Shop by Category</h4>
+                <ul>
+                  <li><a (click)="selectCategory('sofas-seating')"><i class="fas fa-couch"></i>Sofas &amp; Seating</a></li>
+                  <li><a (click)="selectCategory('bedroom-furniture')"><i class="fas fa-bed"></i>Bedroom Furniture</a></li>
+                  <li><a (click)="selectCategory('dining-kitchen-furniture')"><i class="fas fa-utensils"></i>Dining &amp; Kitchen</a></li>
+                  <li><a (click)="selectCategory('storage-cabinets')"><i class="fas fa-archive"></i>Storage &amp; Cabinets</a></li>
+                  <li><a (click)="selectCategory('office-furniture')"><i class="fas fa-briefcase"></i>Office Furniture</a></li>
+                  <li><a (click)="selectCategory('outdoor-garden-furniture')"><i class="fas fa-leaf"></i>Outdoor &amp; Garden</a></li>
+                  <li><a (click)="selectCategory('home-decor')"><i class="fas fa-paint-brush"></i>Home Decor</a></li>
+                </ul>
+              </div>
+              <div class="mega-section">
+                <h4>Shop by Style</h4>
+                <ul>
+                  <li><a (click)="navigateToProducts()">Modern</a></li>
+                  <li><a (click)="navigateToProducts()">Contemporary</a></li>
+                  <li><a (click)="navigateToProducts()">Traditional</a></li>
+                  <li><a (click)="navigateToProducts()">Minimalist</a></li>
+                  <li><a (click)="navigateToProducts()">Scandinavian</a></li>
+                </ul>
+              </div>
+              <div class="mega-section mega-section--featured">
+                <div class="mega-section-header">
+                  <h4>Featured Collections</h4>
+                  <a class="mega-view-all" (click)="navigateToProducts()">View all <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Loading skeleton -->
+                <div class="fc-grid" *ngIf="featuredLoading">
+                  <div class="fc-skeleton" *ngFor="let s of [1,2,3,4,5,6]"></div>
+                </div>
+
+                <!-- Live products -->
+                <div class="fc-grid" *ngIf="!featuredLoading">
+                  <div class="fc-card" *ngFor="let p of featuredProducts" (click)="viewFeaturedProduct(p.id)">
+                    <div class="fc-img-wrap">
+                      <img [src]="p.image" [alt]="p.name" loading="lazy" />
+                    </div>
+                    <div class="fc-info">
+                      <span class="fc-name">{{ p.name }}</span>
+                      <span class="fc-price">&#8377;{{ p.price.toLocaleString('en-IN') }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Premium Collection nav link — only for premium users in Premium View -->
+        <a class="nav-item nav-premium-collection-link"
+           *ngIf="isPremiumUser && premiumViewEnabled"
+           [class.active]="currentRoute === 'premium-collection'"
+           (click)="navigateToPremiumCollection()">
+          <i class="fas fa-crown"></i> Premium Collection
+        </a>
+
+        <a class="nav-item" [class.active]="currentRoute === 'about'" (click)="navigateToAbout()">
+          About Us
+        </a>
+        <a class="nav-item" [class.active]="currentRoute === 'contact'" (click)="navigateToContact()">
+          Contact
+        </a>
+
+        <!-- Premium button — non-premium users & guests only: brown pill -->
+        <a class="nav-item nav-premium-btn" (click)="goToPremium()" *ngIf="!isPremiumUser">
+          <i class="fas fa-crown"></i> Premium
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="nav-actions">
+      <!-- Search -->
+      <button class="nav-icon search-icon" (click)="toggleSearch()" title="Search">
+        <i class="fas fa-search"></i>
+      </button>
+
+      <!-- Notifications (logged-in only) -->
+      <div class="notif-wrap" *ngIf="isLoggedIn" (mouseenter)="onNotifHover()" (mouseleave)="notifPanelOpen = false">
+        <button class="nav-icon notif-icon" (click)="goToNotifications()" title="Notifications">
+          <i class="fas fa-bell"></i>
+          <span class="icon-badge notif-badge" *ngIf="unreadCount > 0">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+        </button>
+
+        <!-- Notification Dropdown Panel -->
+        <div class="notif-panel" [class.show]="notifPanelOpen">
+          <div class="notif-panel__header">
+            <span class="notif-panel__title">Notifications</span>
+            <button class="notif-panel__mark-all" *ngIf="unreadCount > 0" (click)="markAllRead()">
+              Mark all read
+            </button>
+          </div>
+
+          <!-- Empty state -->
+          <div class="notif-panel__empty" *ngIf="userNotifications.length === 0">
+            <i class="fas fa-bell-slash"></i>
+            <p>No notifications yet</p>
+          </div>
+
+          <!-- Notification list (latest 5) -->
+          <div class="notif-panel__list" *ngIf="userNotifications.length > 0">
+            <div
+              class="notif-item"
+              *ngFor="let n of userNotifications.slice(0, 5)"
+              [class.notif-item--unread]="!n.isRead"
+              (click)="onNotifClick(n)">
+              <div class="notif-item__icon" [ngClass]="'notif-item__icon--' + n.type">
+                <i [class]="notifIcon(n.type)"></i>
+              </div>
+              <div class="notif-item__body">
+                <p class="notif-item__msg">{{ n.message }}</p>
+                <span class="notif-item__time">{{ timeAgo(n.createdAt) }}</span>
+              </div>
+              <span class="notif-item__dot" *ngIf="!n.isRead"></span>
+            </div>
+          </div>
+          <!-- View all link -->
+          <div class="notif-panel__footer" *ngIf="userNotifications.length > 0">
+            <a (click)="goToNotifications()"><i class="fas fa-bell"></i> View all notifications</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wishlist -->
+      <div class="nav-icon-wrap" [class.guest-wrap]="!isLoggedIn">
+        <button class="nav-icon wishlist-icon" (click)="openWishlist()" [title]="isLoggedIn ? 'Wishlist' : 'Login to use Wishlist'">
+          <i class="fas fa-heart"></i>
+          <span class="icon-badge" *ngIf="wishlistBadgeVisible && wishlistItems > 0">{{ wishlistItems }}</span>
+        </button>
+      </div>
+
+      <!-- Cart -->
+      <div class="nav-icon-wrap" [class.guest-wrap]="!isLoggedIn">
+        <button class="nav-icon cart-icon" (click)="openCart()" [title]="isLoggedIn ? 'Shopping Cart' : 'Login to use Cart'">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="icon-badge" *ngIf="cartBadgeVisible && cartItems > 0">{{ cartItems }}</span>
+        </button>
+
+      </div>
+
+      <!-- Account -->
+      <div class="account-section" *ngIf="isLoggedIn">
+        <button class="nav-icon account-icon"
+                (click)="isMobile() ? toggleMobileMenu() : toggleProfileMenu()"
+                title="Account">
+          <span *ngIf="profileImageUrl === null" class="avatar-skeleton"></span>
+          <img *ngIf="profileImageUrl !== null && profileImageUrl" [src]="profileImageUrl" alt="Profile" class="profile-img"
+               (error)="onImgError($event)">
+          <span *ngIf="profileImageUrl !== null && !profileImageUrl" class="default-avatar"><i class="fas fa-user"></i></span>
+        </button>
+        <div class="account-dropdown" [class.show]="profileMenuOpen">
+          <div class="account-header">
+            <div class="user-avatar">
+              <span *ngIf="profileImageUrl === null" class="avatar-skeleton"></span>
+              <img *ngIf="profileImageUrl !== null && profileImageUrl" [src]="profileImageUrl" alt="Profile">
+              <span *ngIf="profileImageUrl !== null && !profileImageUrl" class="default-avatar"><i class="fas fa-user"></i></span>
+            </div>
+            <div class="user-info">
+              <span class="user-name">{{ userName }} <span class="premium-badge" *ngIf="isPremiumUser">👑</span></span>
+              <span class="user-email">{{ userEmail }}</span>
+            </div>
+          </div>
+          <div class="account-menu">
+            <a (click)="goToProfile()"><i class="fas fa-user-circle"></i> My Profile</a>
+            <a (click)="goToOrders()"><i class="fas fa-box"></i> My Orders</a>
+            <a (click)="goToWishlist()"><i class="fas fa-heart"></i> Wishlist</a>
+            <a class="account-menu__premium" (click)="goToPremium()" *ngIf="isPremiumUser">
+              <i class="fas fa-crown"></i> Premium Member
+              <span class="account-menu__premium-badge">Active</span>
+            </a>
+            <div class="divider"></div>
+            <a (click)="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Button -->
+      <button *ngIf="!isLoggedIn" class="login-btn" (click)="goToLogin()">
+        <i class="fas fa-user"></i><span class="login-btn-text"> Login</span>
+      </button>
+
+      <!-- Mobile Menu Toggle (inside nav-actions so it groups with search on the right) -->
+      <button class="mobile-toggle" (click)="toggleMobileMenu()">
+        <span class="hamburger-line" [class.active]="mobileMenuOpen"></span>
+        <span class="hamburger-line" [class.active]="mobileMenuOpen"></span>
+        <span class="hamburger-line" [class.active]="mobileMenuOpen"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-menu-overlay" [class.show]="mobileMenuOpen" (click)="closeMobileMenu()"></div>
+
+  <!-- Mobile Sidebar -->
+  <div class="mobile-menu" [class.show]="mobileMenuOpen">
+
+    <!-- Sticky Header -->
+    <div class="mobile-menu-header">
+      <img src="/logo.svg" alt="Aura Vista Furniture" class="mobile-logo">
+      <button class="mobile-close" (click)="closeMobileMenu()" aria-label="Close menu">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- User Profile Section (logged in) -->
+    <div class="mobile-profile" *ngIf="isLoggedIn" (click)="goToProfile(); closeMobileMenu()">
+      <div class="mobile-profile__avatar">
+        <span *ngIf="profileImageUrl === null" class="avatar-skeleton"></span>
+        <img *ngIf="profileImageUrl !== null && profileImageUrl" [src]="profileImageUrl" alt="Profile"
+             (error)="onImgError($event)">
+        <span *ngIf="profileImageUrl !== null && !profileImageUrl" class="default-avatar"><i class="fas fa-user"></i></span>
+      </div>
+      <div class="mobile-profile__info">
+        <span class="mobile-profile__name">{{ userName }} <span class="premium-badge" *ngIf="isPremiumUser">👑</span></span>
+        <span class="mobile-profile__email">{{ userEmail }}</span>
+      </div>
+      <span class="mobile-profile__premium-badge" *ngIf="isPremiumUser">Premium</span>
+    </div>
+
+    <!-- Guest CTA -->
+    <div class="mobile-guest" *ngIf="!isLoggedIn">
+      <button class="mobile-guest__btn" (click)="goToLogin(); closeMobileMenu()">
+        <i class="fas fa-user"></i> Sign In
+      </button>
+    </div>
+
+    <div class="mobile-menu-content">
+
+      <!-- Main Nav -->
+      <div class="mobile-nav-section">
+        <a class="mobile-item" [class.active]="currentRoute === 'home'" (click)="navigateToHome()">
+          <i class="fas fa-home"></i><span>Home</span>
+        </a>
+        <a class="mobile-item" [class.active]="currentRoute === 'products'" (click)="navigateToProducts()">
+          <i class="fas fa-couch"></i><span>Products</span>
+        </a>
+        <a class="mobile-item mobile-premium-collection-item"
+           *ngIf="isPremiumUser && premiumViewEnabled"
+           [class.active]="currentRoute === 'premium-collection'"
+           (click)="navigateToPremiumCollection()">
+          <i class="fas fa-crown"></i><span>Premium Collection</span>
+        </a>
+        <a class="mobile-item" [class.active]="currentRoute === 'about'" (click)="navigateToAbout()">
+          <i class="fas fa-info-circle"></i><span>About Us</span>
+        </a>
+        <a class="mobile-item" [class.active]="currentRoute === 'contact'" (click)="navigateToContact()">
+          <i class="fas fa-envelope"></i><span>Contact</span>
+        </a>
+        <a class="mobile-item mobile-premium-item" (click)="goToPremium()" *ngIf="!isPremiumUser">
+          <i class="fas fa-crown"></i><span>Premium</span>
+        </a>
+      </div>
+
+      <!-- Categories Accordion -->
+      <div class="mobile-accordion">
+        <button class="mobile-accordion__trigger" (click)="mobileCatsOpen = !mobileCatsOpen"
+                [class.open]="mobileCatsOpen">
+          <span><i class="fas fa-th-large"></i> Shop by Category</span>
+          <i class="fas fa-chevron-down mobile-accordion__arrow"></i>
+        </button>
+        <div class="mobile-accordion__body" [class.open]="mobileCatsOpen">
+          <a class="mobile-cat-item" (click)="selectCategory('sofas-seating')">
+            <i class="fas fa-couch"></i>Sofas &amp; Seating
+          </a>
+          <a class="mobile-cat-item" (click)="selectCategory('bedroom-furniture')">
+            <i class="fas fa-bed"></i>Bedroom Furniture
+          </a>
+          <a class="mobile-cat-item" (click)="selectCategory('dining-kitchen-furniture')">
+            <i class="fas fa-utensils"></i>Dining &amp; Kitchen
+          </a>
+          <a class="mobile-cat-item" (click)="selectCategory('storage-cabinets')">
+            <i class="fas fa-archive"></i>Storage &amp; Cabinets
+          </a>
+          <a class="mobile-cat-item" (click)="selectCategory('office-furniture')">
+            <i class="fas fa-briefcase"></i>Office Furniture
+          </a>
+          <a class="mobile-cat-item" (click)="selectCategory('outdoor-garden-furniture')">
+            <i class="fas fa-leaf"></i>Outdoor &amp; Garden
+          </a>
+          <a class="mobile-cat-item" (click)="selectCategory('home-decor')">
+            <i class="fas fa-paint-brush"></i>Home Decor
+          </a>
+        </div>
+      </div>
+
+      <!-- Account Actions (logged in) -->
+      <div class="mobile-nav-section mobile-account-section" *ngIf="isLoggedIn">
+        <p class="mobile-section-label">My Account</p>
+        <a class="mobile-item" (click)="goToProfile()">
+          <i class="fas fa-user-circle"></i><span>My Profile</span>
+        </a>
+        <a class="mobile-item" (click)="goToNotifications(); closeMobileMenu()">
+          <i class="fas fa-bell"></i><span>Notifications</span>
+          <span class="mobile-item__badge" *ngIf="unreadCount > 0">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+        </a>
+        <a class="mobile-item" (click)="goToOrders()">
+          <i class="fas fa-box"></i><span>My Orders</span>
+        </a>
+        <a class="mobile-item" (click)="openWishlist(); closeMobileMenu()">
+          <i class="fas fa-heart"></i><span>Wishlist</span>
+          <span class="mobile-item__badge" *ngIf="wishlistBadgeVisible && wishlistItems > 0">{{ wishlistItems }}</span>
+        </a>
+        <a class="mobile-item" (click)="openCart(); closeMobileMenu()">
+          <i class="fas fa-shopping-bag"></i><span>Cart</span>
+          <span class="mobile-item__badge" *ngIf="cartBadgeVisible && cartItems > 0">{{ cartItems }}</span>
+        </a>
+        <a class="mobile-item mobile-actions__premium" (click)="goToPremium()" *ngIf="isPremiumUser">
+          <i class="fas fa-crown"></i><span>Premium Member</span>
+          <span class="mobile-actions__premium-badge">Active</span>
+        </a>
+        <a class="mobile-item mobile-item--logout" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+        </a>
+      </div>
+
+      <!-- Cart & Wishlist for guests -->
+      <div class="mobile-nav-section" *ngIf="!isLoggedIn">
+        <a class="mobile-item" (click)="openWishlist(); closeMobileMenu()">
+          <i class="fas fa-heart"></i><span>Wishlist</span>
+        </a>
+        <a class="mobile-item" (click)="openCart(); closeMobileMenu()">
+          <i class="fas fa-shopping-bag"></i><span>Cart</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+</nav>
+
+<!-- Premium View Toggle — visible for ALL users -->
+<div class="pv-toggle-wrap" [class.pv-toggle-wrap--on]="premiumViewEnabled">
+  <button class="pv-toggle" (click)="onPremiumToggleClick()"
+    [attr.aria-label]="premiumViewEnabled ? 'Switch to Standard View' : 'Switch to Premium View'">
+    <span class="pv-toggle__track">
+      <span class="pv-toggle__thumb">
+        <i class="fas fa-crown"></i>
+      </span>
+    </span>
+    <span class="pv-toggle__label">
+      {{ premiumViewEnabled ? 'Premium View' : 'Standard View' }}
+    </span>
+  </button>
+</div>
+
+<!-- Upgrade Required Modal -->
+<div class="pv-modal-backdrop" *ngIf="showUpgradeModal" (click)="showUpgradeModal = false">
+  <div class="pv-modal" (click)="$event.stopPropagation()">
+    <button class="pv-modal__close" (click)="showUpgradeModal = false">
+      <i class="fas fa-times"></i>
+    </button>
+    <div class="pv-modal__icon">
+      <i class="fas fa-crown"></i>
+    </div>
+    <h3 class="pv-modal__title">Unlock Premium View</h3>
+    <p class="pv-modal__body">
+      To access Premium View, you need an active Aura Vista Premium subscription.
+      Enjoy golden accents, exclusive collections, free delivery, and more.
+    </p>
+    <ul class="pv-modal__perks">
+      <li><i class="fas fa-check"></i> Exclusive furniture collections</li>
+      <li><i class="fas fa-check"></i> 10–25% members-only discounts</li>
+      <li><i class="fas fa-check"></i> Free delivery on every order</li>
+      <li><i class="fas fa-check"></i> Priority shipping &amp; support</li>
+    </ul>
+    <button class="pv-modal__cta" (click)="goToPremium()">
+      <i class="fas fa-crown"></i> Upgrade to Premium
+    </button>
+  </div>
+</div>
+
+<!-- Modern Search Overlay (outside nav to avoid z-index stacking) -->
+<app-search [isOpen]="searchOpen" (closeSearch)="toggleSearch()"></app-search>
+
+<!-- Premium View Toast — top-right, below navbar -->
+<div class="pv-toast" [class.pv-toast--visible]="pvToast" *ngIf="pvToast">
+  <span>{{ pvToast }}</span>
+</div>

@@ -1,0 +1,237 @@
+<app-shared-navbar [cartItems]="cartItems" [wishlistItems]="wishlistItems" [currentRoute]="'warranty'" (logoutEvent)="logout()"></app-shared-navbar>
+
+<div class="ip-page">
+
+  <div class="ip-hero">
+    <div class="ip-hero__inner">
+      <span class="ip-hero__eyebrow">Customer Support</span>
+      <h1 class="ip-hero__title">Warranty</h1>
+      <p class="ip-hero__subtitle">Every piece of Aura Vista furniture is built to last. Our warranty reflects our confidence in the quality of our craftsmanship.</p>
+      <span class="ip-hero__badge"><i class="fas fa-shield-alt"></i> Up to 5-year structural warranty</span>
+    </div>
+  </div>
+
+  <div class="ip-layout">
+
+    <aside class="ip-sidebar">
+      <div class="ip-sidebar__nav">
+        <p class="ip-sidebar__title">On this page</p>
+        <ul>
+          <li><a href="#overview"><i class="fas fa-star"></i> Overview</a></li>
+          <li><a href="#duration"><i class="fas fa-calendar-check"></i> Duration</a></li>
+          <li><a href="#covered"><i class="fas fa-check-circle"></i> What's Covered</a></li>
+          <li><a href="#not-covered"><i class="fas fa-times-circle"></i> Not Covered</a></li>
+          <li><a href="#claim"><i class="fas fa-file-alt"></i> Claim Process</a></li>
+          <li><a href="#contact"><i class="fas fa-headset"></i> Contact</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="ip-main">
+
+      <section id="overview" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-star"></i></div>
+          <h2 class="ip-section__title">Warranty Overview</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Aura Vista stands behind every product we sell. Our warranty programme covers manufacturing defects and structural failures, giving you peace of mind long after your purchase.</p>
+          <p>All warranties are non-transferable and apply to the original purchaser only. Proof of purchase is required for all warranty claims.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-couch"></i></div>
+            <div class="ip-card__title">Upholstered Furniture</div>
+            <div class="ip-card__text">3-year warranty on frame and springs. 1-year warranty on fabric and cushion filling.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-tree"></i></div>
+            <div class="ip-card__title">Solid Wood Furniture</div>
+            <div class="ip-card__text">5-year structural warranty on all solid wood frames, joints, and construction.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-bed"></i></div>
+            <div class="ip-card__title">Bedroom Furniture</div>
+            <div class="ip-card__text">5-year warranty on bed frames and storage units. 2-year warranty on mattresses.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-chair"></i></div>
+            <div class="ip-card__title">Office Furniture</div>
+            <div class="ip-card__text">3-year warranty on chairs and desks. 2-year warranty on mechanisms and adjustable parts.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-sun"></i></div>
+            <div class="ip-card__title">Outdoor Furniture</div>
+            <div class="ip-card__text">2-year warranty on frames. 1-year warranty on cushions and weather-resistant finishes.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-archive"></i></div>
+            <div class="ip-card__title">Storage & Cabinets</div>
+            <div class="ip-card__text">5-year warranty on structural integrity. 2-year warranty on hinges, handles, and sliding mechanisms.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="duration" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-calendar-check"></i></div>
+          <h2 class="ip-section__title">Warranty Duration</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Warranty periods begin from the date of delivery. The specific duration depends on the product category and component.</p>
+        </div>
+        <div class="ip-info-row">
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Solid Wood Frames</div>
+            <div class="ip-info-item__value">5 years</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Upholstered Frames</div>
+            <div class="ip-info-item__value">3 years</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Fabric & Upholstery</div>
+            <div class="ip-info-item__value">1 year</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Mechanisms & Hardware</div>
+            <div class="ip-info-item__value">2 years</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Mattresses</div>
+            <div class="ip-info-item__value">2 years</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Outdoor Products</div>
+            <div class="ip-info-item__value">2 years (frame), 1 year (cushions)</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="covered" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-check-circle"></i></div>
+          <h2 class="ip-section__title">What Is Covered</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Our warranty covers defects in materials and workmanship under normal residential use.</p>
+        </div>
+        <ul class="ip-list">
+          <li>Structural failures in frames, joints, and load-bearing components</li>
+          <li>Manufacturing defects in wood, metal, or engineered wood components</li>
+          <li>Premature fabric fading, pilling, or seam separation under normal use</li>
+          <li>Defective springs, mechanisms, or moving parts</li>
+          <li>Finish defects such as peeling, cracking, or bubbling not caused by misuse</li>
+          <li>Hardware failures including hinges, drawer slides, and handles</li>
+        </ul>
+        <div class="ip-highlight">
+          <div class="ip-highlight__title">Warranty Remedy</div>
+          <p>At our discretion, we will repair the defective item, replace it with an identical or equivalent product, or issue a store credit. We do not offer cash refunds under warranty claims.</p>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="not-covered" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-times-circle"></i></div>
+          <h2 class="ip-section__title">What Is Not Covered</h2>
+        </div>
+        <div class="ip-prose">
+          <p>The following are excluded from our warranty coverage.</p>
+        </div>
+        <ul class="ip-list">
+          <li>Damage caused by misuse, accidents, or negligence</li>
+          <li>Normal wear and tear, including minor scratches and surface marks</li>
+          <li>Damage resulting from improper assembly or failure to follow care instructions</li>
+          <li>Colour variations due to natural wood grain or dye lot differences</li>
+          <li>Damage caused by exposure to extreme heat, moisture, or sunlight</li>
+          <li>Commercial use of products designed for residential use</li>
+          <li>Modifications or repairs carried out by unauthorised parties</li>
+          <li>Cosmetic damage that does not affect functionality</li>
+        </ul>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="claim" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-file-alt"></i></div>
+          <h2 class="ip-section__title">How to Make a Warranty Claim</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Filing a warranty claim is straightforward. Follow these steps to get your issue resolved quickly.</p>
+        </div>
+        <div class="ip-steps">
+          <div class="ip-step">
+            <div class="ip-step__num">1</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Gather Your Information</div>
+              <div class="ip-step__text">Have your order number, product name, and purchase date ready. Take clear photographs of the defect from multiple angles.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">2</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Submit Your Claim</div>
+              <div class="ip-step__text">Email warranty&#64;auravista.com or call +91 98765 43210 with your details and photos. You can also submit via your account dashboard.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">3</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Claim Review</div>
+              <div class="ip-step__text">Our warranty team reviews your claim within 3–5 business days and may request additional information or photos.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">4</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Resolution</div>
+              <div class="ip-step__text">Once approved, we arrange repair, replacement, or store credit as appropriate. Resolution typically takes 7–14 business days.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="contact" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-headset"></i></div>
+          <h2 class="ip-section__title">Warranty Support</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Our warranty team is here to help. Reach out through any of the channels below.</p>
+        </div>
+        <div class="ip-contact-grid">
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-envelope"></i></div>
+            <div class="ip-contact-card__title">Email</div>
+            <div class="ip-contact-card__detail">warranty&#64;auravista.com</div>
+            <div class="ip-contact-card__sub">Response within 3 business days</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-phone-alt"></i></div>
+            <div class="ip-contact-card__title">Phone</div>
+            <div class="ip-contact-card__detail">+91 98765 43210</div>
+            <div class="ip-contact-card__sub">Mon–Sat, 9 AM – 8 PM</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-user-circle"></i></div>
+            <div class="ip-contact-card__title">Account Dashboard</div>
+            <div class="ip-contact-card__detail">Submit via My Orders</div>
+            <div class="ip-contact-card__sub">Available 24/7</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<app-shared-footer></app-shared-footer>

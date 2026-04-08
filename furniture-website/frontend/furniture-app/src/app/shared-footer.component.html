@@ -1,0 +1,97 @@
+<!-- Aura Vista — Compact Footer -->
+<footer class="av-footer">
+
+  <div class="av-footer__accent"></div>
+
+  <div class="av-footer__inner">
+    <div class="av-footer__grid">
+
+      <!-- Col 1 · Brand + Social + Newsletter -->
+      <div class="av-footer__col av-footer__col--brand">
+        <div class="av-footer__logo-wrap">
+          <img src="/logo.svg" alt="Aura Vista Furniture" class="av-footer__logo">
+        </div>
+        <p class="av-footer__tagline">Premium furniture crafted to transform your home. Timeless design, honest quality.</p>
+
+        <div class="av-footer__social">
+          <a href="#" class="av-footer__social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="av-footer__social-link" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+          <a href="#" class="av-footer__social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="av-footer__social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+
+      <!-- Col 2 · Quick Links -->
+      <div class="av-footer__col">
+        <h5 class="av-footer__heading">Quick Links</h5>
+        <ul class="av-footer__links">
+          <li><a (click)="navigateToProducts()">All Products</a></li>
+          <li><a (click)="navigateTo('sofas-seating')">Sofas &amp; Seating</a></li>
+          <li><a (click)="navigateTo('bedroom-furniture')">Bedroom Furniture</a></li>
+          <li><a (click)="navigateTo('dining-kitchen-furniture')">Dining &amp; Kitchen</a></li>
+          <li><a (click)="navigateTo('storage-cabinets')">Storage &amp; Cabinets</a></li>
+          <li><a (click)="navigateTo('office-furniture')">Office Furniture</a></li>
+          <li><a (click)="navigateTo('outdoor-garden-furniture')">Outdoor &amp; Garden</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 3 · Customer Support -->
+      <div class="av-footer__col">
+        <h5 class="av-footer__heading">Customer Support</h5>
+        <ul class="av-footer__links">
+          <li><a (click)="navigateToContact()">Contact Us</a></li>
+          <li><a (click)="navigateToShipping()">Shipping Info</a></li>
+          <li><a (click)="navigateToReturns()">Returns &amp; Exchanges</a></li>
+          <li><a (click)="navigateToWarranty()">Warranty</a></li>
+          <li><a (click)="navigateToFaq()">FAQ</a></li>
+          <li><a (click)="navigateToSupport()">Support Center</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 4 · Company + Contact -->
+      <div class="av-footer__col">
+        <h5 class="av-footer__heading">Company</h5>
+        <ul class="av-footer__links">
+          <li><a (click)="navigateToBlog()">Our Blog</a></li>
+          <li><a (click)="navigateToCareers()">Careers</a></li>
+          <li><a routerLink="/accessibility">Accessibility</a></li>
+        </ul>
+
+        <h5 class="av-footer__heading av-footer__heading--spaced">Get in Touch</h5>
+        <ul class="av-footer__contact">
+          <li><i class="fas fa-map-marker-alt"></i><span>123 Design Street, Mumbai 400001</span></li>
+          <li><i class="fas fa-phone-alt"></i><span>+91 98765 43210</span></li>
+          <li><i class="fas fa-envelope"></i><span>hello&#64;auravista.com</span></li>
+          <li><i class="fas fa-clock"></i><span>Mon–Sat 9 AM–8 PM &nbsp;·&nbsp; Sun 10 AM–6 PM</span></li>
+        </ul>
+      </div>
+
+    </div><!-- /grid -->
+
+    <!-- Bottom bar -->
+    <div class="av-footer__bottom">
+      <p class="av-footer__bottom-line">
+        &copy; 2026 Aura Vista Furniture. All rights reserved. Crafted with <i class="fas fa-heart av-footer__heart"></i> in India
+        <span class="av-footer__dot">&bull;</span>
+        <a routerLink="/privacy-policy">Privacy Policy</a>
+        <span class="av-footer__dot">&bull;</span>
+        <a routerLink="/terms-of-service">Terms of Service</a>
+        <span class="av-footer__dot">&bull;</span>
+        <a routerLink="/cookie-policy">Cookie Policy</a>
+        <span class="av-footer__dot">&bull;</span>
+        <a routerLink="/accessibility">Accessibility</a>
+      </p>
+      <div class="av-footer__payments">
+        <i class="fab fa-cc-visa"       title="Visa"></i>
+        <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+        <i class="fab fa-cc-amex"       title="Amex"></i>
+        <i class="fab fa-cc-paypal"     title="PayPal"></i>
+        <i class="fab fa-google-pay"    title="Google Pay"></i>
+        <i class="fas fa-university"    title="Net Banking"></i>
+        <i class="fas fa-money-bill-wave" title="Cash on Delivery"></i>
+        <i class="fas fa-credit-card"   title="Other Cards"></i>
+      </div>
+    </div>
+
+  </div>
+</footer>

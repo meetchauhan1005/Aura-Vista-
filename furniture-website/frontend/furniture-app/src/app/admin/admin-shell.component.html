@@ -1,0 +1,136 @@
+<div class="admin-layout" [attr.data-theme]="darkMode ? 'dark' : 'light'" [class.theme-transitioning]="themeTransitioning" [style.--sb-active]="pageAccent" [style.--blue]="pageAccent">
+
+  <!-- Theme switch ripple overlay -->
+  <div class="theme-ripple" [class.active]="themeTransitioning" [class.to-dark]="darkMode"></div>
+
+  <!-- Mobile overlay -->
+  <div class="mobile-overlay" [class.show]="mobileOpen" (click)="mobileOpen=false"></div>
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" [class.open]="mobileOpen">
+
+    <!-- Brand -->
+    <div class="sidebar-header">
+      <a routerLink="/admin/dashboard" class="brand">
+        <img src="/logo.svg" alt="Aura Vista Furniture" class="brand-logo-full"/>
+      </a>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+      <ng-container *ngFor="let section of navSections">
+        <div class="nav-section-title">
+          <span class="section-label">{{ section.title }}</span>
+          <span class="section-dot">•</span>
+        </div>
+
+        <ng-container *ngFor="let item of section.items">
+          <!-- Dropdown item -->
+          <div *ngIf="item.children" class="nav-item-wrap">
+            <button class="nav-item" [class.active]="isDropdownActive(item)" (click)="toggleDropdown(item.label)">
+              <span class="nav-icon" [innerHTML]="getIcon(item.icon)"></span>
+              <span class="nav-label">{{ item.label }}</span>
+              <span class="nav-arrow" [class.open]="openDropdown===item.label">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="nav-dropdown" [class.open]="openDropdown===item.label">
+              <a *ngFor="let child of item.children" class="nav-child"
+                [class.active]="isActive(child.route)" [routerLink]="child.route">
+                <span class="nav-child-arrow">&#x21AA;</span>
+                <span class="nav-child-icon" [innerHTML]="getIcon(child.icon)"></span>
+                <span class="nav-child-label">{{ child.label }}</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Simple item -->
+          <a *ngIf="!item.children" class="nav-item" [class.active]="isActive(item.route!)"
+            [routerLink]="item.route">
+            <span class="nav-icon" [innerHTML]="getIcon(item.icon)"></span>
+            <span class="nav-label">{{ item.label }}</span>
+          </a>
+        </ng-container>
+      </ng-container>
+    </nav>
+
+    <!-- Footer / User Profile -->
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="user-avatar">{{ adminUser?.fullname?.charAt(0)?.toUpperCase() || 'A' }}</div>
+        <div class="user-info">
+          <span class="user-name">{{ adminUser?.fullname || 'Admin' }}</span>
+          <span class="user-role">{{ adminUser?.role || 'Administrator' }}</span>
+        </div>
+        <button class="logout-btn" (click)="logout()" title="Logout">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" (click)="mobileOpen=!mobileOpen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <span class="page-heading">{{ pageTitle }}</span>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Live time badge -->
+        <div class="time-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          {{ currentDate }}&nbsp;&nbsp;{{ currentTime }}
+        </div>
+
+        <!-- Notifications -->
+        <a routerLink="/admin/notifications" class="topbar-btn" title="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="notif-badge" *ngIf="notifCount > 0">{{ notifCount > 9 ? '9+' : notifCount }}</span>
+        </a>
+
+        <!-- Settings -->
+        <a routerLink="/admin/settings" class="topbar-btn" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </a>
+
+        <!-- Dark / Light toggle -->
+        <button class="theme-toggle topbar-btn" (click)="toggleDark()" [title]="darkMode ? 'Switch to Light' : 'Switch to Dark'" #themeBtn>
+          <svg *ngIf="!darkMode" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg *ngIf="darkMode" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="page-content" #pageContent>
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

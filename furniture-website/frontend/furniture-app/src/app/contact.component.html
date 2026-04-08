@@ -1,0 +1,341 @@
+<app-shared-navbar
+
+
+
+
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [notifications]="notifications"
+  [currentRoute]="'contact'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<div class="ct-page">
+
+  <!-- ── Hero ── -->
+  <section class="ct-hero">
+    <div class="ct-hero__bg">
+      <div class="ct-hero__blob ct-hero__blob--1"></div>
+      <div class="ct-hero__blob ct-hero__blob--2"></div>
+    </div>
+    <div class="ct-hero__inner">
+      <span class="ct-eyebrow">
+        <span class="ct-eyebrow__dot"></span>
+        Get In Touch
+      </span>
+      <h1 class="ct-hero__title">
+        We'd Love to<br>
+        <em>Hear From You</em>
+      </h1>
+      <p class="ct-hero__sub">Whether you have a question about our furniture, need design advice, or want to visit our showroom — our team is here to help.</p>
+      <div class="ct-hero__pills">
+        <span class="ct-pill"><i class="fas fa-clock"></i> Replies within 24 hours</span>
+        <span class="ct-pill"><i class="fas fa-phone"></i> Mon–Sat, 9AM–8PM</span>
+        <span class="ct-pill"><i class="fas fa-shield-alt"></i> Secure & Confidential</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Quick Contact Cards ── -->
+  <section class="ct-quick">
+    <div class="ct-container">
+      <div class="ct-quick__grid">
+        <div class="ct-quick-card">
+          <div class="ct-quick-card__icon"><i class="fas fa-phone-alt"></i></div>
+          <div class="ct-quick-card__body">
+            <span class="ct-quick-card__label">Call Us</span>
+            <a href="tel:+919876543210" class="ct-quick-card__value">+91 98765 43210</a>
+            <span class="ct-quick-card__note">Mon–Sat, 9AM–8PM</span>
+          </div>
+        </div>
+        <div class="ct-quick-card">
+          <div class="ct-quick-card__icon"><i class="fas fa-envelope"></i></div>
+          <div class="ct-quick-card__body">
+            <span class="ct-quick-card__label">Email Us</span>
+            <a href="mailto:info@auravista.com" class="ct-quick-card__value">info&#64;auravista.com</a>
+            <span class="ct-quick-card__note">We reply within 24 hours</span>
+          </div>
+        </div>
+        <div class="ct-quick-card">
+          <div class="ct-quick-card__icon"><i class="fas fa-map-marker-alt"></i></div>
+          <div class="ct-quick-card__body">
+            <span class="ct-quick-card__label">Visit Us</span>
+            <span class="ct-quick-card__value">Bandra West, Mumbai</span>
+            <span class="ct-quick-card__note">123 Furniture Street, 400050</span>
+          </div>
+        </div>
+        <div class="ct-quick-card">
+          <div class="ct-quick-card__icon"><i class="fab fa-whatsapp"></i></div>
+          <div class="ct-quick-card__body">
+            <span class="ct-quick-card__label">WhatsApp</span>
+            <a href="https://wa.me/919876543210" class="ct-quick-card__value">Chat with Us</a>
+            <span class="ct-quick-card__note">Quick responses guaranteed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Main: Form + Info ── -->
+  <section class="ct-main">
+    <div class="ct-container">
+      <div class="ct-main__grid">
+
+        <!-- Form -->
+        <div class="ct-form-wrap">
+          <div class="ct-form-header">
+            <span class="ct-section-eyebrow">Send a Message</span>
+            <h2 class="ct-section-title">Tell Us What's on Your Mind</h2>
+            <p class="ct-section-sub">Fill in the form and our team will get back to you as soon as possible.</p>
+          </div>
+
+          <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="ct-form" novalidate>
+            <div class="ct-form__row">
+              <div class="ct-field">
+                <label class="ct-field__label">Full Name <span>*</span></label>
+                <div class="ct-field__wrap">
+                  <i class="fas fa-user ct-field__icon"></i>
+                  <input type="text" formControlName="name" placeholder="Your full name" class="ct-field__input">
+                </div>
+              </div>
+              <div class="ct-field">
+                <label class="ct-field__label">Email Address <span>*</span></label>
+                <div class="ct-field__wrap">
+                  <i class="fas fa-envelope ct-field__icon"></i>
+                  <input type="email" formControlName="email" placeholder="your@email.com" class="ct-field__input">
+                </div>
+              </div>
+            </div>
+
+            <div class="ct-form__row">
+              <div class="ct-field">
+                <label class="ct-field__label">Phone Number</label>
+                <div class="ct-field__wrap">
+                  <i class="fas fa-phone ct-field__icon"></i>
+                  <input type="tel" formControlName="phone" placeholder="+91 00000 00000" class="ct-field__input">
+                </div>
+              </div>
+              <div class="ct-field">
+                <label class="ct-field__label">Topic</label>
+                <div class="ct-field__wrap">
+                  <i class="fas fa-tag ct-field__icon"></i>
+                  <select formControlName="category" class="ct-field__input ct-field__select">
+                    <option value="">Select a topic</option>
+                    <option value="general">General Inquiry</option>
+                    <option value="sales">Sales & Pricing</option>
+                    <option value="support">After-Sales Support</option>
+                    <option value="design">Design Consultation</option>
+                    <option value="delivery">Delivery & Logistics</option>
+                    <option value="returns">Returns & Warranty</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="ct-field">
+              <label class="ct-field__label">Subject <span>*</span></label>
+              <div class="ct-field__wrap">
+                <i class="fas fa-pen ct-field__icon"></i>
+                <input type="text" formControlName="subject" placeholder="Brief subject of your message" class="ct-field__input">
+              </div>
+            </div>
+
+            <div class="ct-field">
+              <label class="ct-field__label">Message <span>*</span></label>
+              <textarea formControlName="message" rows="5" placeholder="Tell us more about your inquiry…" class="ct-field__textarea"></textarea>
+            </div>
+
+            <div class="ct-form__footer">
+              <!-- Success message -->
+              <div class="ct-form-success" *ngIf="submitSuccess">
+                <i class="fas fa-check-circle"></i>
+                Message sent! We'll get back to you within 24 hours.
+              </div>
+              <!-- Error message -->
+              <div class="ct-form-error" *ngIf="submitError">
+                <i class="fas fa-exclamation-circle"></i>
+                {{ submitError }}
+              </div>
+              <p class="ct-form__privacy"><i class="fas fa-lock"></i> Your information is secure and will never be shared.</p>
+              <button type="submit" class="ct-submit-btn" [disabled]="contactForm.invalid || loading">
+                <span *ngIf="loading" class="ct-spinner"></span>
+                <i *ngIf="!loading" class="fas fa-paper-plane"></i>
+                {{ loading ? 'Sending…' : 'Send Message' }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Side Info -->
+        <aside class="ct-side">
+          <div class="ct-side__block">
+            <span class="ct-section-eyebrow">Business Hours</span>
+            <h3 class="ct-side__title">When We're Available</h3>
+            <div class="ct-hours">
+              <div class="ct-hours__row">
+                <span>Monday – Friday</span>
+                <span class="ct-hours__time">9:00 AM – 6:00 PM</span>
+              </div>
+              <div class="ct-hours__row">
+                <span>Saturday</span>
+                <span class="ct-hours__time">10:00 AM – 4:00 PM</span>
+              </div>
+              <div class="ct-hours__row ct-hours__row--closed">
+                <span>Sunday</span>
+                <span class="ct-hours__time">Closed</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ct-side__block">
+            <span class="ct-section-eyebrow">Follow Us</span>
+            <h3 class="ct-side__title">Stay Connected</h3>
+            <div class="ct-socials">
+              <a href="#" class="ct-social-btn ct-social-btn--ig"><i class="fab fa-instagram"></i><span>Instagram</span></a>
+              <a href="#" class="ct-social-btn ct-social-btn--fb"><i class="fab fa-facebook-f"></i><span>Facebook</span></a>
+              <a href="#" class="ct-social-btn ct-social-btn--pin"><i class="fab fa-pinterest-p"></i><span>Pinterest</span></a>
+              <a href="#" class="ct-social-btn ct-social-btn--yt"><i class="fab fa-youtube"></i><span>YouTube</span></a>
+            </div>
+          </div>
+
+          <div class="ct-side__promise">
+            <i class="fas fa-award ct-side__promise-icon"></i>
+            <div>
+              <strong>Our Promise</strong>
+              <p>Every inquiry is handled personally by our team. No bots, no automated replies — just real people who care about your home.</p>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Showroom ── -->
+  <section class="ct-showroom">
+
+    <!-- Section header -->
+    <div class="ct-sw-header">
+      <div class="ct-container">
+        <span class="ct-section-eyebrow">Our Locations</span>
+        <div class="ct-sw-header__row">
+          <h2 class="ct-sw-header__title">Visit Our <em>Showrooms</em></h2>
+          <p class="ct-sw-header__sub">Experience our furniture in person. Our design consultants are ready to help you find the perfect pieces for your home.</p>
+        </div>
+        <div class="ct-sw-header__badges">
+          <span class="ct-sw-badge"><i class="fas fa-couch"></i> 1,200+ Pieces on Display</span>
+          <span class="ct-sw-badge"><i class="fas fa-user-tie"></i> Free Design Consultation</span>
+          <span class="ct-sw-badge"><i class="fas fa-truck"></i> Same-Day Delivery Available</span>
+          <span class="ct-sw-badge"><i class="fas fa-parking"></i> Free Parking</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-column: map left, cards right -->
+    <div class="ct-sw-body">
+
+      <!-- Map side -->
+      <div class="ct-sw-map">
+        <div class="ct-sw-map__dots"></div>
+        <div class="ct-sw-map__content">
+          <div class="ct-sw-map__ring">
+            <div class="ct-sw-map__pin"><i class="fas fa-map-marker-alt"></i></div>
+          </div>
+          <p class="ct-sw-map__city">Vesu</p>
+          <p class="ct-sw-map__state">Surat, India</p>
+          <div class="ct-sw-map__locs">
+            <span><i class="fas fa-circle"></i> Bandra West</span>
+            <span><i class="fas fa-circle"></i> Andheri East</span>
+          </div>
+          <a href="https://maps.google.com" target="_blank" class="ct-sw-map__btn">
+            <i class="fas fa-map-marked-alt"></i> Open Google Maps
+          </a>
+        </div>
+      </div>
+
+      <!-- Cards side -->
+      <div class="ct-sw-cards">
+
+        <div class="ct-sw-card ct-sw-card--featured">
+          <div class="ct-sw-card__accent"></div>
+          <div class="ct-sw-card__head">
+            <div class="ct-sw-card__icon"><i class="fas fa-store"></i></div>
+            <div class="ct-sw-card__titles">
+              <span class="ct-sw-card__tag">Main Showroom</span>
+              <h3 class="ct-sw-card__name">Bandra West</h3>
+            </div>
+            <span class="ct-sw-card__live"><i class="fas fa-circle"></i> Open</span>
+          </div>
+          <ul class="ct-sw-card__info">
+            <li><i class="fas fa-map-marker-alt"></i><span>123 Furniture Street, Bandra West, Mumbai 400050</span></li>
+            <li><i class="fas fa-phone-alt"></i><span>+91 98765 43210</span></li>
+            <li><i class="fas fa-clock"></i><span>Mon–Sat 9AM–8PM &nbsp;·&nbsp; Sun 10AM–6PM</span></li>
+          </ul>
+          <div class="ct-sw-card__features">
+            <span><i class="fas fa-wifi"></i> Free Wi-Fi</span>
+            <span><i class="fas fa-coffee"></i> Café Lounge</span>
+            <span><i class="fas fa-child"></i> Kids Zone</span>
+          </div>
+          <a href="https://maps.google.com" target="_blank" class="ct-sw-card__btn">
+            <i class="fas fa-directions"></i> Get Directions
+          </a>
+        </div>
+
+        <div class="ct-sw-card">
+          <div class="ct-sw-card__head">
+            <div class="ct-sw-card__icon ct-sw-card__icon--alt"><i class="fas fa-warehouse"></i></div>
+            <div class="ct-sw-card__titles">
+              <span class="ct-sw-card__tag ct-sw-card__tag--muted">Warehouse & Studio</span>
+              <h3 class="ct-sw-card__name">Andheri East</h3>
+            </div>
+          </div>
+          <ul class="ct-sw-card__info">
+            <li><i class="fas fa-map-marker-alt"></i><span>Plot 45, Industrial Area, Andheri East, Mumbai 400069</span></li>
+            <li><i class="fas fa-phone-alt"></i><span>+91 98765 43211</span></li>
+            <li><i class="fas fa-clock"></i><span>Mon–Fri 8AM–6PM</span></li>
+          </ul>
+          <a href="https://maps.google.com" target="_blank" class="ct-sw-card__btn ct-sw-card__btn--outline">
+            <i class="fas fa-directions"></i> Get Directions
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section class="ct-faq">
+    <div class="ct-container">
+      <div class="ct-section-head">
+        <span class="ct-section-eyebrow">FAQ</span>
+        <h2 class="ct-section-title">Frequently Asked Questions</h2>
+        <p class="ct-section-sub">Quick answers to the questions we hear most often.</p>
+      </div>
+
+      <div class="ct-faq__grid">
+        <div
+          class="ct-faq__item"
+          *ngFor="let faq of faqs"
+          [class.ct-faq__item--open]="faq.open"
+          (click)="toggleFaq(faq.id)">
+          <div class="ct-faq__question">
+            <span>{{ faq.question }}</span>
+            <div class="ct-faq__toggle">
+              <i class="fas fa-plus"></i>
+            </div>
+          </div>
+          <div class="ct-faq__answer">
+            <p>{{ faq.answer }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<app-shared-footer (newsletterSubscribe)="onNewsletterSubscribe($event)"></app-shared-footer>

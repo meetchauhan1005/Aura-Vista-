@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 100" width="120" height="40">
+  <text x="10" y="35" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#8B4513">AURA VISTA</text>
+  <text x="10" y="55" font-family="Arial, sans-serif" font-size="12" font-weight="normal" fill="#8B4513" letter-spacing="2px">FURNITURE</text>
+  <circle cx="190" cy="30" r="25" fill="none" stroke="#8B4513" stroke-width="6" opacity="0.8"/>
+</svg>

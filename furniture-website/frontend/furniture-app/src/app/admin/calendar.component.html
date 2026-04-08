@@ -1,0 +1,186 @@
+<div class="cal-page">
+
+  <!-- Calendar Card -->
+  <div class="cal-card">
+
+    <!-- Nav bar -->
+    <div class="cal-nav">
+      <div class="cal-nav-left">
+        <button class="nav-btn" (click)="prevMonth()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="cal-month-label">{{ monthLabel }}</span>
+        <button class="nav-btn" (click)="nextMonth()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <button class="today-btn" (click)="goToday()">Today</button>
+    </div>
+
+    <!-- Weekday headers -->
+    <div class="cal-weekdays">
+      <div class="weekday" *ngFor="let d of weekDays">{{ d }}</div>
+    </div>
+
+    <!-- Loading skeleton -->
+    <div class="cal-skeleton" *ngIf="loading">
+      <div class="skel-row" *ngFor="let r of [1,2,3,4,5,6]">
+        <div class="skel-cell" *ngFor="let c of [1,2,3,4,5,6,7]"></div>
+      </div>
+    </div>
+
+    <!-- Calendar grid -->
+    <div class="cal-grid" *ngIf="!loading">
+      <div class="cal-week" *ngFor="let week of weeks">
+        <div
+          class="cal-cell"
+          *ngFor="let day of week"
+          [class.other-month]="!day.isCurrentMonth"
+          [class.today]="day.isToday"
+          [class.selected]="day.isSelected"
+          [class.has-data]="day.isCurrentMonth && (day.totalOrders > 0 || day.totalReturns > 0 || day.newSignups > 0)"
+          (click)="selectDate(day)"
+>
+
+          <span class="day-num">{{ day.date.getDate() }}</span>
+
+          <ng-container *ngIf="day.isCurrentMonth && (day.totalOrders > 0 || day.totalSales > 0 || day.totalReturns > 0 || day.newSignups > 0)">
+            <div class="day-sales" *ngIf="day.totalSales > 0">{{ formatINR(day.totalSales) }}</div>
+            <div class="day-signups" *ngIf="day.newSignups > 0">
+              <span class="dot purple-dot"></span>{{ day.newSignups }} Signup{{ day.newSignups > 1 ? 's' : '' }}
+            </div>
+            <div class="day-orders" *ngIf="day.totalOrders > 0">
+              <span class="dot green-dot"></span>{{ day.totalOrders }} Order{{ day.totalOrders > 1 ? 's' : '' }}
+            </div>
+            <div class="day-returns" *ngIf="day.totalReturns > 0">
+              <span class="dot red-dot"></span>{{ day.totalReturns }} Return{{ day.totalReturns > 1 ? 's' : '' }}
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Date Detail Modal -->
+  <div class="modal-overlay" *ngIf="selectedDate" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+
+      <!-- Modal Header -->
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-date">{{ selectedDate.date | date:'EEEE, d MMMM yyyy' }}</h2>
+          <div class="modal-summary">
+            <span class="sum-chip blue">{{ formatINR(selectedDate.totalSales) }}</span>
+            <span class="sum-chip green">{{ selectedDate.totalOrders }} Orders</span>
+            <span class="sum-chip purple">{{ selectedDate.newSignups }} Signups</span>
+            <span class="sum-chip red">{{ selectedDate.totalReturns }} Returns</span>
+          </div>
+        </div>
+        <button class="modal-close" (click)="closeModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="modal-filters">
+        <select [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+          <option value="">All Statuses</option>
+          <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+        </select>
+        <input type="text" placeholder="Filter by category..." [(ngModel)]="filterCategory" (ngModelChange)="applyFilters()"/>
+        <div class="filter-total">Total: <strong>{{ formatINR(modalTotalRevenue) }}</strong></div>
+      </div>
+
+      <!-- Loading -->
+      <div class="modal-loading" *ngIf="modalLoading">
+        <div class="spinner"></div>
+        <span>Loading orders...</span>
+      </div>
+
+      <!-- Scrollable body -->
+      <div class="modal-body-scroll" *ngIf="!modalLoading">
+
+      <!-- Orders Table -->
+      <div class="modal-section">
+        <h3 class="section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          Orders ({{ filteredOrders.length }})
+        </h3>
+        <div class="modal-table-wrap">
+          <table class="modal-table" *ngIf="filteredOrders.length > 0">
+            <thead>
+              <tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let o of filteredOrders">
+                <td><span class="order-id-chip">{{ o.orderId }}</span></td>
+                <td>
+                  <div class="cust-name">{{ o.customerName }}</div>
+                  <div class="cust-email">{{ o.customerEmail }}</div>
+                </td>
+                <td class="text-muted">{{ o.items?.length || 0 }} item{{ (o.items?.length || 0) > 1 ? 's' : '' }}</td>
+                <td><strong>{{ formatINR(o.total) }}</strong></td>
+                <td><span class="badge" [ngClass]="statusClass(o.status)">{{ o.status }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" *ngIf="filteredOrders.length === 0">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+            <span>No orders for this date</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Returns Section -->
+      <div class="modal-section" *ngIf="modalReturns.length > 0">
+        <h3 class="section-title red-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+          Returns ({{ modalReturns.length }})
+        </h3>
+        <div class="modal-table-wrap">
+          <table class="modal-table">
+            <thead>
+              <tr><th>Return ID</th><th>Order ID</th><th>Item</th><th>Reason</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of modalReturns">
+                <td><span class="order-id-chip red-chip">{{ r.returnId }}</span></td>
+                <td class="text-muted">{{ r.orderId }}</td>
+                <td>{{ r.itemName || r.itemId }}</td>
+                <td class="text-muted">{{ r.reason }}</td>
+                <td><span class="badge badge-warn">{{ r.status | titlecase }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Signups Section -->
+      <div class="modal-section" *ngIf="modalSignups.length > 0">
+        <h3 class="section-title purple-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          New Signups ({{ modalSignups.length }})
+        </h3>
+        <div class="modal-table-wrap">
+          <table class="modal-table">
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Signup Time</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let s of modalSignups">
+                <td><strong>{{ s.name }}</strong></td>
+                <td class="text-muted">{{ s.email }}</td>
+                <td class="text-muted">{{ s.signupDate | date:'HH:mm:ss' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      </div><!-- /modal-body-scroll -->
+
+    </div>
+  </div>
+
+</div>

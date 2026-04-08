@@ -1,0 +1,597 @@
+<app-shared-navbar
+
+
+
+
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<div class="orders-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1><i class="fas fa-box-open"></i> My Orders</h1>
+        <p>Track and manage your orders</p>
+      </div>
+      <button class="btn-shop" (click)="goToProducts()">
+        <i class="fas fa-shopping-bag"></i> Continue Shopping
+      </button>
+    </div>
+  </div>
+
+  <div class="orders-container">
+
+    <!-- Filter & Search Bar -->
+    <div class="controls-bar">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search by Order ID or Product Name..."
+          [(ngModel)]="searchQuery" (input)="applyFilters()" />
+        <button *ngIf="searchQuery" class="clear-search" (click)="searchQuery=''; applyFilters()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="filter-group">
+        <!-- Status Pills -->
+        <div class="pill-filters">
+          <button class="pill" [class.active]="statusFilter==='all'" (click)="statusFilter='all'; applyFilters()">All</button>
+          <button class="pill" [class.active]="statusFilter==='pending'" (click)="statusFilter='pending'; applyFilters()">Pending</button>
+          <button class="pill" [class.active]="statusFilter==='processing'" (click)="statusFilter='processing'; applyFilters()">Processing</button>
+          <button class="pill" [class.active]="statusFilter==='shipped'" (click)="statusFilter='shipped'; applyFilters()">Shipped</button>
+          <button class="pill" [class.active]="statusFilter==='delivered'" (click)="statusFilter='delivered'; applyFilters()">Delivered</button>
+          <button class="pill" [class.active]="statusFilter==='cancelled'" (click)="statusFilter='cancelled'; applyFilters()">Cancelled</button>
+        </div>
+
+        <div class="select-filters">
+          <select [(ngModel)]="sortBy" (change)="applyFilters()">
+            <option value="latest">Latest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="price-low">Price: Low to High</option>
+          </select>
+          <div class="view-toggle">
+            <button class="view-btn" [class.active]="viewMode==='list'" (click)="viewMode='list'" title="List view">
+              <i class="fas fa-list"></i>
+            </button>
+            <button class="view-btn" [class.active]="viewMode==='grid'" (click)="viewMode='grid'" title="Grid view">
+              <i class="fas fa-th"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skeleton Loader — uses global skeleton classes, shown only when no cached data -->
+    <div *ngIf="loading" class="av-stagger" style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="skeleton-order-row" *ngFor="let s of [1,2,3,4,5,6]">
+        <div class="skeleton skeleton-avatar" style="width:56px;height:56px;border-radius:var(--radius-sm);"></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:.5rem;">
+          <div class="skeleton skeleton-text" style="width:35%"></div>
+          <div class="skeleton skeleton-title" style="width:60%"></div>
+          <div class="skeleton skeleton-text" style="width:45%"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.5rem;align-items:flex-end;">
+          <div class="skeleton skeleton-text" style="width:80px"></div>
+          <div class="skeleton skeleton-badge"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && filteredOrders.length === 0" class="empty-state">
+      <div class="empty-illustration">
+        <i class="fas fa-box-open"></i>
+        <div class="empty-circles">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <h2>{{ searchQuery || statusFilter !== 'all' ? 'No orders match your filters' : "You haven't placed any orders yet" }}</h2>
+      <p>{{ searchQuery || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Explore our premium furniture collection and place your first order.' }}</p>
+      <button class="btn-primary" (click)="goToProducts()">
+        <i class="fas fa-shopping-bag"></i> Start Shopping
+      </button>
+    </div>
+
+    <!-- Orders Grid -->
+    <div *ngIf="!loading && filteredOrders.length > 0"
+         class="orders-grid av-fade-in"
+         [class.orders-grid-cards]="viewMode==='grid'">
+      <div class="order-card" *ngFor="let order of paginatedOrders"
+           [class.expanded]="isExpanded(order.orderId)"
+           [class.order-card-grid]="viewMode==='grid'">
+
+        <!-- Card Header -->
+        <div class="card-header" (click)="toggleExpand(order.orderId)">
+          <div class="order-meta">
+            <span class="order-id">#{{ order.orderId }}</span>
+            <span class="order-date"><i class="fas fa-calendar-alt"></i> {{ formatDate(order.orderDate) }}</span>
+          </div>
+          <div class="header-right">
+            <span class="status-badge" [ngClass]="'status-' + order.status">
+              <i class="fas" [ngClass]="{
+                'fa-check-circle': order.status === 'delivered' || order.status === 'completed',
+                'fa-clock': order.status === 'pending',
+                'fa-cog': order.status === 'processing',
+                'fa-truck': order.status === 'shipped',
+                'fa-times-circle': order.status === 'cancelled'
+              }"></i>
+              {{ getStatusLabel(order.status) }}
+            </span>
+            <i class="fas expand-icon" [ngClass]="isExpanded(order.orderId) ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+          </div>
+        </div>
+
+        <!-- Card Body (always visible) -->
+        <div class="card-body">
+          <div class="product-img-wrap">
+            <img [src]="getFirstItem(order).image || 'assets/placeholder.jpg'"
+                 [alt]="getFirstItem(order).name" loading="lazy"
+                 (error)="$any($event.target).src='assets/img-fallback.svg'" />
+            <span *ngIf="getExtraItemCount(order) > 0" class="extra-items">+{{ getExtraItemCount(order) }}</span>
+          </div>
+          <div class="product-info">
+            <p class="product-name">{{ getFirstItem(order).name }}</p>
+            <p class="product-meta">Qty: {{ getFirstItem(order).quantity || 1 }}<span *ngIf="getExtraItemCount(order) > 0"> &amp; {{ getExtraItemCount(order) }} more</span> &nbsp;�&nbsp; <i class="fas fa-credit-card"></i> {{ formatPayment(order.paymentMethod) }}</p>
+          </div>
+          <div class="order-summary-right">
+            <span class="total-amount">&#8377;{{ (order.total || 0).toLocaleString('en-IN') }}</span>
+            <div class="delivery-info" *ngIf="order.status !== 'cancelled'">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>{{ order.shippingAddress?.address || order.shippingAddress || 'Address on file' | slice:0:38 }}...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="progress-tracker" *ngIf="order.status !== 'cancelled'">
+          <div class="tracker-steps">
+            <div class="step" [class.done]="getStatusStep(order.status) >= 0" [class.active]="getStatusStep(order.status) === 0">
+              <div class="step-dot"><i class="fas fa-shopping-cart"></i></div>
+              <span>Placed</span>
+            </div>
+            <div class="step-line" [class.done]="getStatusStep(order.status) >= 1"></div>
+            <div class="step" [class.done]="getStatusStep(order.status) >= 1" [class.active]="getStatusStep(order.status) === 1">
+              <div class="step-dot"><i class="fas fa-cog"></i></div>
+              <span>Processing</span>
+            </div>
+            <div class="step-line" [class.done]="getStatusStep(order.status) >= 2"></div>
+            <div class="step" [class.done]="getStatusStep(order.status) >= 2" [class.active]="getStatusStep(order.status) === 2">
+              <div class="step-dot"><i class="fas fa-truck"></i></div>
+              <span>Shipped</span>
+            </div>
+            <div class="step-line" [class.done]="getStatusStep(order.status) >= 3"></div>
+            <div class="step" [class.done]="getStatusStep(order.status) >= 3" [class.active]="getStatusStep(order.status) === 3">
+              <div class="step-dot"><i class="fas fa-home"></i></div>
+              <span>Delivered</span>
+            </div>
+          </div>
+          <p class="est-delivery" *ngIf="order.status !== 'delivered' && order.status !== 'completed'">
+            <i class="fas fa-calendar-check"></i> Est. Delivery: {{ getEstimatedDelivery(order) }}
+          </p>
+        </div>
+
+        <!-- Cancelled Banner -->
+        <div class="cancelled-banner" *ngIf="order.status === 'cancelled'">
+          <i class="fas fa-ban"></i> This order was cancelled
+        </div>
+
+        <!-- Return Status Banner -->
+        <ng-container *ngIf="order.returns?.length > 0">
+          <div class="return-status-banner" *ngFor="let ret of order.returns"
+               [ngClass]="'return-' + ret.status">
+            <div class="return-banner-icon">
+              <i class="fas" [ngClass]="{
+                'fa-clock':        ret.status === 'requested',
+                'fa-check-circle': ret.status === 'approved',
+                'fa-times-circle': ret.status === 'rejected',
+                'fa-box-check':    ret.status === 'completed'
+              }"></i>
+            </div>
+            <div class="return-banner-body">
+              <div class="return-banner-title">
+                <span *ngIf="ret.status === 'requested'">Return Request Submitted � Awaiting Admin Review</span>
+                <span *ngIf="ret.status === 'approved'">Return Approved � Refund in Progress</span>
+                <span *ngIf="ret.status === 'rejected'">Return Request Rejected</span>
+                <span *ngIf="ret.status === 'completed'">Return Completed</span>
+              </div>
+              <div class="return-banner-meta">
+                <span><i class="fas fa-tag"></i> {{ ret.reason | titlecase }}</span>
+                <span *ngIf="ret.description"><i class="fas fa-comment"></i> {{ ret.description }}</span>
+                <span><i class="fas fa-calendar-alt"></i> Requested {{ formatDate(ret.requestDate) }}</span>
+                <span *ngIf="ret.approvedDate"><i class="fas fa-calendar-check"></i> Approved {{ formatDate(ret.approvedDate) }}</span>
+              </div>
+              <div class="return-banner-steps">
+                <div class="ret-step" [class.done]="true">
+                  <i class="fas fa-paper-plane"></i><span>Submitted</span>
+                </div>
+                <div class="ret-step-line" [class.done]="ret.status !== 'requested'"></div>
+                <div class="ret-step" [class.done]="ret.status === 'approved' || ret.status === 'completed'" [class.rejected]="ret.status === 'rejected'">
+                  <i class="fas" [ngClass]="ret.status === 'rejected' ? 'fa-times' : 'fa-user-check'"></i>
+                  <span>{{ ret.status === 'rejected' ? 'Rejected' : 'Admin Review' }}</span>
+                </div>
+                <div class="ret-step-line" [class.done]="ret.status === 'completed'" *ngIf="ret.status !== 'rejected'"></div>
+                <div class="ret-step" [class.done]="ret.status === 'completed'" *ngIf="ret.status !== 'rejected'">
+                  <i class="fas fa-wallet"></i><span>Refund</span>
+                </div>
+              </div>
+            </div>
+            <div class="return-banner-id">{{ ret.returnId }}</div>
+          </div>
+        </ng-container>
+
+        <!-- Expanded: All Items -->
+        <div class="expanded-items" *ngIf="isExpanded(order.orderId)">
+          <h4 class="items-title"><i class="fas fa-list"></i> Order Items</h4>
+          <div class="item-row" *ngFor="let item of order.items">
+            <img [src]="item.image || 'assets/img-fallback.svg'"
+                 [alt]="item.name" loading="lazy"
+                 (error)="$any($event.target).src='assets/img-fallback.svg'" />
+            <div class="item-details">
+              <span class="item-name">{{ item.name }}</span>
+              <span class="item-cat">{{ item.category }}</span>
+            </div>
+            <div class="item-price-qty">
+              <span class="item-qty">Qty: {{ item.quantity }}</span>
+              <span class="item-price">&#8377;{{ (item.price * item.quantity).toLocaleString('en-IN') }}</span>
+            </div>
+          </div>
+          <div class="order-totals-breakdown">
+            <div class="breakdown-row"><span>Subtotal</span><span>&#8377;{{ (order.subtotal || order.total).toLocaleString('en-IN') }}</span></div>
+            <div class="breakdown-row" *ngIf="order.shipping"><span>Shipping</span><span>&#8377;{{ order.shipping.toLocaleString('en-IN') }}</span></div>
+            <div class="breakdown-row" *ngIf="order.tax"><span>Tax (GST)</span><span>&#8377;{{ order.tax.toLocaleString('en-IN') }}</span></div>
+            <div class="breakdown-row total-row"><span>Total</span><span>&#8377;{{ (order.total || 0).toLocaleString('en-IN') }}</span></div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card-actions">
+          <button class="action-btn outline" (click)="toggleExpand(order.orderId)">
+            <i class="fas" [ngClass]="isExpanded(order.orderId) ? 'fa-eye-slash' : 'fa-eye'"></i>
+            {{ isExpanded(order.orderId) ? 'Hide Details' : 'View Details' }}
+          </button>
+          <button class="action-btn outline" (click)="toggleTracking(order.orderId)" *ngIf="order.status !== 'cancelled'">
+            <i class="fas fa-map-marker-alt"></i> Track
+          </button>
+          <button class="action-btn outline" (click)="downloadInvoice(order)">
+            <i class="fas fa-file-invoice"></i> Invoice
+          </button>
+          <button class="action-btn primary" (click)="reorder(order)">
+            <i class="fas fa-redo"></i> Reorder
+          </button>
+          <button class="action-btn danger" *ngIf="canCancel(order)" (click)="openCancelModal(order)">
+            <i class="fas fa-times"></i> Cancel Order
+          </button>
+          <button class="action-btn return" *ngIf="canReturn(order)" (click)="openReturnModal(order)">
+            <i class="fas fa-undo-alt"></i> Return
+          </button>
+        </div>
+
+        <!-- Tracking Panel -->
+        <div class="tracking-panel" *ngIf="isTracking(order.orderId)">
+          <div class="tracking-header">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Live Tracking � Order #{{ order.orderId }}</span>
+            <button (click)="toggleTracking(order.orderId)"><i class="fas fa-times"></i></button>
+          </div>
+          <div class="tracking-timeline">
+            <div class="tl-item done">
+              <div class="tl-dot"><i class="fas fa-check"></i></div>
+              <div class="tl-content">
+                <strong>Order Confirmed</strong>
+                <span>{{ formatDate(order.orderDate) }}</span>
+              </div>
+            </div>
+            <div class="tl-item" [class.done]="getStatusStep(order.status) >= 1">
+              <div class="tl-dot"><i class="fas fa-cog"></i></div>
+              <div class="tl-content">
+                <strong>Processing</strong>
+                <span>{{ getStatusStep(order.status) >= 1 ? 'Completed' : 'Pending' }}</span>
+              </div>
+            </div>
+            <div class="tl-item" [class.done]="getStatusStep(order.status) >= 2">
+              <div class="tl-dot"><i class="fas fa-truck"></i></div>
+              <div class="tl-content">
+                <strong>Shipped</strong>
+                <span>{{ getStatusStep(order.status) >= 2 ? 'In Transit' : 'Pending' }}</span>
+              </div>
+            </div>
+            <div class="tl-item" [class.done]="getStatusStep(order.status) >= 3">
+              <div class="tl-dot"><i class="fas fa-home"></i></div>
+              <div class="tl-content">
+                <strong>Delivered</strong>
+                <span>{{ getStatusStep(order.status) >= 3 ? 'Delivered' : 'Est. ' + getEstimatedDelivery(order) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button class="page-btn" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button class="page-btn" *ngFor="let p of pages"
+        [class.active]="p === currentPage" (click)="currentPage = p">{{ p }}</button>
+      <button class="page-btn" [disabled]="currentPage === totalPages" (click)="currentPage = currentPage + 1">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- -- Cancel Order Modal -- -->
+<div class="modal-backdrop" *ngIf="cancelModalOpen" (click)="closeCancelModal()">
+  <div class="cancel-modal" (click)="$event.stopPropagation()">
+
+    <div class="cancel-modal-header">
+      <div class="cancel-modal-icon"><i class="fas fa-times-circle"></i></div>
+      <div class="cancel-modal-title">
+        <h3>Cancel Order</h3>
+        <p>#{{ cancelTargetOrder?.orderId }}</p>
+      </div>
+      <button class="modal-close-btn" (click)="closeCancelModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="cancel-modal-body">
+      <p class="cancel-intro">We're sorry to hear that. Please tell us why you'd like to cancel � your feedback helps us serve you better.</p>
+
+      <p class="reason-label">Select a reason <span class="required">*</span></p>
+      <div class="reason-grid">
+        <button class="reason-chip" *ngFor="let r of cancelReasons"
+          [class.selected]="cancelReason === r.value"
+          (click)="cancelReason = r.value; cancelOtherText = ''">
+          <i [class]="r.icon"></i>
+          <span>{{ r.label }}</span>
+        </button>
+      </div>
+
+      <div class="other-reason-wrap" *ngIf="cancelReason === 'other'">
+        <label>Please describe your reason</label>
+        <textarea [(ngModel)]="cancelOtherText" placeholder="Tell us more about why you're cancelling..." rows="3" maxlength="300"></textarea>
+        <span class="char-count">{{ cancelOtherText.length }}/300</span>
+      </div>
+
+      <div class="cancel-warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Cancellation is <strong>irreversible</strong>. Refunds (if applicable) are processed within 5�7 business days.</span>
+      </div>
+    </div>
+
+    <div class="cancel-modal-footer">
+      <button class="modal-btn keep" (click)="closeCancelModal()">
+        <i class="fas fa-arrow-left"></i> Keep My Order
+      </button>
+      <button class="modal-btn confirm-cancel"
+        [disabled]="!cancelReason || (cancelReason === 'other' && !cancelOtherText.trim()) || isCancelling"
+        (click)="confirmCancel()">
+        <i class="fas fa-spinner fa-spin" *ngIf="isCancelling"></i>
+        <i class="fas fa-times-circle" *ngIf="!isCancelling"></i>
+        {{ isCancelling ? 'Cancelling...' : 'Confirm Cancellation' }}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- -- Toast Notification -- -->
+<div class="toast-notification" *ngIf="toast.show" [ngClass]="'toast-' + toast.type">
+  <div class="toast-icon">
+    <i class="fas" [ngClass]="{
+      'fa-check-circle': toast.type === 'success',
+      'fa-times-circle': toast.type === 'error',
+      'fa-info-circle':  toast.type === 'info'
+    }"></i>
+  </div>
+  <span class="toast-message">{{ toast.message }}</span>
+  <button class="toast-dismiss" (click)="dismissToast()"><i class="fas fa-times"></i></button>
+</div>
+
+<app-shared-footer (newsletterSubscribe)="onNewsletterSubscribe($event)"></app-shared-footer>
+
+<!-- -- Return Order Modal -- -->
+<div class="modal-backdrop" *ngIf="returnModalOpen" (click)="closeReturnModal()">
+  <div class="return-modal" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="return-modal-header">
+      <div class="return-modal-header-left">
+        <div class="return-modal-logo">
+          <i class="fas fa-undo-alt"></i>
+        </div>
+        <div>
+          <h3>Return Item</h3>
+          <p>Order <span class="return-order-id">#{{ returnTargetOrder?.orderId }}</span></p>
+        </div>
+      </div>
+      <button class="modal-close-btn" (click)="closeReturnModal()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="return-steps-bar">
+      <div class="return-step-item" [class.active]="returnStep >= 1" [class.done]="returnStep > 1">
+        <div class="rs-dot">
+          <i class="fas fa-check" *ngIf="returnStep > 1"></i>
+          <span *ngIf="returnStep <= 1">1</span>
+        </div>
+        <span>Select Item</span>
+      </div>
+      <div class="rs-line" [class.done]="returnStep > 1"></div>
+      <div class="return-step-item" [class.active]="returnStep >= 2" [class.done]="returnStep > 2">
+        <div class="rs-dot">
+          <i class="fas fa-check" *ngIf="returnStep > 2"></i>
+          <span *ngIf="returnStep <= 2">2</span>
+        </div>
+        <span>Reason</span>
+      </div>
+      <div class="rs-line" [class.done]="returnStep > 2"></div>
+      <div class="return-step-item" [class.active]="returnStep >= 3">
+        <div class="rs-dot"><span>3</span></div>
+        <span>Review</span>
+      </div>
+    </div>
+
+    <!-- -- STEP 1: Select Item -- -->
+    <div class="return-modal-body" *ngIf="returnStep === 1">
+      <p class="return-step-title">Which item would you like to return?</p>
+      <p class="return-step-sub">Select the item from your order. You can only return one item per request.</p>
+
+      <div class="return-item-list">
+        <div class="return-item-card"
+             *ngFor="let item of returnTargetOrder?.items"
+             [class.selected]="returnItemId === (item._id || item.productId)"
+             (click)="returnItemId = item._id || item.productId">
+          <div class="ric-img">
+            <img [src]="item.image || 'assets/placeholder.jpg'" [alt]="item.name"
+                 (error)="$any($event.target).src='assets/img-fallback.svg'" />
+          </div>
+          <div class="ric-info">
+            <span class="ric-name">{{ item.name }}</span>
+            <span class="ric-meta">Qty: {{ item.quantity }} &nbsp;�&nbsp; &#8377;{{ (item.price * item.quantity).toLocaleString('en-IN') }}</span>
+            <span class="ric-cat">{{ item.category }}</span>
+          </div>
+          <div class="ric-check">
+            <i class="fas fa-check-circle" *ngIf="returnItemId === (item._id || item.productId)"></i>
+            <i class="far fa-circle" *ngIf="returnItemId !== (item._id || item.productId)"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="return-policy-note">
+        <i class="fas fa-shield-alt"></i>
+        <div>
+          <strong>Aura Vista Return Policy</strong>
+          <span>Returns accepted within <strong>7 days</strong> of delivery. Item must be unused and in original packaging.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- -- STEP 2: Select Reason -- -->
+    <div class="return-modal-body" *ngIf="returnStep === 2">
+      <p class="return-step-title">Why are you returning this item?</p>
+      <p class="return-step-sub">Your feedback helps us improve. Select the reason that best describes your issue.</p>
+
+      <div class="return-reason-grid">
+        <button class="return-reason-card"
+                *ngFor="let r of returnReasons"
+                [class.selected]="returnReason === r.value"
+                (click)="returnReason = r.value">
+          <div class="rrc-icon">
+            <i [class]="r.icon"></i>
+          </div>
+          <div class="rrc-text">
+            <span class="rrc-label">{{ r.label }}</span>
+            <span class="rrc-desc">{{ r.desc }}</span>
+          </div>
+          <div class="rrc-check">
+            <i class="fas fa-check-circle" *ngIf="returnReason === r.value"></i>
+          </div>
+        </button>
+      </div>
+
+      <div class="return-desc-wrap">
+        <label>
+          <i class="fas fa-comment-alt"></i>
+          Additional details
+          <span class="optional-tag">Optional</span>
+        </label>
+        <textarea [(ngModel)]="returnDescription"
+          placeholder="Describe the issue in more detail � this helps us process your return faster..."
+          rows="3" maxlength="400"></textarea>
+        <span class="char-count">{{ returnDescription.length }}/400</span>
+      </div>
+    </div>
+
+    <!-- -- STEP 3: Review & Submit -- -->
+    <div class="return-modal-body" *ngIf="returnStep === 3">
+      <p class="return-step-title">Review your return request</p>
+      <p class="return-step-sub">Please confirm the details below before submitting.</p>
+
+      <div class="return-review-card">
+        <div class="rrev-section">
+          <span class="rrev-label"><i class="fas fa-box"></i> Item to Return</span>
+          <div class="rrev-item-row">
+            <img [src]="selectedReturnItem?.image || 'assets/placeholder.jpg'" [alt]="selectedReturnItem?.name"
+                 (error)="$any($event.target).src='assets/img-fallback.svg'" />
+            <div>
+              <strong>{{ selectedReturnItem?.name }}</strong>
+              <span>Qty: {{ selectedReturnItem?.quantity }} &nbsp;�&nbsp; &#8377;{{ ((selectedReturnItem?.price || 0) * (selectedReturnItem?.quantity || 1)).toLocaleString('en-IN') }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="rrev-divider"></div>
+        <div class="rrev-section">
+          <span class="rrev-label"><i class="fas fa-tag"></i> Return Reason</span>
+          <div class="rrev-reason-row">
+            <i [class]="selectedReturnReasonObj?.icon"></i>
+            <div>
+              <strong>{{ selectedReturnReasonObj?.label }}</strong>
+              <span *ngIf="returnDescription">{{ returnDescription }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="rrev-divider"></div>
+        <div class="rrev-section">
+          <span class="rrev-label"><i class="fas fa-wallet"></i> Refund Method</span>
+          <div class="rrev-refund-row">
+            <div class="rrev-refund-badge">
+              <i class="fas fa-check-circle"></i>
+              <span>{{ returnTargetOrder?.paymentMethod === 'cod' ? 'Bank Transfer / UPI' : 'Original Payment Method' }}</span>
+            </div>
+            <span class="rrev-refund-time">Processed within 5�7 business days after approval</span>
+          </div>
+        </div>
+        <div class="rrev-divider"></div>
+        <div class="rrev-section">
+          <span class="rrev-label"><i class="fas fa-truck"></i> Pickup</span>
+          <span class="rrev-pickup-note">Our team will schedule a free pickup from your delivery address once the return is approved.</span>
+        </div>
+      </div>
+
+      <div class="return-submit-notice">
+        <i class="fas fa-info-circle"></i>
+        <span>By submitting, you agree to our <strong>Return & Refund Policy</strong>. Refunds are issued after the item is inspected.</span>
+      </div>
+    </div>
+
+    <!-- Inline Error -->
+    <div class="return-inline-error" *ngIf="toast.show && toast.type === 'error'">
+      <i class="fas fa-exclamation-circle"></i>
+      <span>{{ toast.message }}</span>
+    </div>
+
+    <!-- Footer -->
+    <div class="return-modal-footer">
+      <button class="return-btn-back" (click)="returnStep > 1 ? returnStep = returnStep - 1 : closeReturnModal()">
+        <i class="fas fa-arrow-left"></i>
+        {{ returnStep === 1 ? 'Cancel' : 'Back' }}
+      </button>
+      <div class="return-footer-right">
+        <span class="return-step-counter">Step {{ returnStep }} of 3</span>
+        <button class="return-btn-next"
+          *ngIf="returnStep < 3"
+          [disabled]="(returnStep === 1 && !returnItemId) || (returnStep === 2 && !returnReason)"
+          (click)="returnStep = returnStep + 1">
+          Continue <i class="fas fa-arrow-right"></i>
+        </button>
+        <button class="return-btn-submit"
+          *ngIf="returnStep === 3"
+          [disabled]="isReturning"
+          (click)="confirmReturn()">
+          <i class="fas fa-spinner fa-spin" *ngIf="isReturning"></i>
+          <i class="fas fa-paper-plane" *ngIf="!isReturning"></i>
+          {{ isReturning ? 'Submitting...' : 'Submit Return Request' }}
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

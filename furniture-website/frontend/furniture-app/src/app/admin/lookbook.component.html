@@ -1,0 +1,459 @@
+<div class="page">
+
+  <!-- Toast -->
+  <div class="toast" [class.show]="toast" [class.toast-error]="toastType==='error'">
+    <svg *ngIf="toastType!=='error'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    <svg *ngIf="toastType==='error'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ toast }}
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay" *ngIf="deleteConfirm" (click)="cancelDelete()">
+    <div class="confirm-modal" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </div>
+      <h3>Delete Lookbook Item?</h3>
+      <p>Are you sure you want to delete <strong>{{ deleteConfirm.title }}</strong>? This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" (click)="cancelDelete()">Cancel</button>
+        <button class="btn btn-danger" (click)="doDelete()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" (click)="openAdd()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Item
+    </button>
+  <!-- Stat Cards -->
+  <div class="lb-stats" *ngIf="!loading">
+    <div class="stat-card blue">
+      <div class="stat-body">
+        <span class="stat-label">Total Items</span>
+        <span class="stat-value">{{ lookbookItems.length }}</span>
+      </div>
+      <div class="stat-icon-wrap blue">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </div>
+      <div class="stat-bar blue"></div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-body">
+        <span class="stat-label">Featured</span>
+        <span class="stat-value">{{ featuredCount }}</span>
+      </div>
+      <div class="stat-icon-wrap orange">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div class="stat-bar orange"></div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-body">
+        <span class="stat-label">With Media</span>
+        <span class="stat-value">{{ mediaCount }}</span>
+      </div>
+      <div class="stat-icon-wrap green">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div class="stat-bar green"></div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-body">
+        <span class="stat-label">Categories</span>
+        <span class="stat-value">{{ categoryCount }}</span>
+      </div>
+      <div class="stat-icon-wrap purple">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+      </div>
+      <div class="stat-bar purple"></div>
+    </div>
+  </div>
+
+  <!-- Skeleton Stats -->
+  <div class="lb-stats" *ngIf="loading">
+    <div class="skeleton-stat" *ngFor="let i of [1,2,3,4]"></div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="lb-toolbar" *ngIf="!loading">
+    <div class="lb-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Search lookbook items..." />
+    </div>
+    <div class="lb-toolbar-right">
+      <select [(ngModel)]="filterCategory" class="lb-filter-select">
+        <option value="">All Categories</option>
+        <option value="Living Room">Living Room</option>
+        <option value="Bedroom">Bedroom</option>
+        <option value="Dining">Dining</option>
+        <option value="Storage">Storage</option>
+        <option value="Accent">Accent</option>
+        <option value="Study">Study</option>
+        <option value="Outdoor">Outdoor</option>
+      </select>
+      <div class="view-toggle">
+        <button class="view-btn" [class.active]="viewMode==='grid'" (click)="viewMode='grid'" title="Grid view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="view-btn" [class.active]="viewMode==='list'" (click)="viewMode='list'" title="List view">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skeleton Grid -->
+  <div class="skeleton-grid" *ngIf="loading">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+  </div>
+
+  <!-- Grid View -->
+  <div class="lookbook-grid" *ngIf="!loading && viewMode==='grid'">
+    <div class="lookbook-card" *ngFor="let item of filteredItems; let i = index" (click)="openBook(item)">
+      <div class="lookbook-image-wrap">
+        <img [src]="item.image || item.media?.[0]?.url || 'assets/placeholder.png'"
+             class="lookbook-image" alt=""
+             onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22><rect width=%22300%22 height=%22200%22 fill=%22%23f1f5f9%22/><text x=%22150%22 y=%22105%22 text-anchor=%22middle%22 fill=%22%23cbd5e1%22 font-size=%2214%22>No Image</text></svg>'"/>
+        <div class="card-badge-wrap">
+          <span class="card-badge featured" *ngIf="item.featured">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Featured
+          </span>
+          <span class="card-badge media-count" *ngIf="item.media?.length > 1">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            {{ item.media.length }}
+          </span>
+        </div>
+        <div class="lookbook-overlay">
+          <div class="book-open-hint">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Open Lookbook
+          </div>
+          <div class="overlay-actions">
+            <button class="icon-btn edit-btn" (click)="openEdit(item); $event.stopPropagation()" title="Edit">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Edit
+            </button>
+            <button class="icon-btn delete-btn" (click)="confirmDelete(item); $event.stopPropagation()" title="Delete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              Delete
+            </button>
+          </div>
+          <div class="order-controls">
+            <button class="order-btn" (click)="moveUp(item); $event.stopPropagation()" [disabled]="i === 0" title="Move up">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            </button>
+            <button class="order-btn" (click)="moveDown(item); $event.stopPropagation()" [disabled]="i === filteredItems.length - 1" title="Move down">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="lookbook-content">
+        <div class="lookbook-cat-row">
+          <span class="cat-chip">{{ item.category }}</span>
+          <span class="order-num">#{{ item.order ?? i + 1 }}</span>
+        </div>
+        <div class="lookbook-title">{{ item.title }}</div>
+        <div class="lookbook-description" *ngIf="item.description">{{ item.description }}</div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="lookbook-empty" *ngIf="filteredItems.length === 0">
+      <div class="empty-icon">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+      </div>
+      <h3>No lookbook items found</h3>
+      <p>{{ searchQuery || filterCategory ? 'Try adjusting your filters' : 'Create your first lookbook item to showcase your furniture collections' }}</p>
+      <button class="btn btn-primary" (click)="openAdd()" *ngIf="!searchQuery && !filterCategory">Add First Item</button>
+    </div>
+  </div>
+
+  <!-- List View -->
+  <div class="lb-list-card" *ngIf="!loading && viewMode==='list'">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:56px">Order</th>
+            <th style="width:64px">Image</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Media</th>
+            <th>Status</th>
+            <th style="width:120px">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of filteredItems; let i = index" (click)="openBook(item)" style="cursor:pointer">
+            <td>
+              <div class="list-order-ctrl">
+                <button class="order-btn-sm" (click)="moveUp(item)" [disabled]="i===0">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+                </button>
+                <span class="order-num-sm">{{ item.order ?? i+1 }}</span>
+                <button class="order-btn-sm" (click)="moveDown(item)" [disabled]="i===filteredItems.length-1">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+            </td>
+            <td>
+              <div class="list-thumb">
+                <img [src]="item.image || item.media?.[0]?.url || 'assets/placeholder.png'" alt=""
+                     onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22><rect width=%2248%22 height=%2248%22 fill=%22%23f1f5f9%22/></svg>'"/>
+              </div>
+            </td>
+            <td>
+              <span class="list-title">{{ item.title }}</span>
+              <span class="list-desc" *ngIf="item.description">{{ item.description | slice:0:60 }}{{ item.description.length > 60 ? '…' : '' }}</span>
+            </td>
+            <td><span class="cat-chip">{{ item.category }}</span></td>
+            <td>
+              <span class="media-pill" *ngIf="item.media?.length">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                {{ item.media.length }} file{{ item.media.length !== 1 ? 's' : '' }}
+              </span>
+              <span class="text-muted" *ngIf="!item.media?.length">—</span>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="item.featured ? 'badge-warn' : 'badge-info'">
+                {{ item.featured ? '★ Featured' : 'Normal' }}
+              </span>
+            </td>
+            <td>
+              <div class="list-actions">
+                <button class="tbl-btn edit" (click)="openEdit(item); $event.stopPropagation()" title="Edit">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="tbl-btn delete" (click)="confirmDelete(item); $event.stopPropagation()" title="Delete">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredItems.length === 0">
+            <td colspan="7" class="empty-row">No lookbook items found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT MODAL -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal lookbook-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <div>
+            <h3>{{ editMode ? 'Edit Lookbook Item' : 'New Lookbook Item' }}</h3>
+            <p class="modal-sub">{{ editMode ? 'Update the details below' : 'Fill in the details to add a new item' }}</p>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Media Section -->
+        <div class="form-section-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Media Files
+          <label class="media-upload-btn" [class.uploading]="uploadingMedia">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            {{ uploadingMedia ? 'Uploading…' : 'Upload' }}
+            <input type="file" accept="image/*,video/*" multiple (change)="onMediaUpload($event)" hidden/>
+          </label>
+        </div>
+
+        <div class="media-grid" *ngIf="mediaFiles.length > 0">
+          <div class="media-item" *ngFor="let m of mediaFiles; let i = index" [class.is-cover]="m.url === form.image">
+            <div class="media-thumb">
+              <img *ngIf="m.type === 'image'" [src]="m.url" alt=""/>
+              <div *ngIf="m.type === 'video'" class="media-video-thumb">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Video</span>
+              </div>
+              <div class="media-overlay">
+                <button class="media-action-btn cover-btn" (click)="setCover(i)" title="Set as cover" *ngIf="m.type === 'image'">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <button class="media-action-btn remove-btn" (click)="removeMedia(i)" title="Remove">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+            <span class="media-label">{{ m.url === form.image ? '★ Cover' : (m.name.slice(0,10) || m.type) }}</span>
+          </div>
+          <label class="media-add-slot">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add more</span>
+            <input type="file" accept="image/*,video/*" multiple (change)="onMediaUpload($event)" hidden/>
+          </label>
+        </div>
+
+        <label class="media-dropzone" *ngIf="mediaFiles.length === 0">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Click or drag images & videos here</span>
+          <small>JPG, PNG, WebP, MP4, MOV supported</small>
+          <input type="file" accept="image/*,video/*" multiple (change)="onMediaUpload($event)" hidden/>
+        </label>
+
+        <!-- Details Section -->
+        <div class="form-section-label" style="margin-top:20px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Item Details
+        </div>
+
+        <div class="form-grid">
+          <div class="field full">
+            <label>Title <span class="req">*</span></label>
+            <input type="text" [(ngModel)]="form.title" placeholder="e.g. The Linen Cloud Sofa"/>
+          </div>
+          <div class="field">
+            <label>Category <span class="req">*</span></label>
+            <select [(ngModel)]="form.category">
+              <option value="">Select category</option>
+              <option value="Living Room">Living Room</option>
+              <option value="Bedroom">Bedroom</option>
+              <option value="Dining">Dining</option>
+              <option value="Storage">Storage</option>
+              <option value="Accent">Accent</option>
+              <option value="Study">Study</option>
+              <option value="Outdoor">Outdoor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Display Order</label>
+            <input type="number" [(ngModel)]="form.order" placeholder="0"/>
+          </div>
+          <div class="field full">
+            <label>Description</label>
+            <textarea [(ngModel)]="form.description" rows="3" placeholder="Describe this lookbook item…"></textarea>
+          </div>
+          <div class="field full">
+            <label class="toggle-label">
+              <div class="toggle-switch" [class.on]="form.featured" (click)="form.featured = !form.featured">
+                <div class="toggle-knob"></div>
+              </div>
+              <span>Mark as Featured</span>
+              <span class="toggle-hint">Featured items appear prominently in the lookbook</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="save()" [disabled]="saving">
+          <svg *ngIf="saving" class="spin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          {{ saving ? 'Saving…' : (editMode ? 'Update Item' : 'Add Item') }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BOOK VIEWER ══ -->
+  <div class="book-overlay" *ngIf="bookItem" (click)="closeBook()">
+    <div class="book-viewer" (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="book-header">
+        <div class="book-header-left">
+          <div class="book-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div>
+            <div class="book-title">{{ bookItem.title }}</div>
+            <div class="book-meta">
+              <span class="book-cat">{{ bookItem.category }}</span>
+              <span class="book-sep">·</span>
+              <span>{{ bookPages.length }} page{{ bookPages.length !== 1 ? 's' : '' }}</span>
+              <span *ngIf="bookItem.featured" class="book-featured-badge">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Featured
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="book-header-right">
+          <button class="book-action-btn" (click)="openEdit(bookItem); closeBook()" title="Edit item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </button>
+          <button class="book-close-btn" (click)="closeBook()" title="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main stage -->
+      <div class="book-stage">
+        <!-- Prev arrow -->
+        <button class="book-nav book-nav-prev" (click)="prevPage()" [disabled]="bookPage === 0">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+
+        <!-- Page display -->
+        <div class="book-page-wrap">
+          <!-- Image page -->
+          <div class="book-page" *ngIf="bookPages[bookPage]?.type === 'image'" [class.page-enter]="pageEntering">
+            <img [src]="bookPages[bookPage].url" class="book-page-img" alt=""
+                 onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22500%22><rect width=%22600%22 height=%22500%22 fill=%22%23f1f5f9%22/><text x=%22300%22 y=%22255%22 text-anchor=%22middle%22 fill=%22%23cbd5e1%22 font-size=%2218%22>No Image</text></svg>'"/>
+            <!-- Info panel on last page -->
+            <div class="book-info-panel" *ngIf="bookPage === bookPages.length - 1 && bookItem.description">
+              <div class="book-info-title">{{ bookItem.title }}</div>
+              <div class="book-info-desc">{{ bookItem.description }}</div>
+            </div>
+          </div>
+          <!-- Video page -->
+          <div class="book-page book-page-video" *ngIf="bookPages[bookPage]?.type === 'video'" [class.page-enter]="pageEntering">
+            <video [src]="bookPages[bookPage].url" controls class="book-page-vid" autoplay></video>
+          </div>
+          <!-- Cover page (no media) -->
+          <div class="book-page book-page-cover" *ngIf="bookPages.length === 0">
+            <div class="book-cover-placeholder">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <p>No media available</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Next arrow -->
+        <button class="book-nav book-nav-next" (click)="nextPage()" [disabled]="bookPage >= bookPages.length - 1">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Footer: thumbnail strip + page counter -->
+      <div class="book-footer">
+        <div class="book-thumbs" *ngIf="bookPages.length > 1">
+          <div class="book-thumb" *ngFor="let p of bookPages; let pi = index"
+               [class.active]="pi === bookPage" (click)="goToPage(pi)">
+            <img *ngIf="p.type === 'image'" [src]="p.url" alt=""
+                 onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22><rect width=%2248%22 height=%2248%22 fill=%22%23334155%22/></svg>'"/>
+            <div *ngIf="p.type === 'video'" class="book-thumb-video">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="book-page-counter">
+          <span>{{ bookPage + 1 }}</span> / <span>{{ bookPages.length }}</span>
+        </div>
+        <div class="book-kbd-hint">
+          <kbd>←</kbd><kbd>→</kbd> to navigate &nbsp;·&nbsp; <kbd>Esc</kbd> to close
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

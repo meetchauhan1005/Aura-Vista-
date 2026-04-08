@@ -1,0 +1,48 @@
+<!-- Shared Modern Navbar -->
+<app-shared-navbar 
+
+
+
+
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [notifications]="notifications"
+  [currentRoute]="'blog'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<!-- Blog Page -->
+<div class="blog-page">
+  <div class="container">
+    <div class="blog-header">
+      <h1>Our Blog</h1>
+      <p>Latest news, tips, and trends in furniture design</p>
+    </div>
+    
+    <div class="blog-grid">
+      <article class="blog-card" *ngFor="let post of blogPosts">
+        <div class="blog-image">
+          <img [src]="post.image" [alt]="post.title">
+        </div>
+        <div class="blog-content">
+          <div class="blog-meta">
+            <span class="blog-date">{{post.date}}</span>
+            <span class="blog-category">{{post.category}}</span>
+          </div>
+          <h3 class="blog-title">{{post.title}}</h3>
+          <p class="blog-excerpt">{{post.excerpt}}</p>
+          <a [routerLink]="['/blog', post.id]" class="read-more">Read More</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>
+
+<!-- Shared Modern Footer -->
+<app-shared-footer 
+  (newsletterSubscribe)="onNewsletterSubscribe($event)">
+</app-shared-footer>

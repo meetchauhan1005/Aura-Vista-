@@ -1,0 +1,259 @@
+<app-shared-navbar [cartItems]="cartItems" [wishlistItems]="wishlistItems" [currentRoute]="'shipping'" (logoutEvent)="logout()"></app-shared-navbar>
+
+<div class="ip-page">
+
+  <div class="ip-hero">
+    <div class="ip-hero__inner">
+      <span class="ip-hero__eyebrow">Customer Support</span>
+      <h1 class="ip-hero__title">Shipping Information</h1>
+      <p class="ip-hero__subtitle">Everything you need to know about how we deliver your furniture — safely, on time, and with care.</p>
+      <span class="ip-hero__badge"><i class="fas fa-truck"></i> Free shipping on orders above &#8377;25,000</span>
+    </div>
+  </div>
+
+  <div class="ip-layout">
+
+    <aside class="ip-sidebar">
+      <div class="ip-sidebar__nav">
+        <p class="ip-sidebar__title">On this page</p>
+        <ul>
+          <li><a href="#regions"><i class="fas fa-map"></i> Delivery Regions</a></li>
+          <li><a href="#timelines"><i class="fas fa-calendar-alt"></i> Delivery Timelines</a></li>
+          <li><a href="#costs"><i class="fas fa-tag"></i> Shipping Costs</a></li>
+          <li><a href="#processing"><i class="fas fa-box-open"></i> Order Processing</a></li>
+          <li><a href="#tracking"><i class="fas fa-search-location"></i> Order Tracking</a></li>
+          <li><a href="#delivery-day"><i class="fas fa-home"></i> Delivery Day</a></li>
+          <li><a href="#contact"><i class="fas fa-headset"></i> Need Help?</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="ip-main">
+
+      <section id="regions" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-map"></i></div>
+          <h2 class="ip-section__title">Delivery Regions</h2>
+        </div>
+        <div class="ip-prose">
+          <p>We deliver across India, covering all major cities, tier-2 towns, and select rural pin codes. Our logistics network is continuously expanding to reach more customers.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-city"></i></div>
+            <div class="ip-card__title">Metro Cities</div>
+            <div class="ip-card__text">Mumbai, Delhi, Bengaluru, Chennai, Hyderabad, Kolkata, Pune, Ahmedabad — fastest delivery with assembly available.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-map-marked-alt"></i></div>
+            <div class="ip-card__title">Tier-2 Cities</div>
+            <div class="ip-card__text">Jaipur, Lucknow, Chandigarh, Kochi, Indore, Nagpur, and 200+ more cities across all states.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-map-pin"></i></div>
+            <div class="ip-card__title">Other Locations</div>
+            <div class="ip-card__text">Enter your pin code at checkout to confirm delivery availability. We cover 18,000+ pin codes nationwide.</div>
+          </div>
+        </div>
+        <div class="ip-highlight">
+          <div class="ip-highlight__title">International Shipping</div>
+          <p>We currently ship within India only. International shipping is not available at this time. We're working on expanding our reach — stay tuned.</p>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="timelines" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-calendar-alt"></i></div>
+          <h2 class="ip-section__title">Estimated Delivery Timelines</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Delivery timelines are calculated from the date your order is dispatched, not the order placement date. Timelines may vary during peak seasons and sale events.</p>
+        </div>
+        <div class="ip-info-row">
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Metro Cities</div>
+            <div class="ip-info-item__value">5–7 business days</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Tier-2 Cities</div>
+            <div class="ip-info-item__value">7–10 business days</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Other Locations</div>
+            <div class="ip-info-item__value">10–14 business days</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Express Delivery</div>
+            <div class="ip-info-item__value">3–5 business days (select cities)</div>
+          </div>
+        </div>
+        <div class="ip-highlight">
+          <div class="ip-highlight__title">Large & Custom Items</div>
+          <p>Oversized furniture, custom orders, and made-to-order pieces may require 3–6 weeks. Estimated timelines are shown on the product page before purchase.</p>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="costs" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-tag"></i></div>
+          <h2 class="ip-section__title">Shipping Costs</h2>
+        </div>
+        <div class="ip-prose">
+          <p>We believe premium furniture should come with transparent, fair shipping costs. Here's our simple pricing structure.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-gift"></i></div>
+            <div class="ip-card__title">Free Shipping</div>
+            <div class="ip-card__text">Complimentary standard delivery on all orders above &#8377;25,000. No code required — applied automatically at checkout.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-rupee-sign"></i></div>
+            <div class="ip-card__title">Standard Shipping</div>
+            <div class="ip-card__text">&#8377;499 flat rate for orders below &#8377;25,000. Covers most locations across India.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-bolt"></i></div>
+            <div class="ip-card__title">Express Shipping</div>
+            <div class="ip-card__text">&#8377;999 for 3–5 day delivery in metro cities. Available on select products only.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-tools"></i></div>
+            <div class="ip-card__title">Assembly Service</div>
+            <div class="ip-card__text">Professional assembly available for &#8377;799–&#8377;1,999 depending on product complexity. Book at checkout.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="processing" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-box-open"></i></div>
+          <h2 class="ip-section__title">Order Processing</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Once your order is placed and payment is confirmed, our warehouse team begins preparing your items for dispatch.</p>
+        </div>
+        <div class="ip-steps">
+          <div class="ip-step">
+            <div class="ip-step__num">1</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Order Confirmed</div>
+              <div class="ip-step__text">You receive an order confirmation email with your order ID and summary within minutes of placing your order.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">2</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Quality Check & Packing</div>
+              <div class="ip-step__text">Each item is inspected for quality and carefully packed using protective materials. Processing takes 1–2 business days.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">3</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Dispatched</div>
+              <div class="ip-step__text">Your order is handed to our logistics partner. You receive a dispatch notification with a tracking number.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">4</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Out for Delivery</div>
+              <div class="ip-step__text">Our delivery team contacts you 24 hours before arrival to confirm a convenient delivery window.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">5</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Delivered</div>
+              <div class="ip-step__text">Your furniture is delivered to your doorstep. If assembly was booked, our team sets it up for you.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="tracking" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-search-location"></i></div>
+          <h2 class="ip-section__title">Order Tracking</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Stay informed at every step of your delivery journey. We provide real-time tracking so you always know where your order is.</p>
+        </div>
+        <ul class="ip-list">
+          <li>Tracking number sent via email and SMS once your order is dispatched</li>
+          <li>Track your order in real time from your account dashboard under "My Orders"</li>
+          <li>Receive automated SMS and email updates at each delivery milestone</li>
+          <li>Contact our support team with your order ID for manual tracking assistance</li>
+        </ul>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="delivery-day" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-home"></i></div>
+          <h2 class="ip-section__title">On Delivery Day</h2>
+        </div>
+        <div class="ip-prose">
+          <p>To ensure a smooth delivery experience, please keep the following in mind.</p>
+        </div>
+        <ul class="ip-list">
+          <li>Ensure someone is available at the delivery address during the confirmed window</li>
+          <li>Keep the delivery path clear — doorways, corridors, and staircases should be accessible</li>
+          <li>Inspect all items before signing the delivery receipt</li>
+          <li>Note any visible damage on the delivery receipt and photograph it immediately</li>
+          <li>If you need to reschedule, contact us at least 24 hours before the scheduled delivery</li>
+        </ul>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="contact" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-headset"></i></div>
+          <h2 class="ip-section__title">Need Help?</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Our support team is here to assist with any shipping-related questions or concerns.</p>
+        </div>
+        <div class="ip-contact-grid">
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-phone-alt"></i></div>
+            <div class="ip-contact-card__title">Call Us</div>
+            <div class="ip-contact-card__detail">+91 98765 43210</div>
+            <div class="ip-contact-card__sub">Mon–Sat, 9 AM – 8 PM</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-envelope"></i></div>
+            <div class="ip-contact-card__title">Email</div>
+            <div class="ip-contact-card__detail">shipping&#64;auravista.com</div>
+            <div class="ip-contact-card__sub">Response within 24 hours</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-comments"></i></div>
+            <div class="ip-contact-card__title">Live Chat</div>
+            <div class="ip-contact-card__detail">Available on website</div>
+            <div class="ip-contact-card__sub">Mon–Sat, 9 AM – 8 PM</div>
+          </div>
+        </div>
+        <div class="ip-cta">
+          <div class="ip-cta__title">Ready to Shop?</div>
+          <div class="ip-cta__text">Browse our premium furniture collection and enjoy free shipping on orders above &#8377;25,000.</div>
+          <a routerLink="/products" class="ip-cta__btn"><i class="fas fa-arrow-right"></i> Shop Now</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<app-shared-footer></app-shared-footer>

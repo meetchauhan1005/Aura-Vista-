@@ -1,0 +1,605 @@
+<!-- Shared Modern Navbar -->
+<app-shared-navbar 
+
+
+
+
+  [cartItems]="cartItems.length"
+  [wishlistItems]="wishlistItems.length"
+  [currentRoute]="'my-products'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<div class="my-orders-container">
+  <div class="container-fluid px-4">
+    <!-- Page Header -->
+    <div class="page-header text-center mb-5">
+      <h1 class="display-5 fw-bold text-dark mb-2">My Orders</h1>
+      <p class="text-muted fs-5">Track and manage your furniture orders</p>
+    </div>
+
+    <!-- Order Stats Cards -->
+    <div class="row mb-4">
+      <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card">
+          <div class="stats-icon all">
+            <i class="fas fa-shopping-bag"></i>
+          </div>
+          <div class="stats-info">
+            <h3>{{myProducts.length}}</h3>
+            <p>Total Orders</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card">
+          <div class="stats-icon delivered">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stats-info">
+            <h3>{{getOrderCount('delivered')}}</h3>
+            <p>Delivered</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card">
+          <div class="stats-icon pending">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stats-info">
+            <h3>{{getOrderCount('pending')}}</h3>
+            <p>In Progress</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card">
+          <div class="stats-icon cancelled">
+            <i class="fas fa-times-circle"></i>
+          </div>
+          <div class="stats-info">
+            <h3>{{getOrderCount('cancelled')}}</h3>
+            <p>Cancelled</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs-container mb-4">
+      <div class="filter-tabs">
+        <button class="filter-tab" [class.active]="activeTab === 'all'" (click)="setActiveTab('all')">
+          <i class="fas fa-list"></i>
+          <span>All Orders</span>
+          <span class="badge">{{myProducts.length}}</span>
+        </button>
+        <button class="filter-tab" [class.active]="activeTab === 'pending'" (click)="setActiveTab('pending')">
+          <i class="fas fa-truck"></i>
+          <span>On the Way</span>
+          <span class="badge">{{getOrderCount('pending')}}</span>
+        </button>
+        <button class="filter-tab" [class.active]="activeTab === 'delivered'" (click)="setActiveTab('delivered')">
+          <i class="fas fa-check-circle"></i>
+          <span>Delivered</span>
+          <span class="badge">{{getOrderCount('delivered')}}</span>
+        </button>
+        <button class="filter-tab" [class.active]="activeTab === 'cancelled'" (click)="setActiveTab('cancelled')">
+          <i class="fas fa-times-circle"></i>
+          <span>Cancelled</span>
+          <span class="badge">{{getOrderCount('cancelled')}}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Orders List -->
+    <div class="orders-list" *ngIf="filteredProducts.length > 0">
+      <div class="oc" *ngFor="let order of filteredProducts">
+
+        <!-- -- Top bar: order meta + status + total -- -->
+        <div class="oc__top">
+          <div class="oc__top-left">
+            <span class="oc__order-id">#{{ order.orderId }}</span>
+            <span class="oc__dot"></span>
+            <span class="oc__date">{{ order.orderDate | date:'dd MMM yyyy' }}</span>
+            <span class="oc__dot"></span>
+            <span class="oc__pay"><i class="fas fa-credit-card"></i> {{ order.paymentMethod | titlecase }}</span>
+          </div>
+          <div class="oc__top-right">
+            <span class="oc__status" [ngClass]="'oc__status--' + order.status">
+              <i [class]="getStatusIcon(order.status)"></i>
+              {{ order.status | titlecase }}
+            </span>
+            <span class="oc__total">&#8377;{{ order.total | number }}</span>
+          </div>
+        </div>
+
+        <!-- -- Items -- -->
+        <div class="oc__items">
+          <div class="oc__item" *ngFor="let item of order.items">
+            <div class="oc__img-wrap">
+              <img [src]="item.image || 'assets/placeholder.png'" [alt]="item.name"
+                   (error)="item.image='assets/placeholder.png'">
+            </div>
+            <div class="oc__item-body">
+              <p class="oc__item-name">{{ item.name }}</p>
+              <p class="oc__item-cat">{{ item.category }}</p>
+              <div class="oc__item-meta">
+                <span class="oc__item-price">&#8377;{{ item.price | number }}</span>
+                <span class="oc__item-qty">× {{ item.quantity }}</span>
+                <span class="oc__item-subtotal">= &#8377;{{ item.price * item.quantity | number }}</span>
+              </div>
+            </div>
+            <div class="oc__item-actions">
+              <button class="oc__btn oc__btn--ghost" (click)="writeReview(item)"
+                      *ngIf="order.status === 'delivered'">
+                <i class="fas fa-star"></i> Review
+              </button>
+              <button class="oc__btn oc__btn--ghost" (click)="reorder(item)"
+                      *ngIf="order.status === 'delivered'">
+                <i class="fas fa-redo"></i> Buy Again
+              </button>
+              <button class="oc__btn oc__btn--warn" (click)="showReturnPolicyModal(order.orderId)"
+                      *ngIf="isReturnEligible(order)">
+                <i class="fas fa-undo"></i> Return
+              </button>
+              <span class="oc__return-badge" *ngIf="order.returns?.length > 0">
+                Return: {{ order.returns[0].status | titlecase }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- -- Tracking strip (inline, always visible for active orders) -- -->
+        <div class="oc__track" *ngIf="order.status !== 'cancelled'">
+          <div class="oc__track-step"
+               [class.done]="isStepDone(order.status, 'confirmed')"
+               [class.active]="order.status === 'pending'">
+            <div class="oc__track-icon"><i class="fas fa-check"></i></div>
+            <span>Confirmed</span>
+          </div>
+          <div class="oc__track-line" [class.done]="isStepDone(order.status, 'processing')"></div>
+          <div class="oc__track-step"
+               [class.done]="isStepDone(order.status, 'processing')"
+               [class.active]="order.status === 'processing'">
+            <div class="oc__track-icon"><i class="fas fa-cog"></i></div>
+            <span>Processing</span>
+          </div>
+          <div class="oc__track-line" [class.done]="isStepDone(order.status, 'shipped')"></div>
+          <div class="oc__track-step"
+               [class.done]="isStepDone(order.status, 'shipped')"
+               [class.active]="order.status === 'shipped'">
+            <div class="oc__track-icon"><i class="fas fa-truck"></i></div>
+            <span>Shipped</span>
+          </div>
+          <div class="oc__track-line" [class.done]="order.status === 'delivered'"></div>
+          <div class="oc__track-step"
+               [class.done]="order.status === 'delivered'"
+               [class.active]="order.status === 'delivered'">
+            <div class="oc__track-icon"><i class="fas fa-home"></i></div>
+            <span>Delivered</span>
+          </div>
+        </div>
+
+        <!-- -- Footer actions -- -->
+        <div class="oc__footer">
+          <button class="oc__btn oc__btn--ghost" (click)="downloadInvoice(order)">
+            <i class="fas fa-download"></i> Invoice
+          </button>
+          <button class="oc__btn oc__btn--ghost" (click)="viewProduct(order.items[0])">
+            <i class="fas fa-receipt"></i> Details
+          </button>
+          <button class="oc__btn oc__btn--ghost" (click)="reorderAll(order)"
+                  *ngIf="order.status === 'delivered'">
+            <i class="fas fa-shopping-cart"></i> Reorder All
+          </button>
+          <button class="oc__btn oc__btn--danger" (click)="cancelOrder(order)"
+                  *ngIf="canCancelOrder(order)">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state-modern text-center" *ngIf="filteredProducts.length === 0">
+      <div class="empty-icon-modern">
+        <i class="fas fa-shopping-bag"></i>
+      </div>
+      <h3>{{getEmptyMessage()}}</h3>
+      <p class="text-muted mb-4">Start shopping to see your orders here</p>
+      <button class="btn btn-primary btn-lg" (click)="navigateToProducts()">
+        <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+      </button>
+    </div>
+
+    <!-- Product Suggestions -->
+    <div class="suggestions-section-modern mt-5" *ngIf="filteredProducts.length > 0">
+      <!-- Recommended Products -->
+      <div class="suggestion-block-modern mb-5">
+        <div class="section-header-modern">
+          <h3><i class="fas fa-star"></i> Recommended for You</h3>
+          <p class="text-muted">Based on your purchase history</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-3 col-md-6" *ngFor="let product of recommendedProducts.slice(0, 4)">
+            <div class="product-card-modern">
+              <div class="product-image-modern">
+                <img [src]="product.image" [alt]="product.name"
+                     onerror="this.src='assets/img-fallback.svg'">
+                <div class="discount-badge-modern" *ngIf="product.discount">{{product.discount}}% OFF</div>
+                <div class="product-overlay-modern">
+                  <button class="btn btn-light btn-sm" (click)="viewProduct(product)">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="product-info-modern">
+                <span class="product-category-modern">{{product.category}}</span>
+                <h5>{{product.name}}</h5>
+                <div class="product-rating-modern">
+                  <span class="stars">?????</span>
+                  <span class="rating-text">({{product.rating}})</span>
+                </div>
+                <div class="product-price-modern">
+                  <span class="current-price">&#8377;{{product.price | number}}</span>
+                  <span class="original-price" *ngIf="product.originalPrice">&#8377;{{product.originalPrice | number}}</span>
+                </div>
+                <button class="btn btn-primary w-100" (click)="addToCart(product)">
+                  <i class="fas fa-cart-plus"></i> Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recently Viewed -->
+      <div class="suggestion-block-modern" *ngIf="browsingHistory.length > 0">
+        <div class="section-header-modern">
+          <div>
+            <h3><i class="fas fa-history"></i> Recently Viewed</h3>
+            <p class="text-muted">Continue where you left off</p>
+          </div>
+          <button class="btn btn-outline-secondary" (click)="clearBrowsingHistory()">
+            <i class="fas fa-trash"></i> Clear History
+          </button>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-4 col-md-6" *ngFor="let item of browsingHistory.slice(0, 3)">
+            <div class="history-card-modern">
+              <img [src]="item.image" [alt]="item.name"
+                   onerror="this.src='assets/img-fallback.svg'">
+              <div class="history-info-modern">
+                <h6>{{item.name}}</h6>
+                <p class="category">{{item.category}}</p>
+                <p class="price">&#8377;{{item.price | number}}</p>
+                <small class="viewed-date">Viewed on {{item.viewedDate | date:'shortDate'}}</small>
+              </div>
+              <button class="btn btn-primary btn-sm" (click)="viewProduct(item)">
+                <i class="fas fa-eye"></i> View Again
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal-overlay-modern" [style.display]="showOrderDetails ? 'flex' : 'none'">
+  <div class="modal-content-modern order-details-modal" *ngIf="selectedOrder">
+    <div class="modal-header-modern">
+      <h4><i class="fas fa-receipt"></i> Order Details</h4>
+      <button class="btn-close" (click)="closeOrderDetails()"></button>
+    </div>
+    <div class="modal-body-modern">
+      <!-- Order Summary -->
+      <div class="order-summary-section">
+        <div class="summary-header">
+          <div>
+            <h3>Order #{{selectedOrder.orderId}}</h3>
+            <p>Placed on {{selectedOrder.orderDate | date:'MMM d, yyyy h:mm a'}}</p>
+          </div>
+          <span class="status-badge-modern" [ngClass]="selectedOrder.status">
+            <i [class]="getStatusIcon(selectedOrder.status)"></i>
+            {{selectedOrder.status | titlecase}}
+          </span>
+        </div>
+        
+        <!-- Return Eligibility Banner -->
+        <div class="return-banner" *ngIf="isReturnEligible(selectedOrder)">
+          <i class="fas fa-info-circle"></i>
+          <div>
+            <strong>Return Eligible</strong>
+            <p>{{getDaysRemaining(selectedOrder)}} days remaining to return this order</p>
+          </div>
+        </div>
+        
+        <!-- Order Items -->
+        <div class="items-section">
+          <h5><i class="fas fa-box"></i> Items Ordered</h5>
+          <div class="item-card" *ngFor="let item of selectedOrder.items">
+            <img [src]="item.image" [alt]="item.name"
+                 onerror="this.src='assets/img-fallback.svg'">
+            <div class="item-info">
+              <h6>{{item.name}}</h6>
+              <p class="category">{{item.category}}</p>
+              <p class="price">&#8377;{{item.price | number}} × {{item.quantity}}</p>
+            </div>
+            <div class="item-total">
+              <strong>&#8377;{{item.price * item.quantity | number}}</strong>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-sm btn-primary" (click)="reorder(item)">
+                <i class="fas fa-redo"></i> Buy Again
+              </button>
+              <button class="btn btn-sm btn-warning" (click)="showReturnPolicyModal(selectedOrder.orderId); closeOrderDetails()" 
+                      *ngIf="isReturnEligible(selectedOrder)">
+                <i class="fas fa-undo"></i> Return
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Shipping Address -->
+        <div class="address-section">
+          <h5><i class="fas fa-map-marker-alt"></i> Shipping Address</h5>
+          <div class="address-card">
+            <p><strong>{{ selectedOrder.shippingAddress?.fullName || selectedOrder.customerName }}</strong></p>
+            <p>{{ selectedOrder.shippingAddress?.address || selectedOrder.shippingAddress }}</p>
+            <p *ngIf="selectedOrder.shippingAddress?.city">
+              {{ selectedOrder.shippingAddress.city }}, {{ selectedOrder.shippingAddress.state }} - {{ selectedOrder.shippingAddress.pincode }}
+            </p>
+            <p *ngIf="selectedOrder.shippingAddress?.phone || selectedOrder.phone">
+              <i class="fas fa-phone"></i> {{ selectedOrder.shippingAddress?.phone || selectedOrder.phone }}
+            </p>
+            <p *ngIf="selectedOrder.shippingAddress?.email || selectedOrder.customerEmail">
+              <i class="fas fa-envelope"></i> {{ selectedOrder.shippingAddress?.email || selectedOrder.customerEmail }}
+            </p>
+          </div>
+        </div>
+        
+        <!-- Payment Details -->
+        <div class="payment-section">
+          <h5><i class="fas fa-credit-card"></i> Payment Information</h5>
+          <div class="payment-card">
+            <div class="payment-row">
+              <span>Payment Method:</span>
+              <strong>{{ selectedOrder.paymentMethod | titlecase }}</strong>
+            </div>
+            <div class="payment-row" *ngIf="selectedOrder.razorpayPaymentId">
+              <span>Payment ID:</span>
+              <strong>{{ selectedOrder.razorpayPaymentId }}</strong>
+            </div>
+            <div class="payment-row">
+              <span>Subtotal:</span>
+              <span>&#8377;{{ (selectedOrder.subtotal || 0) | number }}</span>
+            </div>
+            <div class="payment-row">
+              <span>Shipping:</span>
+              <span>&#8377;{{ (selectedOrder.shipping || 0) | number }}</span>
+            </div>
+            <div class="payment-row">
+              <span>Tax (GST 18%):</span>
+              <span>&#8377;{{ (selectedOrder.tax || 0) | number }}</span>
+            </div>
+            <div class="payment-row" *ngIf="selectedOrder.couponDiscount > 0">
+              <span>Coupon Discount:</span>
+              <span style="color:#2d6a4f">-&#8377;{{ selectedOrder.couponDiscount | number }}</span>
+            </div>
+            <div class="payment-row total">
+              <span>Total Paid:</span>
+              <strong>&#8377;{{ selectedOrder.total | number }}</strong>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Return Status -->
+        <div class="return-status-section" *ngIf="selectedOrder.returns && selectedOrder.returns.length > 0">
+          <h5><i class="fas fa-undo"></i> Return Requests</h5>
+          <div class="return-card" *ngFor="let returnReq of selectedOrder.returns">
+            <div class="return-header">
+              <span class="return-id">Return #{{returnReq.returnId}}</span>
+              <span class="return-status" [ngClass]="returnReq.status">{{returnReq.status | titlecase}}</span>
+            </div>
+            <p><strong>Reason:</strong> {{returnReq.reason}}</p>
+            <p *ngIf="returnReq.description"><strong>Details:</strong> {{returnReq.description}}</p>
+            <p><strong>Requested:</strong> {{returnReq.requestDate | date:'MMM d, yyyy'}}</p>
+            <p *ngIf="returnReq.approvedDate"><strong>Approved:</strong> {{returnReq.approvedDate | date:'MMM d, yyyy'}}</p>
+          </div>
+        </div>
+        
+        <!-- Return Order Section -->
+        <div class="return-order-section" *ngIf="isReturnEligible(selectedOrder)">
+          <h5><i class="fas fa-undo"></i> Return Order</h5>
+          <div class="return-info-card">
+            <div class="return-policy-summary">
+              <h6>Return Policy</h6>
+              <ul>
+                <li>7-day return window from delivery</li>
+                <li>Items must be in original condition</li>
+                <li>Full refund for defective items</li>
+                <li>Refund processed in 5-7 business days</li>
+              </ul>
+            </div>
+            <button class="btn btn-warning btn-lg w-100" (click)="showReturnPolicyModal(selectedOrder.orderId); closeOrderDetails()">
+              <i class="fas fa-undo"></i> Initiate Return Request
+            </button>
+          </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="modal-actions">
+          <button class="btn btn-outline-secondary" (click)="downloadInvoice(selectedOrder)">
+            <i class="fas fa-download"></i> Download Invoice
+          </button>
+          <button class="btn btn-outline-primary" (click)="trackOrder(selectedOrder); closeOrderDetails()" 
+                  *ngIf="selectedOrder.status !== 'delivered' && selectedOrder.status !== 'cancelled'">
+            <i class="fas fa-map-marker-alt"></i> Track Order
+          </button>
+          <button class="btn btn-danger" (click)="cancelOrder(selectedOrder)" 
+                  *ngIf="canCancelOrder(selectedOrder)">
+            <i class="fas fa-times-circle"></i> Cancel Order
+          </button>
+          <button class="btn btn-warning" (click)="showReturnPolicyModal(selectedOrder.orderId); closeOrderDetails()" 
+                  *ngIf="isReturnEligible(selectedOrder)">
+            <i class="fas fa-undo"></i> Return Products
+          </button>
+          <button class="btn btn-primary" (click)="reorderAll(selectedOrder)">
+            <i class="fas fa-shopping-cart"></i> Reorder All Items
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal-overlay-modern" [style.display]="showReviewModal ? 'flex' : 'none'">
+  <div class="modal-content-modern">
+    <div class="modal-header-modern">
+      <h4><i class="fas fa-star"></i> Write a Review</h4>
+      <button class="btn-close" (click)="closeReviewModal()"></button>
+    </div>
+    <div class="modal-body-modern" *ngIf="selectedReviewItem">
+      <div class="review-item-info">
+        <img [src]="selectedReviewItem.image" [alt]="selectedReviewItem.name" class="review-item-image"
+             onerror="this.src='assets/img-fallback.svg'">
+        <div>
+          <h5>{{selectedReviewItem.name}}</h5>
+          <p class="text-muted">{{selectedReviewItem.category}}</p>
+        </div>
+      </div>
+      
+      <div class="rating-section">
+        <label>Rating *</label>
+        <div class="star-rating">
+          <span *ngFor="let star of [1,2,3,4,5]" 
+                class="star" 
+                [class.active]="star <= reviewForm.rating"
+                (click)="reviewForm.rating = star">
+            ?
+          </span>
+        </div>
+      </div>
+      
+      <div class="comment-section">
+        <label for="reviewComment">Your Review *</label>
+        <textarea id="reviewComment" 
+                  [(ngModel)]="reviewForm.comment" 
+                  placeholder="Share your experience with this product..."
+                  rows="4"></textarea>
+      </div>
+      
+      <div class="review-actions">
+        <button class="btn btn-secondary" (click)="closeReviewModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="submitReview()" 
+                [disabled]="!reviewForm.rating || !reviewForm.comment">
+          Submit Review
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Return Policy Modal -->
+<div class="modal-overlay-modern" *ngFor="let order of myProducts" [style.display]="showReturnPolicy[order.orderId] ? 'flex' : 'none'">
+  <div class="modal-content-modern">
+    <div class="modal-header-modern">
+      <h4><i class="fas fa-undo"></i> Return Policy</h4>
+      <button class="btn-close" (click)="hideReturnPolicy(order.orderId)"></button>
+    </div>
+    <div class="modal-body-modern">
+      <div class="policy-section-modern">
+        <h5>?? Return Conditions</h5>
+        <ul>
+          <li>Items must be returned within 7 days of delivery</li>
+          <li>Products must be in original condition and packaging</li>
+          <li>Assembly required items must be disassembled</li>
+          <li>Custom/personalized items are not returnable</li>
+        </ul>
+      </div>
+      <div class="policy-section-modern">
+        <h5>?? Refund Process</h5>
+        <ul>
+          <li>Full refund for defective/damaged items</li>
+          <li>Return shipping costs may apply for change of mind</li>
+          <li>Refunds processed within 5-7 business days</li>
+          <li>Original payment method will be credited</li>
+        </ul>
+      </div>
+      <div class="return-items-modern">
+        <h5>Select Items to Return:</h5>
+        <div class="return-item-modern" *ngFor="let item of order.items">
+          <img [src]="item.image" [alt]="item.name"
+               onerror="this.src='assets/img-fallback.svg'">
+          <div class="item-info">
+            <h6>{{item.name}}</h6>
+            <p>&#8377;{{item.price | number}}</p>
+          </div>
+          <button class="btn btn-warning" (click)="initiateReturn(order, item)">
+            <i class="fas fa-undo"></i> Return This Item
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Return Request Modal -->
+<div class="modal-overlay-modern" [style.display]="showReturnModal ? 'flex' : 'none'">
+  <div class="modal-content-modern return-modal">
+    <div class="modal-header-modern">
+      <h4><i class="fas fa-undo"></i> Submit Return Request</h4>
+      <button class="btn-close" (click)="closeReturnModal()"></button>
+    </div>
+    <div class="modal-body-modern" *ngIf="selectedReturnItem">
+      <div class="return-item-info">
+        <img [src]="selectedReturnItem.image" [alt]="selectedReturnItem.name" class="return-item-image">
+        <div>
+          <h5>{{selectedReturnItem.name}}</h5>
+          <p class="text-muted">{{selectedReturnItem.category}}</p>
+          <p class="price-text">&#8377;{{selectedReturnItem.price | number}}</p>
+        </div>
+      </div>
+      
+      <div class="return-reason-section">
+        <label>Select Return Reason *</label>
+        <select [(ngModel)]="returnForm.reason" class="return-reason-select">
+          <option value="">Choose a reason...</option>
+          <option value="Defective/Damaged">?? Defective/Damaged</option>
+          <option value="Wrong item">?? Wrong Item</option>
+          <option value="Not as described">?? Not as Described</option>
+          <option value="Changed mind">?? Changed Mind</option>
+        </select>
+      </div>
+      
+      <div class="return-description-section">
+        <label for="returnDescription">Additional Details *</label>
+        <textarea id="returnDescription" 
+                  [(ngModel)]="returnForm.description" 
+                  placeholder="Please provide details about the return..."
+                  rows="4"
+                  required></textarea>
+      </div>
+      
+      <div class="return-actions">
+        <button class="btn btn-secondary" (click)="closeReturnModal()">Cancel</button>
+        <button class="btn btn-warning" (click)="submitReturn()" [disabled]="!returnForm.reason || !returnForm.description">
+          <i class="fas fa-paper-plane"></i> Submit Return Request
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shared Modern Footer -->
+<app-shared-footer 
+  (newsletterSubscribe)="onNewsletterSubscribe($event)">
+</app-shared-footer>

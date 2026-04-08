@@ -1,0 +1,74 @@
+<app-shared-navbar [cartItems]="cartItems" [wishlistItems]="wishlistItems" (logoutEvent)="logout()"></app-shared-navbar>
+
+<div class="notif-page">
+
+  <div class="notif-page__header">
+    <div class="notif-page__header-inner">
+      <div>
+        <h1><i class="fas fa-bell"></i> Notifications</h1>
+        <p>Stay updated with your orders, offers, and account activity</p>
+      </div>
+      <button class="mark-all-btn" *ngIf="unreadCount > 0" (click)="markAllRead()">
+        <i class="fas fa-check-double"></i> Mark all as read
+      </button>
+    </div>
+  </div>
+
+  <div class="notif-page__body">
+
+    <!-- Filter tabs -->
+    <div class="notif-tabs">
+      <button class="notif-tab" [class.active]="filter === 'all'" (click)="filter = 'all'">
+        All <span class="tab-count">{{ notifications.length }}</span>
+      </button>
+      <button class="notif-tab" [class.active]="filter === 'unread'" (click)="filter = 'unread'">
+        Unread <span class="tab-count unread" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      </button>
+    </div>
+
+    <!-- Skeleton -->
+    <div class="notif-skeleton" *ngIf="loading">
+      <div class="sk-row" *ngFor="let s of [1,2,3,4,5]">
+        <div class="sk-icon"></div>
+        <div class="sk-lines">
+          <div class="sk-line w70"></div>
+          <div class="sk-line w40"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="notif-empty" *ngIf="!loading && filtered.length === 0">
+      <i class="fas fa-bell-slash"></i>
+      <h3>{{ filter === 'unread' ? 'No unread notifications' : 'No notifications yet' }}</h3>
+      <p>{{ filter === 'unread' ? 'You\'re all caught up!' : 'We\'ll notify you about orders, offers, and account activity.' }}</p>
+    </div>
+
+    <!-- Notification list -->
+    <div class="notif-list" *ngIf="!loading && filtered.length > 0">
+      <div
+        class="notif-row"
+        *ngFor="let n of filtered"
+        [class.notif-row--unread]="!n.isRead"
+        (click)="markRead(n)">
+
+        <div class="notif-row__icon" [ngClass]="'notif-row__icon--' + n.type">
+          <i [class]="typeIcon(n.type)"></i>
+        </div>
+
+        <div class="notif-row__body">
+          <p class="notif-row__msg">{{ n.message }}</p>
+          <span class="notif-row__time"><i class="fas fa-clock"></i> {{ timeAgo(n.createdAt) }}</span>
+        </div>
+
+        <div class="notif-row__right">
+          <span class="notif-row__dot" *ngIf="!n.isRead"></span>
+          <span class="notif-row__type-badge">{{ n.type }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<app-shared-footer></app-shared-footer>

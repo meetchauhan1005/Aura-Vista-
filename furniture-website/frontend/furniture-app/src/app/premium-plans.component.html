@@ -1,0 +1,509 @@
+<app-shared-navbar
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [currentRoute]="'premium'"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<!-- ═══════════════════════════════════════════════════
+     GUEST MODE — full redesigned landing page
+═══════════════════════════════════════════════════ -->
+<div class="pp-guest" *ngIf="!user">
+
+  <!-- HERO -->
+  <section class="ppg-hero">
+    <div class="ppg-hero__glow ppg-hero__glow--1"></div>
+    <div class="ppg-hero__glow ppg-hero__glow--2"></div>
+    <div class="ppg-hero__inner">
+      <span class="ppg-eyebrow"><i class="fas fa-crown"></i> Exclusive Membership</span>
+      <h1 class="ppg-hero__title">
+        Elevate Your Home.<br>
+        <em>Unlock Premium.</em>
+      </h1>
+      <p class="ppg-hero__sub">
+        Join thousands of homemakers who enjoy exclusive collections,
+        members-only pricing, and white-glove service — every single day.
+      </p>
+      <div class="ppg-hero__actions">
+        <button class="ppg-btn ppg-btn--gold" (click)="goToLogin()">
+          <i class="fas fa-crown"></i> Get Premium Access
+        </button>
+        <button class="ppg-btn ppg-btn--ghost" (click)="scrollToPlans()">
+          View Plans <i class="fas fa-arrow-down"></i>
+        </button>
+      </div>
+      <div class="ppg-hero__trust">
+        <span><i class="fas fa-users"></i> 15,000+ Members</span>
+        <span class="ppg-hero__trust-sep"></span>
+        <span><i class="fas fa-star"></i> 4.9 Rating</span>
+        <span class="ppg-hero__trust-sep"></span>
+        <span><i class="fas fa-shield-alt"></i> Cancel Anytime</span>
+      </div>
+    </div>
+    <!-- floating cards -->
+    <div class="ppg-hero__cards">
+      <div class="ppg-float-card ppg-float-card--1">
+        <i class="fas fa-percentage"></i>
+        <span>Up to 25% off</span>
+      </div>
+      <div class="ppg-float-card ppg-float-card--2">
+        <i class="fas fa-shipping-fast"></i>
+        <span>Free Delivery</span>
+      </div>
+      <div class="ppg-float-card ppg-float-card--3">
+        <i class="fas fa-bolt"></i>
+        <span>Early Access</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERKS STRIP -->
+  <div class="ppg-perks">
+    <div class="ppg-perks__inner">
+      <div class="ppg-perk">
+        <div class="ppg-perk__icon"><i class="fas fa-couch"></i></div>
+        <div><strong>Exclusive Collections</strong><span>Premium-only furniture</span></div>
+      </div>
+      <div class="ppg-perk__sep"></div>
+      <div class="ppg-perk">
+        <div class="ppg-perk__icon"><i class="fas fa-percentage"></i></div>
+        <div><strong>10–25% Discounts</strong><span>On every product</span></div>
+      </div>
+      <div class="ppg-perk__sep"></div>
+      <div class="ppg-perk">
+        <div class="ppg-perk__icon"><i class="fas fa-shipping-fast"></i></div>
+        <div><strong>Free Delivery</strong><span>Every order, always</span></div>
+      </div>
+      <div class="ppg-perk__sep"></div>
+      <div class="ppg-perk">
+        <div class="ppg-perk__icon"><i class="fas fa-bolt"></i></div>
+        <div><strong>Priority Shipping</strong><span>Dispatched first</span></div>
+      </div>
+      <div class="ppg-perk__sep"></div>
+      <div class="ppg-perk">
+        <div class="ppg-perk__icon"><i class="fas fa-star"></i></div>
+        <div><strong>Early Access</strong><span>New arrivals & sales</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLANS -->
+  <section class="ppg-plans" id="plans">
+    <div class="ppg-plans__bg-glow"></div>
+    <div class="ppg-container">
+
+      <div class="ppg-pricing-header">
+        <span class="ppg-eyebrow ppg-eyebrow--center"><i class="fas fa-tag"></i> Pricing</span>
+        <h2 class="ppg-pricing-title">One Membership.<br><em>All the Benefits.</em></h2>
+        <p class="ppg-pricing-sub">Cancel anytime. No hidden charges. Instant activation.</p>
+        <div class="ppg-pricing-guarantee">
+          <i class="fas fa-shield-alt"></i> 30-day money-back guarantee
+        </div>
+      </div>
+
+      <div class="ppg-pricing-grid">
+
+        <!-- Monthly -->
+        <div class="ppg-pricing-card">
+          <div class="ppg-pricing-card__header">
+            <div class="ppg-pricing-card__label">Monthly</div>
+            <div class="ppg-pricing-card__price-row">
+              <span class="ppg-pricing-card__sym">₹</span>
+              <span class="ppg-pricing-card__num">99</span>
+            </div>
+            <div class="ppg-pricing-card__per">per month</div>
+            <div class="ppg-pricing-card__micro">₹3.30 / day — less than a coffee</div>
+          </div>
+          <div class="ppg-pricing-card__divider"></div>
+          <ul class="ppg-pricing-card__list">
+            <li><span class="ppg-pricing-card__check"><i class="fas fa-check"></i></span>Exclusive furniture collections</li>
+            <li><span class="ppg-pricing-card__check"><i class="fas fa-check"></i></span>10–25% member discounts</li>
+            <li><span class="ppg-pricing-card__check"><i class="fas fa-check"></i></span>Free delivery on every order</li>
+            <li><span class="ppg-pricing-card__check"><i class="fas fa-check"></i></span>Priority shipping</li>
+            <li><span class="ppg-pricing-card__check"><i class="fas fa-check"></i></span>Early access to new arrivals</li>
+            <li><span class="ppg-pricing-card__check"><i class="fas fa-check"></i></span>Unlimited wishlist</li>
+            <li class="ppg-pricing-card__list-muted"><span class="ppg-pricing-card__cross"><i class="fas fa-times"></i></span>Dedicated support</li>
+          </ul>
+          <button class="ppg-pricing-card__btn ppg-pricing-card__btn--outline" (click)="goToLogin()">
+            Get Started <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Yearly — featured -->
+        <div class="ppg-pricing-card ppg-pricing-card--gold">
+          <div class="ppg-pricing-card__shine"></div>
+          <div class="ppg-pricing-card__ribbon">Best Value · Save ₹189</div>
+          <div class="ppg-pricing-card__header">
+            <div class="ppg-pricing-card__label ppg-pricing-card__label--gold">
+              <i class="fas fa-crown"></i> Yearly
+            </div>
+            <div class="ppg-pricing-card__price-row">
+              <span class="ppg-pricing-card__sym ppg-pricing-card__sym--gold">₹</span>
+              <span class="ppg-pricing-card__num ppg-pricing-card__num--gold">999</span>
+            </div>
+            <div class="ppg-pricing-card__per ppg-pricing-card__per--gold">per year</div>
+            <div class="ppg-pricing-card__micro ppg-pricing-card__micro--gold">₹83.25 / month — 16% cheaper</div>
+          </div>
+          <div class="ppg-pricing-card__divider ppg-pricing-card__divider--gold"></div>
+          <ul class="ppg-pricing-card__list">
+            <li><span class="ppg-pricing-card__check ppg-pricing-card__check--gold"><i class="fas fa-check"></i></span>Exclusive furniture collections</li>
+            <li><span class="ppg-pricing-card__check ppg-pricing-card__check--gold"><i class="fas fa-check"></i></span>10–25% member discounts</li>
+            <li><span class="ppg-pricing-card__check ppg-pricing-card__check--gold"><i class="fas fa-check"></i></span>Free delivery on every order</li>
+            <li><span class="ppg-pricing-card__check ppg-pricing-card__check--gold"><i class="fas fa-check"></i></span>Priority shipping</li>
+            <li><span class="ppg-pricing-card__check ppg-pricing-card__check--gold"><i class="fas fa-check"></i></span>Early access to new arrivals</li>
+            <li><span class="ppg-pricing-card__check ppg-pricing-card__check--gold"><i class="fas fa-check"></i></span>Unlimited wishlist</li>
+            <li><span class="ppg-pricing-card__check ppg-pricing-card__check--gold"><i class="fas fa-check"></i></span>Dedicated support</li>
+          </ul>
+          <button class="ppg-pricing-card__btn ppg-pricing-card__btn--gold" (click)="goToLogin()">
+            <i class="fas fa-crown"></i> Get Yearly Premium
+          </button>
+        </div>
+
+      </div>
+
+      <!-- login nudge -->
+      <p class="ppg-login-nudge">
+        Already have an account?
+        <a (click)="goToLogin()">Log in to subscribe <i class="fas fa-arrow-right"></i></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="ppg-benefits">
+    <div class="ppg-container">
+      <div class="ppg-section-head">
+        <span class="ppg-eyebrow ppg-eyebrow--center"><i class="fas fa-gem"></i> Why Premium</span>
+        <h2 class="ppg-section-title">Everything You Unlock</h2>
+        <p class="ppg-section-sub">A membership crafted for those who appreciate the finest in home living.</p>
+      </div>
+      <div class="ppg-benefits-grid">
+        <div class="ppg-benefit">
+          <div class="ppg-benefit__icon"><i class="fas fa-couch"></i></div>
+          <h4>Exclusive Collections</h4>
+          <p>Access premium-only furniture not available to regular members.</p>
+        </div>
+        <div class="ppg-benefit">
+          <div class="ppg-benefit__icon"><i class="fas fa-percentage"></i></div>
+          <h4>Special Discounts</h4>
+          <p>Enjoy 10–25% off on all products with your membership.</p>
+        </div>
+        <div class="ppg-benefit">
+          <div class="ppg-benefit__icon"><i class="fas fa-shipping-fast"></i></div>
+          <h4>Free Delivery</h4>
+          <p>Free shipping on every order, no minimum purchase required.</p>
+        </div>
+        <div class="ppg-benefit">
+          <div class="ppg-benefit__icon"><i class="fas fa-bolt"></i></div>
+          <h4>Priority Shipping</h4>
+          <p>Your orders are processed and dispatched before standard orders.</p>
+        </div>
+        <div class="ppg-benefit">
+          <div class="ppg-benefit__icon"><i class="fas fa-star"></i></div>
+          <h4>Early Access</h4>
+          <p>Be first to shop new arrivals and seasonal sales events.</p>
+        </div>
+        <div class="ppg-benefit">
+          <div class="ppg-benefit__icon"><i class="fas fa-heart"></i></div>
+          <h4>Unlimited Wishlist</h4>
+          <p>Save as many products as you want with no restrictions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="ppg-testimonials">
+    <div class="ppg-container">
+      <div class="ppg-section-head">
+        <span class="ppg-eyebrow ppg-eyebrow--center"><i class="fas fa-quote-left"></i> Members Love It</span>
+        <h2 class="ppg-section-title">What Our Members Say</h2>
+      </div>
+      <div class="ppg-testimonials-grid">
+        <div class="ppg-testimonial">
+          <div class="ppg-testimonial__stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            <i class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p>"The exclusive collections are stunning. I found pieces I couldn't find anywhere else, and the 20% discount made it even better."</p>
+          <div class="ppg-testimonial__author">
+            <div class="ppg-testimonial__avatar ppg-testimonial__avatar--a">P</div>
+            <div>
+              <strong>Priya Sharma</strong>
+              <span>Mumbai · Interior Designer</span>
+            </div>
+          </div>
+        </div>
+        <div class="ppg-testimonial ppg-testimonial--featured">
+          <div class="ppg-testimonial__stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            <i class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p>"Free delivery on every order alone pays for the membership. The priority shipping means my furniture arrives in days, not weeks."</p>
+          <div class="ppg-testimonial__author">
+            <div class="ppg-testimonial__avatar ppg-testimonial__avatar--b">R</div>
+            <div>
+              <strong>Rahul Mehta</strong>
+              <span>Delhi · Homeowner</span>
+            </div>
+          </div>
+        </div>
+        <div class="ppg-testimonial">
+          <div class="ppg-testimonial__stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            <i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+          </div>
+          <p>"Early access to new arrivals is a game changer. I always get the pieces I want before they sell out."</p>
+          <div class="ppg-testimonial__author">
+            <div class="ppg-testimonial__avatar ppg-testimonial__avatar--c">A</div>
+            <div>
+              <strong>Ananya Iyer</strong>
+              <span>Bangalore · Architect</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="ppg-cta">
+    <div class="ppg-cta__glow"></div>
+    <div class="ppg-container ppg-cta__inner">
+      <i class="fas fa-crown ppg-cta__crown"></i>
+      <h2 class="ppg-cta__title">Ready to Go Premium?</h2>
+      <p class="ppg-cta__sub">Join 15,000+ members transforming their homes with Aura Vista Premium.</p>
+      <button class="ppg-btn ppg-btn--gold ppg-btn--lg" (click)="goToLogin()">
+        <i class="fas fa-crown"></i> Start Your Premium Journey
+      </button>
+      <p class="ppg-cta__fine">No commitment. Cancel anytime.</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     LOGGED-IN USER MODE
+═══════════════════════════════════════════════════ -->
+<div class="pp-page" *ngIf="user">
+
+  <!-- HERO -->
+  <section class="pp-hero">
+    <div class="pp-hero__bg">
+      <div class="pp-hero__blob pp-hero__blob--1"></div>
+      <div class="pp-hero__blob pp-hero__blob--2"></div>
+      <div class="pp-hero__blob pp-hero__blob--3"></div>
+    </div>
+    <div class="pp-container pp-hero__inner">
+      <span class="pp-eyebrow">Exclusive Membership</span>
+      <h1 class="pp-hero__title">
+        <span class="pp-hero__title-word">Aura Vista</span>
+        <span class="pp-hero__title-word pp-hero__title-word--italic"><em>Premium</em></span>
+      </h1>
+      <p class="pp-hero__sub">
+        Unlock exclusive collections, priority service, and curated benefits
+        designed for the discerning homemaker.
+      </p>
+      <div class="pp-hero__status" *ngIf="status?.isPremium">
+        <span class="pp-status-pill">
+          <i class="fas fa-crown"></i>
+          Premium Active &nbsp;·&nbsp; {{ status.premiumPlan === 'yearly' ? 'Yearly' : 'Monthly' }} Plan
+          &nbsp;·&nbsp; {{ daysLeft }} days remaining
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVE MEMBER BANNER -->
+  <section class="pp-active-banner" *ngIf="status?.isPremium">
+    <div class="pp-container">
+      <div class="pp-active-card">
+        <div class="pp-active-card__left">
+          <div class="pp-active-card__icon"><i class="fas fa-crown"></i></div>
+          <div class="pp-active-card__info">
+            <span class="pp-active-card__label">Your Membership</span>
+            <strong class="pp-active-card__plan">
+              {{ status.premiumPlan === 'yearly' ? 'Yearly Premium' : 'Monthly Premium' }}
+            </strong>
+            <span class="pp-active-card__expiry">
+              Valid until {{ status.premiumExpiry | date:'longDate' }}
+            </span>
+          </div>
+        </div>
+        <button class="pp-btn pp-btn--ghost-danger" (click)="cancelSubscription()">
+          Cancel Membership
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section class="pp-plans-section" *ngIf="!status?.isPremium">
+    <div class="pp-plans-section__bg-glow"></div>
+    <div class="pp-container">
+
+      <div class="pp-pricing-header">
+        <span class="pp-eyebrow pp-eyebrow--center">Choose Your Plan</span>
+        <h2 class="pp-pricing-title">One Membership.<br><em>All the Benefits.</em></h2>
+        <p class="pp-pricing-sub">Cancel anytime. No hidden charges. Instant activation.</p>
+        <div class="pp-pricing-guarantee">
+          <i class="fas fa-shield-alt"></i> 30-day money-back guarantee
+        </div>
+      </div>
+
+      <div class="pp-pricing-grid">
+        <div class="pp-pricing-card"
+             *ngFor="let plan of plans"
+             [class.pp-pricing-card--gold]="plan.planType === 'yearly'">
+
+          <div class="pp-pricing-card__shine" *ngIf="plan.planType === 'yearly'"></div>
+          <div class="pp-pricing-card__ribbon" *ngIf="plan.planType === 'yearly'">Best Value &middot; Save &#8377;189</div>
+
+          <div class="pp-pricing-card__header">
+            <div class="pp-pricing-card__label"
+                 [class.pp-pricing-card__label--gold]="plan.planType === 'yearly'">
+              <i class="fas"
+                 [class.fa-calendar-alt]="plan.planType === 'monthly'"
+                 [class.fa-crown]="plan.planType === 'yearly'"></i>
+              {{ plan.name }}
+            </div>
+            <div class="pp-pricing-card__price-row">
+              <span class="pp-pricing-card__sym"
+                    [class.pp-pricing-card__sym--gold]="plan.planType === 'yearly'">₹</span>
+              <span class="pp-pricing-card__num"
+                    [class.pp-pricing-card__num--gold]="plan.planType === 'yearly'">{{ plan.price }}</span>
+            </div>
+            <div class="pp-pricing-card__per"
+                 [class.pp-pricing-card__per--gold]="plan.planType === 'yearly'">
+              per {{ plan.planType === 'yearly' ? 'year' : 'month' }}
+            </div>
+            <div class="pp-pricing-card__micro"
+                 [class.pp-pricing-card__micro--gold]="plan.planType === 'yearly'">
+              <ng-container *ngIf="plan.planType === 'yearly'">₹83.25 / month — 16% cheaper</ng-container>
+              <ng-container *ngIf="plan.planType === 'monthly'">₹3.30 / day — less than a coffee</ng-container>
+            </div>
+          </div>
+
+          <div class="pp-pricing-card__divider"
+               [class.pp-pricing-card__divider--gold]="plan.planType === 'yearly'"></div>
+
+          <ul class="pp-pricing-card__list">
+            <li *ngFor="let f of plan.features">
+              <span class="pp-pricing-card__check"
+                    [class.pp-pricing-card__check--gold]="plan.planType === 'yearly'">
+                <i class="fas fa-check"></i>
+              </span>{{ f }}
+            </li>
+          </ul>
+
+          <button class="pp-pricing-card__btn"
+                  [class.pp-pricing-card__btn--outline]="plan.planType === 'monthly'"
+                  [class.pp-pricing-card__btn--gold]="plan.planType === 'yearly'"
+                  [disabled]="loading && processingPlan === plan.planType"
+                  (click)="subscribe(plan)">
+            <span class="pp-btn__spinner" *ngIf="loading && processingPlan === plan.planType"></span>
+            <ng-container *ngIf="!(loading && processingPlan === plan.planType)">
+              <i class="fas fa-crown" *ngIf="plan.planType === 'yearly'"></i>
+              {{ plan.planType === 'yearly' ? 'Get Yearly Premium' : 'Get Started' }}
+              <i class="fas fa-arrow-right" *ngIf="plan.planType === 'monthly'"></i>
+            </ng-container>
+          </button>
+        </div>
+      </div>
+
+
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="pp-benefits-section">
+    <div class="pp-container">
+      <div class="pp-section-head">
+        <span class="pp-eyebrow pp-eyebrow--center">Why Go Premium</span>
+        <h2 class="pp-section-title">Everything You Unlock</h2>
+        <p class="pp-section-sub" *ngIf="!status?.isPremium">A membership crafted for those who appreciate the finest in home living.</p>
+        <p class="pp-section-sub pp-section-sub--active" *ngIf="status?.isPremium">
+          <i class="fas fa-crown"></i> All benefits are active on your account
+        </p>
+      </div>
+      <div class="pp-benefits-grid">
+
+        <div class="pp-benefit-card" [class.pp-benefit-card--active]="status?.isPremium">
+          <div class="pp-benefit-card__status" *ngIf="status?.isPremium"><i class="fas fa-check"></i> Active</div>
+          <div class="pp-benefit-card__icon"><i class="fas fa-couch"></i></div>
+          <h4 class="pp-benefit-card__title">Exclusive Collections</h4>
+          <p class="pp-benefit-card__text">Access premium-only furniture not available to regular members.</p>
+        </div>
+
+        <div class="pp-benefit-card" [class.pp-benefit-card--active]="status?.isPremium">
+          <div class="pp-benefit-card__status" *ngIf="status?.isPremium"><i class="fas fa-check"></i> Active</div>
+          <div class="pp-benefit-card__icon"><i class="fas fa-percentage"></i></div>
+          <h4 class="pp-benefit-card__title">10–25% Member Discounts</h4>
+          <p class="pp-benefit-card__text">Enjoy 10–25% off on all products with your membership.</p>
+        </div>
+
+        <div class="pp-benefit-card" [class.pp-benefit-card--active]="status?.isPremium">
+          <div class="pp-benefit-card__status" *ngIf="status?.isPremium"><i class="fas fa-check"></i> Active</div>
+          <div class="pp-benefit-card__icon"><i class="fas fa-shipping-fast"></i></div>
+          <h4 class="pp-benefit-card__title">Free Delivery</h4>
+          <p class="pp-benefit-card__text">Free shipping on every order, no minimum purchase required.</p>
+        </div>
+
+        <div class="pp-benefit-card" [class.pp-benefit-card--active]="status?.isPremium">
+          <div class="pp-benefit-card__status" *ngIf="status?.isPremium"><i class="fas fa-check"></i> Active</div>
+          <div class="pp-benefit-card__icon"><i class="fas fa-bolt"></i></div>
+          <h4 class="pp-benefit-card__title">Priority Shipping</h4>
+          <p class="pp-benefit-card__text">Your orders are processed and dispatched before standard orders.</p>
+        </div>
+
+        <div class="pp-benefit-card" [class.pp-benefit-card--active]="status?.isPremium">
+          <div class="pp-benefit-card__status" *ngIf="status?.isPremium"><i class="fas fa-check"></i> Active</div>
+          <div class="pp-benefit-card__icon"><i class="fas fa-star"></i></div>
+          <h4 class="pp-benefit-card__title">Early Access to New Arrivals</h4>
+          <p class="pp-benefit-card__text">Be first to shop new arrivals and seasonal sales events.</p>
+        </div>
+
+        <div class="pp-benefit-card" [class.pp-benefit-card--active]="status?.isPremium">
+          <div class="pp-benefit-card__status" *ngIf="status?.isPremium"><i class="fas fa-check"></i> Active</div>
+          <div class="pp-benefit-card__icon"><i class="fas fa-heart"></i></div>
+          <h4 class="pp-benefit-card__title">Unlimited Wishlist</h4>
+          <p class="pp-benefit-card__text">Save as many products as you want with no restrictions.</p>
+        </div>
+
+        <div class="pp-benefit-card" [class.pp-benefit-card--active]="status?.isPremium"
+             [class.pp-benefit-card--locked]="!status?.isPremium">
+          <div class="pp-benefit-card__status" *ngIf="status?.isPremium"><i class="fas fa-check"></i> Active</div>
+          <div class="pp-benefit-card__lock" *ngIf="!status?.isPremium"><i class="fas fa-lock"></i></div>
+          <div class="pp-benefit-card__icon"><i class="fas fa-headset"></i></div>
+          <h4 class="pp-benefit-card__title">Dedicated Support</h4>
+          <p class="pp-benefit-card__text">Priority customer support with faster response times. Yearly plan only.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="pp-cta-section" *ngIf="!status?.isPremium">
+    <div class="pp-container">
+      <div class="pp-cta-inner">
+        <span class="pp-eyebrow pp-eyebrow--light">Ready to Elevate?</span>
+        <h2 class="pp-cta-title">Begin Your Premium Journey</h2>
+        <p class="pp-cta-sub">Join thousands of members who have transformed their homes with Aura Vista Premium.</p>
+        <div class="pp-cta-actions">
+          <button class="pp-btn pp-btn--gold"
+                  (click)="subscribe(plans[1] || plans[0])"
+                  [disabled]="!plans.length">
+            Get Premium Today <i class="fas fa-crown"></i>
+          </button>
+          <a routerLink="/products" class="pp-btn pp-btn--outline-light">
+            Browse Products <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<app-shared-footer></app-shared-footer>

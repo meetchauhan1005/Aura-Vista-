@@ -1,0 +1,236 @@
+<app-shared-navbar [cartItems]="cartItems" [wishlistItems]="wishlistItems" [currentRoute]="'careers'" (logoutEvent)="logout()"></app-shared-navbar>
+
+<div class="ip-page">
+
+  <div class="ip-hero">
+    <div class="ip-hero__inner">
+      <span class="ip-hero__eyebrow">Company</span>
+      <h1 class="ip-hero__title">Careers at Aura Vista</h1>
+      <p class="ip-hero__subtitle">Join a team that's passionate about beautiful design, exceptional craftsmanship, and creating spaces people love to live in.</p>
+      <span class="ip-hero__badge"><i class="fas fa-briefcase"></i> We're hiring across multiple roles</span>
+    </div>
+  </div>
+
+  <div class="ip-breadcrumb">
+    <div class="ip-breadcrumb__inner">
+      <a routerLink="/">Home</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Careers</span>
+    </div>
+  </div>
+
+  <div class="ip-layout">
+
+    <aside class="ip-sidebar">
+      <div class="ip-sidebar__nav">
+        <p class="ip-sidebar__title">On this page</p>
+        <ul>
+          <li><a href="#about"><i class="fas fa-heart"></i> Why Aura Vista</a></li>
+          <li><a href="#culture"><i class="fas fa-users"></i> Our Culture</a></li>
+          <li><a href="#benefits"><i class="fas fa-gift"></i> Benefits</a></li>
+          <li><a href="#openings"><i class="fas fa-briefcase"></i> Open Positions</a></li>
+          <li><a href="#apply"><i class="fas fa-paper-plane"></i> How to Apply</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="ip-main">
+
+      <section id="about" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-heart"></i></div>
+          <h2 class="ip-section__title">Why Work at Aura Vista?</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Aura Vista is more than a furniture company — we're a team of designers, craftspeople, technologists, and storytellers united by a shared belief that great design has the power to transform everyday life.</p>
+          <p>Founded in Mumbai, we've grown from a small design studio into one of India's most trusted premium furniture brands. As we continue to grow, we're looking for talented, passionate individuals to join us on this journey.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-rocket"></i></div>
+            <div class="ip-card__title">Fast-Growing Company</div>
+            <div class="ip-card__text">Be part of a rapidly scaling brand with ambitious plans for national and international expansion.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-lightbulb"></i></div>
+            <div class="ip-card__title">Creative Environment</div>
+            <div class="ip-card__text">Work alongside talented designers and craftspeople in an environment that values creativity and innovation.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-chart-line"></i></div>
+            <div class="ip-card__title">Career Growth</div>
+            <div class="ip-card__text">Clear career paths, mentorship programmes, and opportunities to take on increasing responsibility.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-leaf"></i></div>
+            <div class="ip-card__title">Purposeful Work</div>
+            <div class="ip-card__text">Contribute to a brand committed to sustainable sourcing, ethical manufacturing, and community impact.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="culture" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-users"></i></div>
+          <h2 class="ip-section__title">Our Culture</h2>
+        </div>
+        <div class="ip-prose">
+          <p>We believe the best work happens when people feel valued, trusted, and inspired. Our culture is built on a few core principles that guide how we work together every day.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-handshake"></i></div>
+            <div class="ip-card__title">Collaboration First</div>
+            <div class="ip-card__text">We work as one team across departments, sharing ideas openly and supporting each other's success.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-star"></i></div>
+            <div class="ip-card__title">Excellence in Everything</div>
+            <div class="ip-card__text">We hold ourselves to high standards — in our products, our service, and how we treat each other.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-balance-scale"></i></div>
+            <div class="ip-card__title">Inclusion & Belonging</div>
+            <div class="ip-card__text">We celebrate diversity and are committed to creating a workplace where everyone feels welcome and respected.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-seedling"></i></div>
+            <div class="ip-card__title">Continuous Learning</div>
+            <div class="ip-card__text">We invest in our people's growth through training, workshops, and opportunities to learn from industry leaders.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="benefits" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-gift"></i></div>
+          <h2 class="ip-section__title">Benefits & Perks</h2>
+        </div>
+        <div class="ip-prose">
+          <p>We take care of our team with a comprehensive benefits package designed to support your health, wellbeing, and financial security.</p>
+        </div>
+        <ul class="ip-list">
+          <li>Competitive salary with annual performance reviews and merit-based increments</li>
+          <li>Comprehensive health insurance for you and your immediate family</li>
+          <li>Generous employee discount on all Aura Vista products</li>
+          <li>Flexible working hours and hybrid work options for eligible roles</li>
+          <li>Annual learning and development budget for courses and conferences</li>
+          <li>Paid maternity and paternity leave beyond statutory requirements</li>
+          <li>Quarterly team outings and annual company retreats</li>
+          <li>Provident Fund (PF) and Gratuity as per statutory requirements</li>
+        </ul>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="openings" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-briefcase"></i></div>
+          <h2 class="ip-section__title">Open Positions</h2>
+        </div>
+        <div class="ip-prose">
+          <p>We're currently hiring across the following departments. All positions are based in Mumbai unless otherwise stated.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-paint-brush"></i></div>
+            <div class="ip-card__title">Product Designer</div>
+            <div class="ip-card__text">Design team · Full-time · Mumbai<br>3+ years experience in furniture or product design.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-code"></i></div>
+            <div class="ip-card__title">Frontend Developer</div>
+            <div class="ip-card__text">Technology team · Full-time · Remote<br>Angular / React experience required.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-bullhorn"></i></div>
+            <div class="ip-card__title">Digital Marketing Manager</div>
+            <div class="ip-card__text">Marketing team · Full-time · Mumbai<br>5+ years in e-commerce or D2C marketing.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-headset"></i></div>
+            <div class="ip-card__title">Customer Experience Lead</div>
+            <div class="ip-card__text">Operations team · Full-time · Mumbai<br>Experience in premium retail or hospitality preferred.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-truck"></i></div>
+            <div class="ip-card__title">Logistics Coordinator</div>
+            <div class="ip-card__text">Operations team · Full-time · Mumbai<br>Experience in supply chain or last-mile delivery.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-camera"></i></div>
+            <div class="ip-card__title">Content & Photography</div>
+            <div class="ip-card__text">Creative team · Full-time · Mumbai<br>Portfolio of lifestyle and product photography required.</div>
+          </div>
+        </div>
+        <div class="ip-highlight">
+          <div class="ip-highlight__title">Don't See Your Role?</div>
+          <p>We're always interested in hearing from talented people. Send your CV and a brief introduction to careers&#64;auravista.com and we'll keep your profile on file for future opportunities.</p>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="apply" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-paper-plane"></i></div>
+          <h2 class="ip-section__title">How to Apply</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Our hiring process is designed to be transparent, respectful of your time, and focused on finding the right fit for both you and us.</p>
+        </div>
+        <div class="ip-steps">
+          <div class="ip-step">
+            <div class="ip-step__num">1</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Submit Your Application</div>
+              <div class="ip-step__text">Email your CV and a brief cover letter to careers&#64;auravista.com with the job title in the subject line. Include a portfolio link if applicable.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">2</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Initial Screening</div>
+              <div class="ip-step__text">Our HR team reviews all applications within 5 business days. Shortlisted candidates are contacted for a 20-minute introductory call.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">3</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Interview Process</div>
+              <div class="ip-step__text">Typically 2–3 rounds including a skills assessment and a conversation with the hiring manager and team lead.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">4</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Offer & Onboarding</div>
+              <div class="ip-step__text">Successful candidates receive a formal offer letter. Our onboarding programme ensures you're set up for success from day one.</div>
+            </div>
+          </div>
+        </div>
+        <div class="ip-contact-grid" style="margin-top:2rem;">
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-envelope"></i></div>
+            <div class="ip-contact-card__title">Apply Now</div>
+            <div class="ip-contact-card__detail">careers&#64;auravista.com</div>
+            <div class="ip-contact-card__sub">Include job title in subject line</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fab fa-linkedin"></i></div>
+            <div class="ip-contact-card__title">LinkedIn</div>
+            <div class="ip-contact-card__detail">Aura Vista Furniture</div>
+            <div class="ip-contact-card__sub">Follow us for job updates</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<app-shared-footer></app-shared-footer>

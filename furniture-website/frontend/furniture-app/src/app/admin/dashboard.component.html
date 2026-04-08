@@ -1,0 +1,420 @@
+<div class="page" @pageEnter>
+
+  <!-- Backend offline warning -->
+  <div class="backend-error" *ngIf="backendError" @fadeInUp>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span>Cannot connect to backend. Make sure the Node.js server is running on <strong>http://localhost:5000</strong></span>
+  </div>
+
+
+  <!-- Skeleton -->
+  <div *ngIf="loading" class="skeleton-grid">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3,4]"></div>
+  </div>
+
+  <!-- ── Stat Cards ── -->
+  <div class="stats-grid" *ngIf="!loading" @staggerCards>
+
+    <div class="stat-card blue">
+      <div class="stat-body">
+        <span class="stat-label">Total Revenue</span>
+        <span class="stat-value">{{ formatINR(stats.totalRevenue || 0) }}</span>
+        <span class="stat-meta">All time earnings</span>
+      </div>
+      <div class="stat-icon-wrap blue">
+        <span class="rupee-icon">₹</span>
+      </div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-body">
+        <span class="stat-label">Total Orders</span>
+        <span class="stat-value">{{ stats.totalOrders || 0 }}</span>
+        <span class="stat-meta"><strong>{{ stats.pendingOrders || 0 }}</strong> pending</span>
+      </div>
+      <div class="stat-icon-wrap green">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-body">
+        <span class="stat-label">Total Users</span>
+        <span class="stat-value">{{ stats.totalUsers || 0 }}</span>
+        <span class="stat-meta">Registered accounts</span>
+      </div>
+      <div class="stat-icon-wrap purple">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+    </div>
+
+    <div class="stat-card orange">
+      <div class="stat-body">
+        <span class="stat-label">Total Products</span>
+        <span class="stat-value">{{ stats.totalProducts || 0 }}</span>
+        <span class="stat-meta"><strong>{{ stats.lowStockProducts || 0 }}</strong> low stock</span>
+      </div>
+      <div class="stat-icon-wrap orange">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Row 1: Line Chart + Donut Chart ── -->
+  <div class="charts-row" *ngIf="!loading">
+
+    <!-- Line Chart: Revenue Last 7 Days -->
+    <div class="card chart-card" @fadeInUp>
+      <div class="card-header">
+        <h3>Revenue — Last 7 Days</h3>
+        <span class="card-sub card-sub-green">● Live data</span>
+      </div>
+      <div class="line-chart-body">
+        <svg viewBox="0 0 520 160" preserveAspectRatio="none" class="line-svg">
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3B82F6"/>
+              <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="lineReveal">
+              <rect x="0" y="0" width="520" height="160" class="line-reveal-clip"/>
+            </clipPath>
+          </defs>
+          <!-- Grid lines -->
+          <line x1="30" y1="10" x2="30" y2="130" stroke="var(--card-border)" stroke-width="1"/>
+          <line x1="30" y1="130" x2="490" y2="130" stroke="var(--card-border)" stroke-width="1"/>
+          <line *ngFor="let t of [0.25,0.5,0.75,1]" x1="30" [attr.y1]="130 - t*120" x2="490" [attr.y2]="130 - t*120" stroke="var(--card-border)" stroke-width="0.5" stroke-dasharray="4,4"/>
+          <!-- Area fill -->
+          <polygon [attr.points]="areaPoints" fill="url(#areaGrad)" opacity="0.18" clip-path="url(#lineReveal)"/>
+          <!-- Line -->
+          <polyline [attr.points]="linePoints" fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lineReveal)" class="line-path"/>
+          <!-- Dots -->
+          <ng-container *ngFor="let v of last7Revenue; let i = index">
+            <circle [attr.cx]="lineX(i)" [attr.cy]="lineY(v)" r="4" fill="#3B82F6" stroke="#fff" stroke-width="2" class="line-dot"/>
+          </ng-container>
+        </svg>
+        <!-- X-axis labels -->
+        <div class="line-x-labels">
+          <span *ngFor="let l of last7Labels">{{ l }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Donut Chart: Order Status Breakdown -->
+    <div class="card chart-card donut-card" @scaleIn>
+      <div class="card-header">
+        <h3>Order Breakdown</h3>
+        <span class="card-sub">By status</span>
+      </div>
+      <div class="donut-body">
+        <!-- SVG donut -->
+        <div class="donut-wrap">
+          <svg viewBox="0 0 160 160" class="donut-svg">
+            <!-- Track ring -->
+            <circle cx="80" cy="80" r="62" fill="none" stroke="var(--card-border)" stroke-width="20"/>
+            <!-- Animated spin group -->
+            <g [class.donut-spin-in]="donutAnimated">
+              <ng-container *ngFor="let seg of donutSegments; let i = index">
+                <circle cx="80" cy="80" r="62" fill="none"
+                  [attr.stroke]="seg.color"
+                  stroke-width="20"
+                  stroke-linecap="butt"
+                  [attr.stroke-dasharray]="seg.dash + ' ' + (DONUT_CIRC - seg.dash)"
+                  [attr.stroke-dashoffset]="donutAnimated ? seg.offset : DONUT_CIRC"
+                  [style.transition]="'stroke-dashoffset 700ms cubic-bezier(0.4,0,0.2,1) ' + (i * 100) + 'ms'"
+                  class="donut-seg"/>
+              </ng-container>
+            </g>
+          </svg>
+          <!-- Center label via HTML overlay -->
+          <div class="donut-center-label">
+            <span class="donut-total-num">{{ donutTotal }}</span>
+            <span class="donut-total-lbl">Total</span>
+          </div>
+        </div>
+
+        <!-- Legend with mini bars + percentages -->
+        <div class="donut-legend">
+          <div class="legend-item" *ngFor="let seg of donutSegments; let i = index"
+            [style.animation-delay]="(i * 80 + 400) + 'ms'" class="legend-fade-in">
+            <div class="legend-row">
+              <span class="legend-dot" [style.background]="seg.color"></span>
+              <span class="legend-label">{{ seg.label }}</span>
+              <div class="legend-right">
+                <span class="legend-val">{{ seg.value }}</span>
+                <span class="legend-pct">{{ donutTotal > 0 ? ((seg.value / donutTotal) * 100 | number:'1.0-0') : 0 }}%</span>
+              </div>
+            </div>
+            <div class="legend-bar-track">
+              <div class="legend-bar-fill"
+                [style.background]="seg.color"
+                [style.width.%]="donutAnimated ? (seg.value / donutTotal) * 100 : 0"
+                [style.transition-delay]="(i * 100 + 500) + 'ms'"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Row 2: Revenue Area Chart + Orders Trend ── -->
+  <div class="charts-row" *ngIf="!loading">
+
+    <!-- Revenue Analytics — SVG Area Chart -->
+    <div class="card chart-card" @fadeInUp>
+      <div class="card-header">
+        <h3>Revenue Analytics</h3>
+        <div class="chart-header-right">
+          <span class="chart-pill blue">{{ formatINR(totalRevenue) }} total</span>
+          <span class="card-sub">Monthly</span>
+        </div>
+      </div>
+      <div class="area-chart-wrap">
+        <!-- Y-axis labels -->
+        <div class="y-axis">
+          <span *ngFor="let t of revenueYTicks">{{ formatINRShort(t) }}</span>
+        </div>
+        <div class="area-chart-inner">
+          <svg [attr.viewBox]="'0 0 ' + AREA_W + ' ' + AREA_H" preserveAspectRatio="none" class="area-svg">
+            <defs>
+              <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6366F1" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="revGlow">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <!-- Horizontal grid lines -->
+            <line *ngFor="let t of revenueYTicks; let ti = index"
+              x1="0" [attr.y1]="areaY(t, maxRevenue)"
+              [attr.x2]="AREA_W" [attr.y2]="areaY(t, maxRevenue)"
+              stroke="var(--card-border)" stroke-width="1" stroke-dasharray="4,4"/>
+            <!-- Area fill -->
+            <path [attr.d]="revenueAreaPath" fill="url(#revGrad)" class="area-fill"/>
+            <!-- Line -->
+            <path [attr.d]="revenueLinePath" fill="none" stroke="#6366F1" stroke-width="2.5"
+              stroke-linejoin="round" stroke-linecap="round" class="area-line" filter="url(#revGlow)"/>
+            <!-- Dots + hover targets -->
+            <ng-container *ngFor="let val of analytics.revenueData; let i = index">
+              <circle
+                [attr.cx]="areaX(i, analytics.revenueData.length)"
+                [attr.cy]="areaY(val, maxRevenue)"
+                r="4" fill="#6366F1" stroke="#fff" stroke-width="2"
+                class="area-dot"
+                [class.area-dot-active]="hoveredRevIdx === i"
+                (mouseenter)="hoveredRevIdx = i" (mouseleave)="hoveredRevIdx = -1"/>
+              <!-- Tooltip -->
+              <g *ngIf="hoveredRevIdx === i">
+                <rect
+                  [attr.x]="tooltipX(i, analytics.revenueData.length)"
+                  [attr.y]="areaY(val, maxRevenue) - 34"
+                  width="80" height="22" rx="5"
+                  fill="#6366F1"/>
+                <text
+                  [attr.x]="tooltipX(i, analytics.revenueData.length) + 40"
+                  [attr.y]="areaY(val, maxRevenue) - 18"
+                  text-anchor="middle" fill="#fff" font-size="10" font-weight="700">{{ formatINRShort(val) }}</text>
+              </g>
+            </ng-container>
+          </svg>
+          <!-- X-axis labels -->
+          <div class="area-x-labels">
+            <span *ngFor="let m of months">{{ m }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Trend — Wave Area + Month Badges -->
+    <div class="card chart-card" @fadeInUp>
+      <div class="card-header">
+        <div class="ot-header-left">
+          <h3>Orders Trend</h3>
+          <p class="card-sub" style="margin:0">Monthly volume · 12 months</p>
+        </div>
+        <div class="chart-header-right">
+          <span class="chart-pill green">{{ totalOrders }} total</span>
+          <span class="ot-avg-badge">Avg {{ avgOrdersPerMonth }}/mo</span>
+        </div>
+      </div>
+
+      <!-- Wave SVG -->
+      <div class="ot-wave-wrap">
+        <svg [attr.viewBox]="'0 0 ' + OT_W + ' ' + OT_H" preserveAspectRatio="none" class="ot-svg">
+          <defs>
+            <linearGradient id="otGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10B981" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="otGlow">
+              <feGaussianBlur stdDeviation="2.5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Grid -->
+          <line *ngFor="let t of [0.25,0.5,0.75,1]"
+            x1="0" [attr.y1]="OT_H - t * OT_H * 0.85"
+            [attr.x2]="OT_W" [attr.y2]="OT_H - t * OT_H * 0.85"
+            stroke="var(--card-border)" stroke-width="1" stroke-dasharray="5,5"/>
+          <!-- Area -->
+          <path [attr.d]="ordersAreaPath" fill="url(#otGrad)" class="ot-area"/>
+          <!-- Line -->
+          <path [attr.d]="ordersLinePath" fill="none" stroke="#10B981" stroke-width="2.5"
+            stroke-linejoin="round" stroke-linecap="round" class="ot-line" filter="url(#otGlow)"/>
+          <!-- Dots -->
+          <ng-container *ngFor="let val of analytics.ordersData; let i = index">
+            <circle
+              [attr.cx]="otX(i)"
+              [attr.cy]="otY(val)"
+              r="4.5" fill="#10B981" stroke="#fff" stroke-width="2"
+              class="ot-dot"
+              [class.ot-dot-active]="hoveredOrdIdx === i"
+              (mouseenter)="hoveredOrdIdx = i" (mouseleave)="hoveredOrdIdx = -1"/>
+            <!-- Tooltip -->
+            <g *ngIf="hoveredOrdIdx === i">
+              <rect [attr.x]="otTooltipX(i)" [attr.y]="otY(val) - 30" width="52" height="20" rx="5" fill="#10B981"/>
+              <text [attr.x]="otTooltipX(i) + 26" [attr.y]="otY(val) - 16"
+                text-anchor="middle" fill="#fff" font-size="10" font-weight="700">{{ val }} orders</text>
+            </g>
+          </ng-container>
+        </svg>
+      </div>
+
+      <!-- Month badges row -->
+      <div class="ot-badges-row">
+        <div class="ot-badge"
+          *ngFor="let month of months; let i = index"
+          [class.ot-badge-active]="hoveredOrdIdx === i"
+          [class.ot-badge-peak]="analytics.ordersData[i] === maxOrders && maxOrders > 0"
+          (mouseenter)="hoveredOrdIdx = i" (mouseleave)="hoveredOrdIdx = -1">
+          <span class="ot-badge-month">{{ month }}</span>
+          <span class="ot-badge-val">{{ analytics.ordersData[i] || 0 }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Row 3: Recent Orders + Recent Users ── -->
+  <div class="bottom-row registrations-row" *ngIf="!loading">
+
+    <div class="card orders-card" @fadeInUp>
+      <div class="card-header">
+        <h3>Recent Orders</h3>
+        <a routerLink="/admin/orders" class="view-all">View all →</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Order ID</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody @staggerRows>
+            <tr *ngFor="let o of recentOrders" class="table-row-anim">
+              <td><span class="order-id">{{ o.orderId }}</span></td>
+              <td>{{ o.customerName }}</td>
+              <td><strong>{{ formatINR(o.total) }}</strong></td>
+              <td><span class="badge" [ngClass]="statusClass(o.status)">{{ o.status }}</span></td>
+              <td class="text-muted">{{ o.orderDate | date:'dd MMM' }}</td>
+            </tr>
+            <tr *ngIf="recentOrders.length === 0">
+              <td colspan="5" class="empty-row">No orders yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Registrations -->
+    <div class="card notif-card" @fadeInUp>
+      <div class="card-header">
+        <h3>Recent Registrations</h3>
+        <a routerLink="/admin/users" class="view-all">View all →</a>
+      </div>
+      <div class="reg-list">
+        <div class="reg-item" *ngFor="let u of recentUsers">
+          <div class="user-avatar-sm">{{ (u.name || u.fullname || 'U').charAt(0).toUpperCase() }}</div>
+          <div class="reg-info">
+            <span class="reg-name">{{ u.name || u.fullname }}</span>
+            <span class="reg-email">{{ u.email }}</span>
+          </div>
+          <span class="badge" [ngClass]="u.active ? 'badge-success' : 'badge-danger'">{{ u.active ? 'Active' : 'Inactive' }}</span>
+        </div>
+        <div class="empty-row" *ngIf="recentUsers.length === 0">No users yet</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Row 4: Live Activity + Top Products ── -->
+  <div class="bottom-row activity-row" *ngIf="!loading">
+
+    <!-- Live Activity Feed -->
+    <div class="card activity-card" @fadeInUp>
+      <div class="card-header">
+        <h3>Live Activity Feed</h3>
+        <span class="live-dot-wrap"><span class="live-dot"></span></span>
+      </div>
+      <div class="activity-body" @staggerRows>
+        <ng-container *ngIf="notifications.length > 0">
+          <div class="activity-item" *ngFor="let n of notifications">
+            <div class="activity-icon" [ngClass]="n.type === 'Orders' ? 'act-blue' : 'act-orange'">
+              <svg *ngIf="n.type === 'Orders'" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+              <svg *ngIf="n.type !== 'Orders'" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <div class="activity-text">
+              <p class="activity-title">{{ n.title }}</p>
+              <p class="activity-body-text">{{ n.body }}</p>
+              <span class="activity-time">{{ n.createdAt | date:'dd MMM, HH:mm' }}</span>
+            </div>
+          </div>
+        </ng-container>
+        <div class="activity-empty" *ngIf="notifications.length === 0">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>No activity yet</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Products -->
+    <div class="card top-products-card" *ngIf="analytics.topProducts?.length" @scaleIn>
+      <div class="card-header">
+        <h3>Top Products by Revenue</h3>
+      </div>
+      <div class="top-products">
+        <div class="top-product-row" *ngFor="let p of analytics.topProducts; let i = index">
+          <span class="rank">#{{ i+1 }}</span>
+          <span class="prod-name">{{ p.name }}</span>
+          <div class="prod-bar-wrap">
+            <div class="prod-bar" [style.width.%]="animatedBars ? p.pct : 0" [style.transition-delay]="(i * 60) + 'ms'"></div>
+          </div>
+          <span class="prod-rev">{{ formatINR(p.revenue) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications fallback when no top products -->
+    <div class="card notif-card" *ngIf="!analytics.topProducts?.length" @fadeInUp>
+      <div class="card-header">
+        <h3>Notifications</h3>
+        <a routerLink="/admin/notifications" class="view-all">View all →</a>
+      </div>
+      <div class="notif-list">
+        <div class="notif-item" *ngFor="let n of notifications" [class.unread]="!n.read" (click)="markRead(n)">
+          <div class="notif-dot" [class.dot-order]="n.type==='Orders'" [class.dot-stock]="n.type==='Stock'"></div>
+          <div class="notif-body">
+            <p class="notif-title">{{ n.title }}</p>
+            <p class="notif-text">{{ n.body }}</p>
+            <span class="notif-time">{{ n.createdAt | date:'dd MMM, HH:mm' }}</span>
+          </div>
+        </div>
+        <div class="empty-row" *ngIf="notifications.length === 0">No notifications</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,9 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "cd furniture-app && npm start",
+    "build": "cd furniture-app && npm run build",
+    "test": "cd furniture-app && npm test"
+  }
+}

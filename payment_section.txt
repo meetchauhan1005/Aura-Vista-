@@ -1,0 +1,221 @@
+            <!-- Payment Method -->
+            <div class="checkout-section">
+              <div class="section-title">
+                <div class="title-icon">
+                  <i class="fas fa-wallet"></i>
+                </div>
+                <div>
+                  <h3>Payment Method</h3>
+                  <p>Choose your preferred payment option</p>
+                </div>
+              </div>
+              <div class="payment-methods">
+                <div class="payment-option" 
+                     *ngFor="let method of paymentMethods" 
+                     [class.active]="selectedPayment === method.id" 
+                     (click)="selectPayment(method.id)">
+                  <div class="payment-radio">
+                    <input type="radio" name="paymentMethod" [value]="method.id" formControlName="paymentMethod">
+                  </div>
+                  <div class="payment-icon">
+                    <i [class]="method.icon"></i>
+                  </div>
+                  <div class="payment-info">
+                    <h5>{{method.name}}
+                      <span class="popular-badge" *ngIf="method.popular">POPULAR</span>
+                    </h5>
+                    <p>{{method.description}}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment Details Forms -->
+              <div class="payment-details">
+                <!-- Card Details -->
+                <div class="payment-form" *ngIf="selectedPayment === 'card'">
+                  <h5>Card Details</h5>
+                  <div class="form-grid">
+                    <div class="form-group full-width">
+                      <label>Card Number *</label>
+                      <input type="text" class="form-control" formControlName="cardNumber" placeholder="1234 5678 9012 3456"
+                             [class.is-invalid]="checkoutForm.get('cardNumber')?.invalid && checkoutForm.get('cardNumber')?.touched">
+                      <div class="invalid-feedback" *ngIf="checkoutForm.get('cardNumber')?.invalid && checkoutForm.get('cardNumber')?.touched">
+                        Valid 16-digit card number is required
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label>Expiry Date *</label>
+                      <input type="text" class="form-control" formControlName="expiryDate" placeholder="MM/YY"
+                             [class.is-invalid]="checkoutForm.get('expiryDate')?.invalid && checkoutForm.get('expiryDate')?.touched">
+                    </div>
+                    <div class="form-group">
+                      <label>CVV *</label>
+                      <input type="text" class="form-control" formControlName="cvv" placeholder="123"
+                             [class.is-invalid]="checkoutForm.get('cvv')?.invalid && checkoutForm.get('cvv')?.touched">
+                    </div>
+                    <div class="form-group full-width">
+                      <label>Cardholder Name *</label>
+                      <input type="text" class="form-control" formControlName="cardName"
+                             [class.is-invalid]="checkoutForm.get('cardName')?.invalid && checkoutForm.get('cardName')?.touched">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- UPI Details -->
+                <div class="payment-form" *ngIf="selectedPayment === 'upi'">
+                  <h5>UPI Details</h5>
+                  <div class="form-group">
+                    <label>UPI ID *</label>
+                    <input type="text" class="form-control" formControlName="upiId" placeholder="yourname@paytm"
+                           [class.is-invalid]="checkoutForm.get('upiId')?.invalid && checkoutForm.get('upiId')?.touched">
+                    <div class="invalid-feedback" *ngIf="checkoutForm.get('upiId')?.invalid && checkoutForm.get('upiId')?.touched">
+                      Valid UPI ID is required
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Net Banking -->
+                <div class="payment-form" *ngIf="selectedPayment === 'netbanking'">
+                  <h5>Select Your Bank</h5>
+                  <div class="form-group">
+                    <select class="form-control" formControlName="bankName"
+                            [class.is-invalid]="checkoutForm.get('bankName')?.invalid && checkoutForm.get('bankName')?.touched">
+                      <option value="">Select Bank</option>
+                      <option value="sbi">State Bank of India</option>
+                      <option value="hdfc">HDFC Bank</option>
+                      <option value="icici">ICICI Bank</option>
+                      <option value="axis">Axis Bank</option>
+                      <option value="kotak">Kotak Mahindra Bank</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Digital Wallet -->
+                <div class="payment-form" *ngIf="selectedPayment === 'wallet'">
+                  <h5>Select Wallet</h5>
+                  <p class="wallet-description">Choose your preferred digital wallet for instant payment</p>
+                  <div class="wallet-options">
+                    <div class="wallet-option" [class.active]="checkoutForm.get('walletType')?.value === 'paytm'" 
+                         (click)="checkoutForm.get('walletType')?.setValue('paytm')">
+                      <div class="wallet-icon paytm-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                      </div>
+                      <div class="wallet-details">
+                        <span class="wallet-name">Paytm</span>
+                        <span class="wallet-info">Instant payment � Cashback offers</span>
+                        <span class="wallet-users">350M+ users</span>
+                      </div>
+                      <div class="wallet-badge">
+                        <span class="popular-tag">POPULAR</span>
+                      </div>
+                    </div>
+                    <div class="wallet-option" [class.active]="checkoutForm.get('walletType')?.value === 'phonepe'" 
+                         (click)="checkoutForm.get('walletType')?.setValue('phonepe')">
+                      <div class="wallet-icon phonepe-icon">
+                        <i class="fas fa-phone"></i>
+                      </div>
+                      <div class="wallet-details">
+                        <span class="wallet-name">PhonePe</span>
+                        <span class="wallet-info">UPI payments � Rewards</span>
+                        <span class="wallet-users">400M+ users</span>
+                      </div>
+                      <div class="wallet-badge">
+                        <span class="secure-tag">SECURE</span>
+                      </div>
+                    </div>
+                    <div class="wallet-option" [class.active]="checkoutForm.get('walletType')?.value === 'amazonpay'" 
+                         (click)="checkoutForm.get('walletType')?.setValue('amazonpay')">
+                      <div class="wallet-icon amazon-icon">
+                        <i class="fab fa-amazon-pay"></i>
+                      </div>
+                      <div class="wallet-details">
+                        <span class="wallet-name">Amazon Pay</span>
+                        <span class="wallet-info">Amazon rewards � Fast checkout</span>
+                        <span class="wallet-users">100M+ users</span>
+                      </div>
+                    </div>
+                    <div class="wallet-option" [class.active]="checkoutForm.get('walletType')?.value === 'googlepay'" 
+                         (click)="checkoutForm.get('walletType')?.setValue('googlepay')">
+                      <div class="wallet-icon googlepay-icon">
+                        <i class="fab fa-google-pay"></i>
+                      </div>
+                      <div class="wallet-details">
+                        <span class="wallet-name">Google Pay</span>
+                        <span class="wallet-info">Tez mode � Scratch cards</span>
+                        <span class="wallet-users">150M+ users</span>
+                      </div>
+                    </div>
+                    <div class="wallet-option" [class.active]="checkoutForm.get('walletType')?.value === 'mobikwik'" 
+                         (click)="checkoutForm.get('walletType')?.setValue('mobikwik')">
+                      <div class="wallet-icon mobikwik-icon">
+                        <i class="fas fa-wallet"></i>
+                      </div>
+                      <div class="wallet-details">
+                        <span class="wallet-name">MobiKwik</span>
+                        <span class="wallet-info">SuperCash � Bill payments</span>
+                        <span class="wallet-users">120M+ users</span>
+                      </div>
+                    </div>
+                    <div class="wallet-option" [class.active]="checkoutForm.get('walletType')?.value === 'freecharge'" 
+                         (click)="checkoutForm.get('walletType')?.setValue('freecharge')">
+                      <div class="wallet-icon freecharge-icon">
+                        <i class="fas fa-bolt"></i>
+                      </div>
+                      <div class="wallet-details">
+                        <span class="wallet-name">FreeCharge</span>
+                        <span class="wallet-info">Instant recharge � Cashback</span>
+                        <span class="wallet-users">50M+ users</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="wallet-security-info">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>All wallet payments are secured with 256-bit SSL encryption</span>
+                  </div>
+                </div>
+
+                <!-- EMI Options -->
+                <div class="payment-form" *ngIf="selectedPayment === 'emi'">
+                  <h5>EMI Options</h5>
+                  <div class="emi-info">
+                    <p>Convert your purchase into easy monthly installments</p>
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-group full-width">
+                      <label>Card Number *</label>
+                      <input type="text" class="form-control" formControlName="cardNumber" placeholder="1234 5678 9012 3456">
+                    </div>
+                    <div class="form-group">
+                      <label>EMI Tenure *</label>
+                      <select class="form-control" formControlName="emiTenure">
+                        <option value="">Select Tenure</option>
+                        <option value="3">3 Months (No Cost EMI)</option>
+                        <option value="6">6 Months (No Cost EMI)</option>
+                        <option value="9">9 Months</option>
+                        <option value="12">12 Months</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- COD Info -->
+                <div class="payment-form" *ngIf="selectedPayment === 'cod'">
+                  <div class="cod-info">
+                    <div class="info-card">
+                      <i class="fas fa-info-circle"></i>
+                      <div>
+                        <h6>Cash on Delivery</h6>
+                        <p>Pay when your order is delivered to your doorstep. Additional charges may apply.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column - Order Summary -->
+          <div class="col-lg-4">
+            <div class="order-summary sticky-summary">
+              <div class="summary-header">
+                <i class="fas fa-receipt"></i>

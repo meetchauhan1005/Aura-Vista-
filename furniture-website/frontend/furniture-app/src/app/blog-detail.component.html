@@ -1,0 +1,48 @@
+<!-- Shared Modern Navbar -->
+<app-shared-navbar 
+
+
+
+
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [notifications]="notifications"
+  [currentRoute]="'blog'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<!-- Blog Detail Page -->
+<div class="blog-detail-page" *ngIf="blogPost">
+  <div class="container">
+    <div class="blog-detail-header">
+      <button class="back-btn" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i> Back to Blog
+      </button>
+      <div class="blog-meta">
+        <span class="blog-date">{{blogPost.date}}</span>
+        <span class="blog-category">{{blogPost.category}}</span>
+      </div>
+      <h1>{{blogPost.title}}</h1>
+    </div>
+    
+    <div class="blog-detail-content">
+      <div class="blog-image">
+        <img [src]="blogPost.image" [alt]="blogPost.title">
+      </div>
+      
+      <div class="blog-text">
+        <p class="lead">{{blogPost.excerpt}}</p>
+        <div class="blog-body" [innerHTML]="blogPost.content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shared Modern Footer -->
+<app-shared-footer 
+  (newsletterSubscribe)="onNewsletterSubscribe($event)">
+</app-shared-footer>

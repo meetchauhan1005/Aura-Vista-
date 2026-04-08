@@ -1,0 +1,194 @@
+<app-shared-navbar
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [currentRoute]="'premium-collection'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (profileClick)="goToProfile()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<div class="pc-page">
+
+  <!-- ══ HERO ══ -->
+  <section class="pc-hero">
+    <div class="pc-hero__bg">
+      <div class="pc-hero__blob pc-hero__blob--1"></div>
+      <div class="pc-hero__blob pc-hero__blob--2"></div>
+    </div>
+    <div class="pc-container pc-hero__inner">
+      <span class="pc-eyebrow"><i class="fas fa-crown"></i> Members Exclusive</span>
+      <h1 class="pc-hero__title">
+        The <em>Premium</em><br>Collection
+      </h1>
+      <p class="pc-hero__sub">
+        Handpicked luxury pieces crafted for the discerning homemaker.
+        Exclusive designs, premium materials, and members-only pricing.
+      </p>
+      <div class="pc-hero__actions">
+        <a class="pc-btn pc-btn--gold" (click)="setCategory('all')">
+          <i class="fas fa-couch"></i> Explore All Pieces
+        </a>
+        <a class="pc-btn pc-btn--outline" (click)="goToPremium()" *ngIf="!isPremiumUser">
+          <i class="fas fa-crown"></i> Upgrade for 15% Off
+        </a>
+      </div>
+      <!-- Premium badge for active members -->
+      <div class="pc-hero__badge" *ngIf="isPremiumUser">
+        <i class="fas fa-check-circle"></i>
+        You're a Premium Member — enjoy exclusive pricing on all items
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PERKS STRIP ══ -->
+  <div class="pc-perks-strip">
+    <div class="pc-container pc-perks-inner">
+      <div class="pc-perk">
+        <i class="fas fa-percentage"></i>
+        <span><strong>10–25% Off</strong> for members</span>
+      </div>
+      <div class="pc-perk-sep"></div>
+      <div class="pc-perk">
+        <i class="fas fa-shipping-fast"></i>
+        <span><strong>Free Delivery</strong> on every order</span>
+      </div>
+      <div class="pc-perk-sep"></div>
+      <div class="pc-perk">
+        <i class="fas fa-bolt"></i>
+        <span><strong>Early Access</strong> to new arrivals</span>
+      </div>
+      <div class="pc-perk-sep"></div>
+      <div class="pc-perk">
+        <i class="fas fa-headset"></i>
+        <span><strong>Dedicated</strong> concierge support</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FILTERS + PRODUCTS ══ -->
+  <section class="pc-catalog">
+    <div class="pc-container">
+
+      <!-- Toolbar -->
+      <div class="pc-toolbar">
+        <!-- Category pills -->
+        <div class="pc-cats">
+          <button
+            class="pc-cat-pill"
+            *ngFor="let cat of categories"
+            [class.active]="activeCategory === cat.id"
+            (click)="setCategory(cat.id)">
+            {{ cat.label }}
+          </button>
+        </div>
+        <!-- Sort -->
+        <div class="pc-sort">
+          <label><i class="fas fa-sort-amount-down"></i> Sort:</label>
+          <select [(ngModel)]="sortBy" (ngModelChange)="setSort($event)">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div class="pc-grid" *ngIf="loading">
+        <div class="pc-skeleton" *ngFor="let s of [1,2,3,4,5,6,7,8,9]"></div>
+      </div>
+
+      <!-- Products grid -->
+      <div class="pc-grid" *ngIf="!loading && filteredProducts.length > 0">
+        <div class="pc-card" *ngFor="let item of filteredProducts" (click)="viewProduct(item.id || item._id)">
+
+          <!-- Image -->
+          <div class="pc-card__img-wrap">
+            <img [src]="getImage(item)" [alt]="item.name" loading="lazy"
+                 onerror="this.src='https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=300&fit=crop'">
+            <div class="pc-card__overlay"></div>
+
+            <!-- Badges -->
+            <div class="pc-card__badges">
+              <span class="pc-badge pc-badge--crown"><i class="fas fa-crown"></i> Premium</span>
+              <span class="pc-badge pc-badge--out" *ngIf="!item.inStock">Sold Out</span>
+            </div>
+
+            <!-- Hover actions -->
+            <div class="pc-card__actions">
+              <button class="pc-card__action-btn"
+                (click)="addToCart(item, $event)"
+                [disabled]="!item.inStock"
+                title="Add to Cart">
+                <i class="fas fa-shopping-bag"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="pc-card__info">
+            <span class="pc-card__cat">{{ item.category }}</span>
+            <h3 class="pc-card__name">{{ item.name }}</h3>
+
+            <div class="pc-card__pricing">
+              <!-- Premium user sees discounted price -->
+              <ng-container *ngIf="isPremiumUser">
+                <span class="pc-card__price pc-card__price--gold">
+                  &#8377;{{ getPremiumPrice(item.price) | number }}
+                </span>
+                <span class="pc-card__orig">&#8377;{{ item.price | number }}</span>
+                <span class="pc-card__save-badge">15% off</span>
+              </ng-container>
+              <!-- Non-premium sees regular price + lock hint -->
+              <ng-container *ngIf="!isPremiumUser">
+                <span class="pc-card__price">&#8377;{{ item.price | number }}</span>
+                <span class="pc-card__lock-hint">
+                  <i class="fas fa-lock"></i> Members save &#8377;{{ item.price - getPremiumPrice(item.price) | number }}
+                </span>
+              </ng-container>
+            </div>
+
+            <button class="pc-card__cta"
+              [class.pc-card__cta--gold]="isPremiumUser"
+              [disabled]="!item.inStock"
+              (click)="addToCart(item, $event)">
+              <i class="fas fa-shopping-bag"></i>
+              {{ item.inStock ? 'Add to Cart' : 'Sold Out' }}
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="pc-empty" *ngIf="!loading && filteredProducts.length === 0">
+        <i class="fas fa-couch"></i>
+        <h3>No products in this category yet</h3>
+        <p>Check back soon — new pieces are added regularly.</p>
+        <button class="pc-btn pc-btn--gold" (click)="setCategory('all')">View All Collections</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ UPGRADE CTA (non-premium only) ══ -->
+  <section class="pc-upgrade-section" *ngIf="!isPremiumUser">
+    <div class="pc-container">
+      <div class="pc-upgrade-card">
+        <div class="pc-upgrade-card__icon"><i class="fas fa-crown"></i></div>
+        <div class="pc-upgrade-card__text">
+          <h3>Unlock Members-Only Pricing</h3>
+          <p>Premium members save 15% on every item in this collection, plus free delivery and priority shipping.</p>
+        </div>
+        <button class="pc-btn pc-btn--gold pc-upgrade-card__cta" (click)="goToPremium()">
+          <i class="fas fa-crown"></i> Upgrade to Premium
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<app-shared-footer (newsletterSubscribe)="onNewsletterSubscribe($event)"></app-shared-footer>

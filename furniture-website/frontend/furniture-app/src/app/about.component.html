@@ -1,0 +1,289 @@
+<app-shared-navbar
+
+
+
+
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [currentRoute]="'about'"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<div class="au-page">
+
+  <!-- ── Hero ── -->
+  <section class="au-hero">
+    <div class="au-hero__bg">
+      <div class="au-hero__decoration au-hero__decoration--1"></div>
+      <div class="au-hero__decoration au-hero__decoration--2"></div>
+      <div class="au-hero__decoration au-hero__decoration--3"></div>
+    </div>
+    <div class="au-hero__inner">
+      <span class="au-eyebrow au-eyebrow--animated">Our Story</span>
+      <h1 class="au-hero__title">
+        <span class="au-hero__title-word">Crafting</span>
+        <span class="au-hero__title-word">Spaces.</span>
+        <br>
+        <span class="au-hero__title-word">Defining</span>
+        <span class="au-hero__title-word">Lives.</span>
+      </h1>
+      <p class="au-hero__subtitle">Aura Vista was born from a simple belief — that the furniture you live with should be as extraordinary as the life you live.</p>
+      
+      <div class="au-hero__stats-wrapper">
+        <div class="au-stats-grid">
+          <div class="au-stat-card">
+            <div class="au-stat-card__icon">
+              <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="au-stat-card__content">
+              <span class="au-stat-card__num">2018</span>
+              <span class="au-stat-card__label">Founded</span>
+            </div>
+          </div>
+          
+          <div class="au-stat-card">
+            <div class="au-stat-card__icon">
+              <i class="fas fa-home"></i>
+            </div>
+            <div class="au-stat-card__content">
+              <span class="au-stat-card__num">50,000+</span>
+              <span class="au-stat-card__label">Happy Homes</span>
+            </div>
+          </div>
+          
+          <div class="au-stat-card">
+            <div class="au-stat-card__icon">
+              <i class="fas fa-box"></i>
+            </div>
+            <div class="au-stat-card__content">
+              <span class="au-stat-card__num">1,200+</span>
+              <span class="au-stat-card__label">Products</span>
+            </div>
+          </div>
+          
+          <div class="au-stat-card">
+            <div class="au-stat-card__icon">
+              <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="au-stat-card__content">
+              <span class="au-stat-card__num">18,000+</span>
+              <span class="au-stat-card__label">Pin Codes Served</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Story ── -->
+  <section class="au-section au-section--light">
+    <div class="au-container">
+      <div class="au-story">
+        <div class="au-story__text">
+          <span class="au-eyebrow">How It Began</span>
+          <h2 class="au-section__title">A Studio in Mumbai.<br>A Vision for India.</h2>
+          <p>Aura Vista started in 2018 as a small design studio in Bandra, Mumbai. Our founders — a furniture designer and an architect — were frustrated by a simple problem: premium, well-crafted furniture was either unaffordable or inaccessible to most Indian homes.</p>
+          <p>They set out to change that. By working directly with master craftspeople across Rajasthan, Gujarat, and Karnataka, and cutting out unnecessary middlemen, they built a brand that could deliver heirloom-quality furniture at honest prices — straight to your door.</p>
+          <p>Seven years later, Aura Vista has furnished over 50,000 homes across India. But our mission remains exactly the same: to make exceptional design accessible to everyone.</p>
+        </div>
+        <div class="au-story__visual">
+          <div class="au-story__img-wrap">
+            <div class="au-story__img-card">
+              <img
+                src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1200&h=900&fit=crop&auto=format"
+                alt="Premium modern living room"
+                class="au-story__img"
+              />
+            </div>
+          </div>
+          <div class="au-story__badge">
+            <i class="fas fa-award"></i>
+            <span>Best D2C Furniture Brand<br><small>India Design Awards 2024</small></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Values ── -->
+  <section class="au-section">
+    <div class="au-container">
+      <div class="au-section__head">
+        <span class="au-eyebrow">What We Stand For</span>
+        <h2 class="au-section__title">Our Values</h2>
+        <p class="au-section__sub">Every decision we make — from the wood we source to the packaging we use — is guided by these principles.</p>
+      </div>
+      <div class="au-values">
+        <div class="au-value-card">
+          <div class="au-value-card__icon"><i class="fas fa-gem"></i></div>
+          <h3 class="au-value-card__title">Uncompromising Quality</h3>
+          <p class="au-value-card__text">We use only sustainably sourced solid wood, premium fabrics, and hardware that lasts decades. Every joint, every finish, every stitch is inspected before it leaves our workshop.</p>
+        </div>
+        <div class="au-value-card">
+          <div class="au-value-card__icon"><i class="fas fa-leaf"></i></div>
+          <h3 class="au-value-card__title">Sustainable by Design</h3>
+          <p class="au-value-card__text">We source timber from FSC-certified forests, use water-based finishes, and design products built to last — because the most sustainable piece of furniture is one you never need to replace.</p>
+        </div>
+        <div class="au-value-card">
+          <div class="au-value-card__icon"><i class="fas fa-hands"></i></div>
+          <h3 class="au-value-card__title">Artisan Craftsmanship</h3>
+          <p class="au-value-card__text">We partner with over 200 master craftspeople across India, preserving traditional woodworking techniques while blending them with contemporary design sensibilities.</p>
+        </div>
+        <div class="au-value-card">
+          <div class="au-value-card__icon"><i class="fas fa-heart"></i></div>
+          <h3 class="au-value-card__title">Customer First, Always</h3>
+          <p class="au-value-card__text">From the moment you browse to years after your purchase, we're here. Our 5-year warranty, 30-day returns, and dedicated support team reflect our commitment to your satisfaction.</p>
+        </div>
+        <div class="au-value-card">
+          <div class="au-value-card__icon"><i class="fas fa-rupee-sign"></i></div>
+          <h3 class="au-value-card__title">Honest Pricing</h3>
+          <p class="au-value-card__text">No inflated markups, no hidden fees. We sell directly to you, which means you get premium quality at a price that's genuinely fair.</p>
+        </div>
+        <div class="au-value-card">
+          <div class="au-value-card__icon"><i class="fas fa-lightbulb"></i></div>
+          <h3 class="au-value-card__title">Design That Endures</h3>
+          <p class="au-value-card__text">We design for timelessness, not trends. Our pieces are crafted to feel as relevant and beautiful in twenty years as they do today.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Craft Process ── -->
+  <section class="au-section au-section--dark">
+    <div class="au-container">
+      <div class="au-section__head au-section__head--light">
+        <span class="au-eyebrow au-eyebrow--gold">How We Make It</span>
+        <h2 class="au-section__title au-section__title--light">From Forest to Your Home</h2>
+        <p class="au-section__sub au-section__sub--light">Every Aura Vista piece follows a meticulous journey before it reaches your door.</p>
+      </div>
+      <div class="au-process">
+        <div class="au-process__step">
+          <div class="au-process__num">01</div>
+          <div class="au-process__body">
+            <h4 class="au-process__title">Responsible Sourcing</h4>
+            <p class="au-process__text">We source timber exclusively from FSC-certified forests and verified sustainable suppliers across India and Southeast Asia.</p>
+          </div>
+        </div>
+        <div class="au-process__connector"></div>
+        <div class="au-process__step">
+          <div class="au-process__num">02</div>
+          <div class="au-process__body">
+            <h4 class="au-process__title">Master Craftsmanship</h4>
+            <p class="au-process__text">Our network of 200+ artisans hand-craft each piece using traditional joinery techniques refined over generations.</p>
+          </div>
+        </div>
+        <div class="au-process__connector"></div>
+        <div class="au-process__step">
+          <div class="au-process__num">03</div>
+          <div class="au-process__body">
+            <h4 class="au-process__title">Quality Inspection</h4>
+            <p class="au-process__text">Every piece undergoes a 47-point quality check at our Mumbai facility before it is approved for dispatch.</p>
+          </div>
+        </div>
+        <div class="au-process__connector"></div>
+        <div class="au-process__step">
+          <div class="au-process__num">04</div>
+          <div class="au-process__body">
+            <h4 class="au-process__title">White-Glove Delivery</h4>
+            <p class="au-process__text">Our trained delivery team brings your furniture to your room of choice, with optional professional assembly included.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Team ── -->
+  <section class="au-section au-section--light">
+    <div class="au-container">
+      <div class="au-section__head">
+        <span class="au-eyebrow">The People Behind the Brand</span>
+        <h2 class="au-section__title">Meet Our Leadership</h2>
+        <p class="au-section__sub">A small team with a big vision — united by a passion for design, craft, and the homes of India.</p>
+      </div>
+      <div class="au-team">
+        <div class="au-team-card">
+          <div class="au-team-card__avatar"><i class="fas fa-user"></i></div>
+          <h4 class="au-team-card__name">Meet Chauhan</h4>
+          <span class="au-team-card__role">Co-Founder & CEO</span>
+          <p class="au-team-card__bio">Former architect with 15 years of experience in residential design. Meet leads product vision and brand strategy at Aura Vista.</p>
+        </div>
+        <div class="au-team-card">
+          <div class="au-team-card__avatar"><i class="fas fa-user"></i></div>
+          <h4 class="au-team-card__name">Kirtan Vanani</h4>
+          <span class="au-team-card__role">Co-Founder & Head of Design</span>
+          <p class="au-team-card__bio">Award-winning furniture designer trained in Milan and Mumbai. Kirtan oversees every product from concept sketch to final finish.</p>
+        </div>
+        <div class="au-team-card">
+          <div class="au-team-card__avatar"><i class="fas fa-user"></i></div>
+          <h4 class="au-team-card__name">Mahek Dudhat</h4>
+          <span class="au-team-card__role">Chief Operations Officer</span>
+          <p class="au-team-card__bio">Supply chain expert who built Aura Vista's artisan network from the ground up. Mahekensures every piece meets our quality standards.</p>
+        </div>
+        <div class="au-team-card">
+          <div class="au-team-card__avatar"><i class="fas fa-user"></i></div>
+          <h4 class="au-team-card__name">Krish Korat</h4>
+          <span class="au-team-card__role">Head of Customer Experience</span>
+          <p class="au-team-card__bio">Hospitality veteran who brought a five-star service philosophy to furniture retail. Krish leads our support and post-purchase experience.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Numbers ── -->
+  <section class="au-section">
+    <div class="au-container">
+      <div class="au-section__head">
+        <span class="au-eyebrow">Aura Vista by the Numbers</span>
+        <h2 class="au-section__title">Our Impact</h2>
+      </div>
+      <div class="au-numbers">
+        <div class="au-number-card">
+          <span class="au-number-card__num">50,000+</span>
+          <span class="au-number-card__label">Homes Furnished</span>
+        </div>
+        <div class="au-number-card">
+          <span class="au-number-card__num">200+</span>
+          <span class="au-number-card__label">Artisan Partners</span>
+        </div>
+        <div class="au-number-card">
+          <span class="au-number-card__num">1,200+</span>
+          <span class="au-number-card__label">Products</span>
+        </div>
+        <div class="au-number-card">
+          <span class="au-number-card__num">4.8 / 5</span>
+          <span class="au-number-card__label">Average Rating</span>
+        </div>
+        <div class="au-number-card">
+          <span class="au-number-card__num">18,000+</span>
+          <span class="au-number-card__label">Pin Codes Served</span>
+        </div>
+        <div class="au-number-card">
+          <span class="au-number-card__num">98%</span>
+          <span class="au-number-card__label">On-Time Delivery</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="au-section au-section--cta">
+    <div class="au-container">
+      <div class="au-cta">
+        <span class="au-eyebrow au-eyebrow--gold">Ready to Transform Your Space?</span>
+        <h2 class="au-cta__title">Discover the Aura Vista Collection</h2>
+        <p class="au-cta__text">Browse over 1,200 premium furniture pieces — crafted by hand, delivered to your door, backed by our 5-year warranty.</p>
+        <div class="au-cta__actions">
+          <a routerLink="/products" class="au-btn au-btn--gold">
+            <i class="fas fa-arrow-right"></i> Shop Now
+          </a>
+          <a routerLink="/contact" class="au-btn au-btn--outline">
+            <i class="fas fa-comments"></i> Talk to Us
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<app-shared-footer></app-shared-footer>

@@ -1,0 +1,234 @@
+<app-shared-navbar [cartItems]="cartItems" [wishlistItems]="wishlistItems" [currentRoute]="'accessibility'" (logoutEvent)="logout()"></app-shared-navbar>
+
+<div class="ip-page">
+
+  <div class="ip-hero">
+    <div class="ip-hero__inner">
+      <span class="ip-hero__eyebrow">Company</span>
+      <h1 class="ip-hero__title">Accessibility</h1>
+      <p class="ip-hero__subtitle">Aura Vista is committed to making our website accessible and inclusive for everyone, regardless of ability or technology.</p>
+      <span class="ip-hero__badge"><i class="fas fa-universal-access"></i> WCAG 2.1 AA Compliant</span>
+    </div>
+  </div>
+
+  <div class="ip-breadcrumb">
+    <div class="ip-breadcrumb__inner">
+      <a routerLink="/">Home</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Accessibility</span>
+    </div>
+  </div>
+
+  <div class="ip-layout">
+
+    <aside class="ip-sidebar">
+      <div class="ip-sidebar__nav">
+        <p class="ip-sidebar__title">On this page</p>
+        <ul>
+          <li><a href="#commitment"><i class="fas fa-heart"></i> Our Commitment</a></li>
+          <li><a href="#features"><i class="fas fa-check-circle"></i> Website Features</a></li>
+          <li><a href="#standards"><i class="fas fa-certificate"></i> Standards</a></li>
+          <li><a href="#assistive"><i class="fas fa-assistive-listening-systems"></i> Assistive Tech</a></li>
+          <li><a href="#known-issues"><i class="fas fa-exclamation-circle"></i> Known Issues</a></li>
+          <li><a href="#contact"><i class="fas fa-envelope"></i> Contact Us</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="ip-main">
+
+      <section id="commitment" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-heart"></i></div>
+          <h2 class="ip-section__title">Our Commitment</h2>
+        </div>
+        <div class="ip-prose">
+          <p>At Aura Vista, we believe that everyone deserves access to beautiful design. We are committed to ensuring that our website is accessible to all users, including those with visual, auditory, motor, or cognitive disabilities.</p>
+          <p>Accessibility is not an afterthought for us — it is a core part of how we design and build our digital experience. We continuously work to improve the accessibility of our website and welcome feedback from our users.</p>
+          <p>This Accessibility Statement was last reviewed in January 2026.</p>
+        </div>
+        <div class="ip-highlight">
+          <div class="ip-highlight__title">Our Goal</div>
+          <p>We aim to conform to the Web Content Accessibility Guidelines (WCAG) 2.1 at Level AA. These guidelines explain how to make web content more accessible to people with disabilities.</p>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="features" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-check-circle"></i></div>
+          <h2 class="ip-section__title">Website Accessibility Features</h2>
+        </div>
+        <div class="ip-prose">
+          <p>We have implemented the following accessibility features across our website.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-keyboard"></i></div>
+            <div class="ip-card__title">Keyboard Navigation</div>
+            <div class="ip-card__text">All interactive elements are fully accessible via keyboard. Tab order follows a logical, predictable sequence throughout the site.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-eye"></i></div>
+            <div class="ip-card__title">Screen Reader Support</div>
+            <div class="ip-card__text">Semantic HTML, ARIA labels, and descriptive alt text ensure compatibility with screen readers such as NVDA, JAWS, and VoiceOver.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-adjust"></i></div>
+            <div class="ip-card__title">Colour Contrast</div>
+            <div class="ip-card__text">All text and interactive elements meet WCAG AA contrast ratio requirements (minimum 4.5:1 for normal text).</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-text-height"></i></div>
+            <div class="ip-card__title">Resizable Text</div>
+            <div class="ip-card__text">Text can be resized up to 200% without loss of content or functionality using browser zoom controls.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-mobile-alt"></i></div>
+            <div class="ip-card__title">Responsive Design</div>
+            <div class="ip-card__text">Our website adapts to all screen sizes and orientations, supporting users on mobile devices and tablets.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-link"></i></div>
+            <div class="ip-card__title">Descriptive Links</div>
+            <div class="ip-card__text">All links have descriptive text that makes sense out of context, helping screen reader users navigate efficiently.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-image"></i></div>
+            <div class="ip-card__title">Image Alt Text</div>
+            <div class="ip-card__text">All meaningful images include descriptive alternative text. Decorative images are marked appropriately to be ignored by screen readers.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-form"></i></div>
+            <div class="ip-card__title">Accessible Forms</div>
+            <div class="ip-card__text">All form fields have associated labels, clear error messages, and instructions to help users complete them successfully.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="standards" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-certificate"></i></div>
+          <h2 class="ip-section__title">Accessibility Standards</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Our website is designed and developed in accordance with the following standards and guidelines.</p>
+        </div>
+        <div class="ip-tags">
+          <span class="ip-tag"><i class="fas fa-check"></i> WCAG 2.1 Level AA</span>
+          <span class="ip-tag"><i class="fas fa-check"></i> WAI-ARIA 1.1</span>
+          <span class="ip-tag"><i class="fas fa-check"></i> HTML5 Semantic Markup</span>
+          <span class="ip-tag"><i class="fas fa-check"></i> Section 508 (US)</span>
+          <span class="ip-tag"><i class="fas fa-check"></i> EN 301 549 (EU)</span>
+          <span class="ip-tag"><i class="fas fa-check"></i> RPWD Act 2016 (India)</span>
+        </div>
+        <div class="ip-info-row" style="margin-top:1.5rem;">
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Conformance Level</div>
+            <div class="ip-info-item__value">WCAG 2.1 AA (Partial)</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Last Audit</div>
+            <div class="ip-info-item__value">January 2026</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Next Review</div>
+            <div class="ip-info-item__value">July 2026</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="assistive" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-assistive-listening-systems"></i></div>
+          <h2 class="ip-section__title">Assistive Technology Support</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Our website has been tested with the following assistive technologies to ensure compatibility.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-volume-up"></i></div>
+            <div class="ip-card__title">Screen Readers</div>
+            <div class="ip-card__text">NVDA (Windows), JAWS (Windows), VoiceOver (macOS / iOS), TalkBack (Android).</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-search-plus"></i></div>
+            <div class="ip-card__title">Screen Magnifiers</div>
+            <div class="ip-card__text">ZoomText, Windows Magnifier, and browser-native zoom up to 200% without horizontal scrolling.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-microphone"></i></div>
+            <div class="ip-card__title">Voice Control</div>
+            <div class="ip-card__text">Dragon NaturallySpeaking and Voice Control (macOS / iOS) for hands-free navigation.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="known-issues" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-exclamation-circle"></i></div>
+          <h2 class="ip-section__title">Known Issues</h2>
+        </div>
+        <div class="ip-prose">
+          <p>We are transparent about areas where our website does not yet fully meet accessibility standards. We are actively working to resolve the following known issues.</p>
+        </div>
+        <ul class="ip-list">
+          <li>Some older product images may lack descriptive alt text — we are updating these progressively</li>
+          <li>Certain third-party embedded content (e.g. payment widgets) may have limited accessibility support</li>
+          <li>Some complex data tables may not be fully optimised for screen reader navigation</li>
+        </ul>
+        <div class="ip-highlight">
+          <div class="ip-highlight__title">Ongoing Improvement</div>
+          <p>We conduct regular accessibility audits and prioritise fixes based on impact. If you encounter an issue not listed here, please let us know — your feedback directly shapes our improvement roadmap.</p>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="contact" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-envelope"></i></div>
+          <h2 class="ip-section__title">Accessibility Support</h2>
+        </div>
+        <div class="ip-prose">
+          <p>If you experience any difficulty accessing our website or need content in an alternative format, please contact us. We are committed to responding to accessibility feedback within 5 business days.</p>
+        </div>
+        <div class="ip-contact-grid">
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-envelope"></i></div>
+            <div class="ip-contact-card__title">Email</div>
+            <div class="ip-contact-card__detail">accessibility&#64;auravista.com</div>
+            <div class="ip-contact-card__sub">Response within 5 business days</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-phone-alt"></i></div>
+            <div class="ip-contact-card__title">Phone</div>
+            <div class="ip-contact-card__detail">+91 98765 43210</div>
+            <div class="ip-contact-card__sub">Mon–Sat, 9 AM – 8 PM</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-comments"></i></div>
+            <div class="ip-contact-card__title">Live Chat</div>
+            <div class="ip-contact-card__detail">Available on website</div>
+            <div class="ip-contact-card__sub">During business hours</div>
+          </div>
+        </div>
+        <div class="ip-highlight" style="margin-top:2rem;">
+          <div class="ip-highlight__title">Alternative Formats</div>
+          <p>If you need any content from our website in an alternative format (large print, audio, or plain text), please contact us and we will do our best to accommodate your request.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<app-shared-footer></app-shared-footer>

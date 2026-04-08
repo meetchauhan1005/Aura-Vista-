@@ -1,0 +1,221 @@
+<!-- Shared Modern Navbar -->
+<app-shared-navbar 
+
+  [cartItems]="0"
+  [wishlistItems]="0"
+  [notifications]="0"
+  [currentRoute]="'login'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()">
+</app-shared-navbar>
+
+<!-- Login Page -->
+<div class="login-container">
+
+  
+  <div class="login-content">
+    <!-- Left Side - Hero Slider -->
+    <div class="login-left-section">
+      <div class="av-slider">
+
+        <!-- Slides -->
+        <div class="av-slide" *ngFor="let slide of loginSlides; let i = index"
+             [class.active]="i === currentSlide"
+             [style.background-image]="'url(' + slide.image + ')'">
+          <div class="av-slide-scrim"></div>
+          <div class="av-slide-body">
+
+            <span class="av-slide-eyebrow">
+              <i [class]="slide.eyebrowIcon"></i> {{ slide.eyebrow }}
+            </span>
+
+            <h2 class="av-slide-title">{{ slide.title }}</h2>
+            <p class="av-slide-desc">{{ slide.desc }}</p>
+
+            <div class="av-slide-pills">
+              <span class="av-pill" *ngFor="let pill of slide.pills">
+                <i [class]="pill.icon"></i> {{ pill.label }}
+              </span>
+            </div>
+
+            <div class="av-slide-stats">
+              <div class="av-stat" *ngFor="let stat of slide.stats">
+                <span class="av-stat-num">{{ stat.num }}</span>
+                <span class="av-stat-lbl">{{ stat.lbl }}</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Dots + progress -->
+        <div class="av-slider-nav">
+          <button class="av-dot" *ngFor="let slide of loginSlides; let i = index"
+                  [class.active]="i === currentSlide"
+                  (click)="goToSlide(i)">
+            <span class="av-dot-progress" *ngIf="i === currentSlide"></span>
+          </button>
+        </div>
+
+
+
+      </div>
+    </div>
+    
+    <!-- Right Side - Login Form -->
+    <div class="login-right-section">
+      <div class="form-container">
+        <div class="login-header">
+          <h2 class="form-title">Login</h2>
+          <p class="form-subtitle">Please login with your credentials</p>
+        </div>
+        
+        <!-- Error Messages -->
+        <div *ngIf="error && !needsVerification" class="alert alert-danger animated fadeIn">
+          <span class="alert-icon">⚠️</span>{{ error }}
+        </div>
+        
+        <!-- ── 2FA OTP Screen ── -->
+        <div *ngIf="twoFAStep" class="twofa-screen">
+          <div class="twofa-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3 class="twofa-title">Two-Factor Verification</h3>
+
+          <!-- New device badge -->
+          <div *ngIf="twoFAIsNewDevice" class="twofa-new-device-badge">
+            <i class="fas fa-laptop"></i> New device detected
+          </div>
+
+          <p class="twofa-desc">A 6-digit code was sent to <strong>{{twoFAMaskedEmail}}</strong>. Enter it below to complete login.</p>
+
+          <div class="twofa-input-wrap">
+            <input type="text" class="twofa-input" [(ngModel)]="twoFAOtp" maxlength="6" placeholder="000000"
+              [disabled]="twoFALoading" (keyup.enter)="verify2FAOTP()" autocomplete="one-time-code" inputmode="numeric">
+          </div>
+
+          <div *ngIf="twoFAError" class="twofa-error">
+            <i class="fas fa-exclamation-circle"></i> {{twoFAError}}
+          </div>
+
+          <!-- Trust this device checkbox (only shown for new_device mode) -->
+          <label class="twofa-trust-label">
+            <input type="checkbox" [(ngModel)]="twoFATrustDevice" [disabled]="twoFALoading">
+            <span>Trust this device for 30 days</span>
+          </label>
+
+          <button class="login-btn" (click)="verify2FAOTP()" [disabled]="twoFALoading || twoFAOtp.length < 6">
+            <span *ngIf="twoFALoading" class="spinner-xs"></span>
+            <i *ngIf="!twoFALoading" class="fas fa-check"></i>
+            {{ twoFALoading ? 'Verifying...' : 'Verify & Login' }}
+          </button>
+
+          <div class="twofa-footer">
+            <button class="btn-resend-inline" (click)="resend2FAOTP()" [disabled]="twoFALoading || twoFAResendCooldown > 0">
+              <i class="fas fa-redo"></i>
+              {{ twoFAResendCooldown > 0 ? 'Resend in ' + twoFAResendCooldown + 's' : 'Resend Code' }}
+            </button>
+            <span class="twofa-sep">·</span>
+            <button class="link-secondary" style="background:none;border:none;cursor:pointer" (click)="cancel2FA()">
+              Back to Login
+            </button>
+          </div>
+        </div>
+
+        <!-- Login Success Banner — shown above email field on success -->
+        <div *ngIf="loginSuccess" class="login-success-banner">
+          <div class="lsb-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="lsb-text">
+            <span class="lsb-title">Welcome back!</span>
+            <span class="lsb-sub">Login successful — redirecting you now...</span>
+          </div>
+          <div class="lsb-bar"></div>
+        </div>
+
+        <!-- ── Normal Login Form ── -->
+        <ng-container *ngIf="!twoFAStep">
+        <div *ngIf="needsVerification" class="verification-banner">
+          <div class="vb-header">
+            <i class="fas fa-envelope-open"></i>
+            <strong>Email Not Verified</strong>
+          </div>
+          <p>Please verify your email address before logging in.</p>
+          <div class="vb-actions">
+            <button class="btn-resend-inline" (click)="resendVerification()" [disabled]="resendLoading || resendCooldown > 0">
+              <span *ngIf="resendLoading" class="spinner-xs"></span>
+              <i *ngIf="!resendLoading" class="fas fa-redo"></i>
+              {{ resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : (resendLoading ? 'Sending…' : 'Resend Verification Email') }}
+            </button>
+            <p *ngIf="resendSuccess" class="resend-ok"><i class="fas fa-check-circle"></i> Verification email sent! Check your inbox.</p>
+          </div>
+        </div>
+        
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+          <!-- Email Field -->
+          <div class="form-group">
+            <div class="input-container">
+              <input 
+                type="email" 
+                formControlName="email"
+                class="form-input"
+                placeholder="Enter your email"
+                (input)="onInputChange()">
+            </div>
+          </div>
+          
+          <!-- Password Field -->
+          <div class="form-group">
+            <div class="input-container">
+              <input 
+                [type]="showPassword ? 'text' : 'password'" 
+                formControlName="password"
+                class="form-input"
+                placeholder="Enter your password"
+                (input)="onInputChange()">
+              <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" 
+                 class="password-toggle" 
+                 (click)="togglePassword()"></i>
+            </div>
+          </div>
+          
+          <!-- Login Button -->
+          <div class="btn-container">
+            <button type="submit" [disabled]="loadingLocal" class="login-btn">
+              {{ loadingLocal ? 'Logging in...' : 'Login' }}
+            </button>
+            <div class="forgot-password-link">
+              <a routerLink="/forgot-password" class="link-secondary">Forgot Password?</a>
+            </div>
+          </div>
+          
+          <!-- Google Sign In -->
+          <div class="google-auth-section">
+            <div class="divider">
+              <span>Or sign in with</span>
+            </div>
+            <button type="button" (click)="handleGoogleLogin()" class="google-login-btn">
+              <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                <path fill="none" d="M0 0h48v48H0z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+          </div>
+          
+          <!-- Signup Link -->
+          <div class="form-footer">
+            <p>New Customer? <a routerLink="/signup" class="link-primary">Signup</a></p>
+          </div>
+        </form>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shared Modern Footer -->
+<app-shared-footer 
+  (newsletterSubscribe)="onNewsletterSubscribe($event)">
+</app-shared-footer>

@@ -1,0 +1,114 @@
+<div class="search-backdrop" [class.open]="isOpen" (click)="onBackdropClick($event)">
+  <div class="search-panel" [class.open]="isOpen" role="dialog" aria-label="Search">
+
+    <!-- Input Row -->
+    <div class="search-input-row">
+      <i class="fas fa-search search-icon-left"></i>
+      <input
+        #searchInput
+        type="text"
+        class="search-field"
+        placeholder="Search for sofas, beds, dining tables, storage cabinets…"
+        [(ngModel)]="query"
+        (input)="onInput()"
+        (keydown.enter)="onEnter()"
+        (keydown.escape)="close()"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="search-clear" *ngIf="query" (click)="clearQuery()" aria-label="Clear">
+        <i class="fas fa-times"></i>
+      </button>
+      <button class="search-close-btn" (click)="close()" aria-label="Close search">
+        <i class="fas fa-times"></i> <span>ESC</span>
+      </button>
+    </div>
+
+    <!-- Dropdown Body -->
+    <div class="search-body" *ngIf="showDropdown">
+
+      <!-- Empty state: recent + popular -->
+      <ng-container *ngIf="!query">
+        <div class="search-section" *ngIf="recentSearches.length > 0">
+          <div class="search-section-header">
+            <span>Recent Searches</span>
+            <button class="clear-link" (click)="clearRecent()">Clear all</button>
+          </div>
+          <div class="chip-row">
+            <button class="chip chip-recent" *ngFor="let r of recentSearches" (click)="selectSuggestion(r)">
+              <i class="fas fa-clock-rotate-left"></i> {{ r }}
+            </button>
+          </div>
+        </div>
+
+        <div class="search-section">
+          <div class="search-section-header"><span>Popular Searches</span></div>
+          <div class="chip-row">
+            <button class="chip chip-popular" *ngFor="let p of popularSearches" (click)="selectSuggestion(p)">
+              <i class="fas fa-fire"></i> {{ p }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Live results -->
+      <ng-container *ngIf="query">
+
+        <!-- Suggestions -->
+        <div class="search-section" *ngIf="results.suggestions.length > 0">
+          <div class="search-section-header"><span>Suggestions</span></div>
+          <div class="suggestion-list">
+            <button class="suggestion-item" *ngFor="let s of results.suggestions" (click)="selectSuggestion(s)">
+              <i class="fas fa-search"></i>
+              <span [innerHTML]="highlight(s, query)"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category matches -->
+        <div class="search-section" *ngIf="results.categories.length > 0">
+          <div class="search-section-header"><span>Categories</span></div>
+          <div class="chip-row">
+            <button class="chip chip-category" *ngFor="let c of results.categories" (click)="goToCategory(c)">
+              <i class="fas fa-tag"></i> {{ c }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Product previews -->
+        <div class="search-section" *ngIf="results.products.length > 0">
+          <div class="search-section-header">
+            <span>Products</span>
+            <button class="view-all-link" (click)="onEnter()">View all results <i class="fas fa-arrow-right"></i></button>
+          </div>
+          <div class="product-preview-list">
+            <button class="product-preview-item" *ngFor="let p of results.products" (click)="goToProduct(p)">
+              <div class="preview-img-wrap">
+                <img [src]="p.image" [alt]="p.name" loading="lazy" />
+              </div>
+              <div class="preview-info">
+                <span class="preview-name" [innerHTML]="highlight(p.name, query)"></span>
+                <span class="preview-cat">{{ p.category }}</span>
+              </div>
+              <span class="preview-price">&#8377;{{ p.price.toLocaleString('en-IN') }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- No results -->
+        <div class="no-results" *ngIf="results.products.length === 0 && results.categories.length === 0 && !isSearching">
+          <i class="fas fa-search"></i>
+          <p>No results for "<strong>{{ query }}</strong>"</p>
+          <span>Try different keywords or browse categories</span>
+        </div>
+
+        <!-- Searching indicator -->
+        <div class="searching-indicator" *ngIf="isSearching">
+          <div class="search-dots"><span></span><span></span><span></span></div>
+        </div>
+
+      </ng-container>
+    </div>
+
+  </div>
+</div>

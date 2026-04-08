@@ -1,0 +1,60 @@
+<app-shared-navbar
+ [cartItems]="0" [wishlistItems]="0" [notifications]="0" [currentRoute]="'verify-email'"
+  (cartClick)="openCart()" (wishlistClick)="openWishlist()" (notificationClick)="openNotifications()">
+</app-shared-navbar>
+
+<div class="verify-container">
+  <div class="verify-card">
+
+    <!-- Loading -->
+    <div *ngIf="status === 'loading'" class="state-block">
+      <div class="spinner-lg"></div>
+      <h2>Verifying your email…</h2>
+      <p>Please wait a moment.</p>
+    </div>
+
+    <!-- Success -->
+    <div *ngIf="status === 'success'" class="state-block">
+      <div class="icon-circle success"><i class="fas fa-check"></i></div>
+      <h2>Email Verified!</h2>
+      <p>{{ message }}</p>
+      <button class="btn-primary" (click)="goToLogin()">Continue to Login</button>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="status === 'error'" class="state-block">
+      <div class="icon-circle error"><i class="fas fa-times"></i></div>
+      <h2>Verification Failed</h2>
+      <p>{{ message }}</p>
+      <p class="hint">The link may have expired. Enter your email below to get a new one.</p>
+      <div class="resend-form">
+        <input type="email" [(ngModel)]="email" placeholder="Enter your email address" class="form-input">
+        <button class="btn-primary" (click)="resendVerification()" [disabled]="resendLoading || resendCooldown > 0">
+          <span *ngIf="resendLoading" class="spinner-sm"></span>
+          {{ resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : (resendLoading ? 'Sending…' : 'Resend Verification Email') }}
+        </button>
+        <p *ngIf="resendSuccess" class="success-msg"><i class="fas fa-check-circle"></i> {{ message }}</p>
+      </div>
+      <a routerLink="/login" class="link-back">Back to Login</a>
+    </div>
+
+    <!-- Resend only (no token in URL) -->
+    <div *ngIf="status === 'resend'" class="state-block">
+      <div class="icon-circle warning"><i class="fas fa-envelope"></i></div>
+      <h2>Verify Your Email</h2>
+      <p>Enter your registered email to receive a new verification link.</p>
+      <div class="resend-form">
+        <input type="email" [(ngModel)]="email" placeholder="Enter your email address" class="form-input">
+        <button class="btn-primary" (click)="resendVerification()" [disabled]="resendLoading || resendCooldown > 0">
+          <span *ngIf="resendLoading" class="spinner-sm"></span>
+          {{ resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : (resendLoading ? 'Sending…' : 'Send Verification Email') }}
+        </button>
+        <p *ngIf="resendSuccess" class="success-msg"><i class="fas fa-check-circle"></i> {{ message }}</p>
+      </div>
+      <a routerLink="/login" class="link-back">Back to Login</a>
+    </div>
+
+  </div>
+</div>
+
+<app-shared-footer (newsletterSubscribe)="onNewsletterSubscribe($event)"></app-shared-footer>

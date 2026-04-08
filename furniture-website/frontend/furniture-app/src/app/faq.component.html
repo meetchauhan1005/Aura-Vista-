@@ -1,0 +1,172 @@
+<app-shared-navbar [cartItems]="cartItems" [wishlistItems]="wishlistItems" [currentRoute]="'faq'" (logoutEvent)="logout()"></app-shared-navbar>
+
+<div class="ip-page">
+
+  <div class="ip-hero">
+    <div class="ip-hero__inner">
+      <span class="ip-hero__eyebrow">Customer Support</span>
+      <h1 class="ip-hero__title">Frequently Asked Questions</h1>
+      <p class="ip-hero__subtitle">Find quick answers to the most common questions about our products, orders, shipping, and more.</p>
+      <span class="ip-hero__badge"><i class="fas fa-question-circle"></i> Can't find your answer? Contact our team</span>
+    </div>
+  </div>
+
+  <div class="ip-breadcrumb">
+    <div class="ip-breadcrumb__inner">
+      <a routerLink="/">Home</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>FAQ</span>
+    </div>
+  </div>
+
+  <div class="ip-layout">
+
+    <aside class="ip-sidebar">
+      <div class="ip-sidebar__nav">
+        <p class="ip-sidebar__title">Categories</p>
+        <ul>
+          <li><a href="#orders"><i class="fas fa-shopping-bag"></i> Orders</a></li>
+          <li><a href="#shipping"><i class="fas fa-truck"></i> Shipping</a></li>
+          <li><a href="#returns"><i class="fas fa-undo-alt"></i> Returns</a></li>
+          <li><a href="#products"><i class="fas fa-couch"></i> Products</a></li>
+          <li><a href="#payments"><i class="fas fa-credit-card"></i> Payments</a></li>
+          <li><a href="#account"><i class="fas fa-user-circle"></i> Account</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="ip-main">
+
+      <!-- Orders -->
+      <section id="orders" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-shopping-bag"></i></div>
+          <h2 class="ip-section__title">Orders</h2>
+        </div>
+        <div class="ip-accordion">
+          <div class="ip-accordion__item" *ngFor="let item of faqOrders" [class.open]="item.open">
+            <button class="ip-accordion__trigger" (click)="toggle(item)">
+              {{ item.q }}<i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="ip-accordion__body">
+              <div class="ip-accordion__content">{{ item.a }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <!-- Shipping -->
+      <section id="shipping" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-truck"></i></div>
+          <h2 class="ip-section__title">Shipping</h2>
+        </div>
+        <div class="ip-accordion">
+          <div class="ip-accordion__item" *ngFor="let item of faqShipping" [class.open]="item.open">
+            <button class="ip-accordion__trigger" (click)="toggle(item)">
+              {{ item.q }}<i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="ip-accordion__body">
+              <div class="ip-accordion__content">{{ item.a }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <!-- Returns -->
+      <section id="returns" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-undo-alt"></i></div>
+          <h2 class="ip-section__title">Returns &amp; Exchanges</h2>
+        </div>
+        <div class="ip-accordion">
+          <div class="ip-accordion__item" *ngFor="let item of faqReturns" [class.open]="item.open">
+            <button class="ip-accordion__trigger" (click)="toggle(item)">
+              {{ item.q }}<i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="ip-accordion__body">
+              <div class="ip-accordion__content">{{ item.a }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <!-- Products -->
+      <section id="products" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-couch"></i></div>
+          <h2 class="ip-section__title">Products</h2>
+        </div>
+        <div class="ip-accordion">
+          <div class="ip-accordion__item" *ngFor="let item of faqProducts" [class.open]="item.open">
+            <button class="ip-accordion__trigger" (click)="toggle(item)">
+              {{ item.q }}<i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="ip-accordion__body">
+              <div class="ip-accordion__content">{{ item.a }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <!-- Payments -->
+      <section id="payments" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-credit-card"></i></div>
+          <h2 class="ip-section__title">Payments</h2>
+        </div>
+        <div class="ip-accordion">
+          <div class="ip-accordion__item" *ngFor="let item of faqPayments" [class.open]="item.open">
+            <button class="ip-accordion__trigger" (click)="toggle(item)">
+              {{ item.q }}<i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="ip-accordion__body">
+              <div class="ip-accordion__content">{{ item.a }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <!-- Account -->
+      <section id="account" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-user-circle"></i></div>
+          <h2 class="ip-section__title">Account</h2>
+        </div>
+        <div class="ip-accordion">
+          <div class="ip-accordion__item" *ngFor="let item of faqAccount" [class.open]="item.open">
+            <button class="ip-accordion__trigger" (click)="toggle(item)">
+              {{ item.q }}<i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="ip-accordion__body">
+              <div class="ip-accordion__content">{{ item.a }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section class="ip-section">
+        <div class="ip-cta">
+          <div class="ip-cta__title">Still Have Questions?</div>
+          <div class="ip-cta__text">Our support team is available Monday to Saturday, 9 AM to 8 PM. We're happy to help.</div>
+          <a routerLink="/support" class="ip-cta__btn"><i class="fas fa-headset"></i> Contact Support</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<app-shared-footer></app-shared-footer>

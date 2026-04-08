@@ -1,0 +1,408 @@
+<div class="page">
+  <div class="toast" [class.show]="toast" [class.toast-error]="toastType==='error'">{{ toast }}</div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-overlay" *ngIf="deleteConfirm" (click)="cancelDelete()">
+    <div class="confirm-modal" (click)="$event.stopPropagation()">
+      <h3>Delete Product?</h3>
+      <p>Are you sure you want to delete <strong>{{ deleteConfirm.name }}</strong>? This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" (click)="cancelDelete()">Cancel</button>
+        <button class="btn btn-danger" (click)="doDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VIEW PRODUCT MODAL ── -->
+  <div class="modal-overlay" *ngIf="viewProduct" (click)="closeView()">
+    <div class="modal view-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ viewProduct.name }}</h3>
+        <button class="close-btn" (click)="closeView()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Media gallery -->
+        <div class="view-media-gallery" *ngIf="viewProduct.media?.length">
+          <div class="view-media-main">
+            <img *ngIf="viewProduct.media[viewMediaIndex]?.type !== 'video'"
+                 [src]="viewProduct.media[viewMediaIndex]?.url || viewProduct.image"
+                 class="view-main-img" alt=""/>
+            <video *ngIf="viewProduct.media[viewMediaIndex]?.type === 'video'"
+                   #videoPlayer
+                   [src]="viewProduct.media[viewMediaIndex]?.url"
+                   class="view-main-video"
+                   controls
+                   controlsList="nodownload"
+                   preload="metadata">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div class="view-media-thumbs" *ngIf="viewProduct.media.length > 1">
+            <div class="view-thumb" *ngFor="let m of viewProduct.media; let i = index"
+                 [class.active]="viewMediaIndex === i"
+                 (click)="selectViewMedia(i)">
+              <img *ngIf="m.type !== 'video'" [src]="m.url" alt=""/>
+              <div *ngIf="m.type === 'video'" class="view-thumb-video">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="view-single-img" *ngIf="!viewProduct.media?.length && viewProduct.image">
+          <img [src]="viewProduct.image" class="view-main-img" alt=""/>
+        </div>
+
+        <!-- Details grid -->
+        <div class="view-details-grid">
+          <div class="view-detail"><span class="vd-label">Category</span><span class="vd-val"><span class="badge badge-info">{{ viewProduct.category }}</span></span></div>
+          <div class="view-detail"><span class="vd-label">Brand</span><span class="vd-val">{{ viewProduct.brand || '—' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Price</span><span class="vd-val vd-price">₹{{ viewProduct.price | number:'1.0-0' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Original Price</span><span class="vd-val">{{ viewProduct.originalPrice ? '₹' + (viewProduct.originalPrice | number:'1.0-0') : '—' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Discount</span><span class="vd-val">{{ viewProduct.discount ? viewProduct.discount + '%' : '—' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Stock</span><span class="vd-val"><span class="badge" [ngClass]="viewProduct.stock <= 0 ? 'badge-danger' : viewProduct.stock <= 5 ? 'badge-warn' : 'badge-success'">{{ viewProduct.stock }} units</span></span></div>
+          <div class="view-detail"><span class="vd-label">SKU</span><span class="vd-val">{{ viewProduct.sku || '—' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Material</span><span class="vd-val">{{ viewProduct.material || '—' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Color</span><span class="vd-val">{{ viewProduct.color || '—' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Dimensions</span><span class="vd-val">{{ viewProduct.dimensions || '—' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Weight</span><span class="vd-val">{{ viewProduct.weight || '—' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Warranty</span><span class="vd-val">{{ viewProduct.warranty || '—' }}</span></div>
+          <div class="view-detail"><span class="vd-label">Status</span><span class="vd-val"><span class="badge" [ngClass]="viewProduct.inStock ? 'badge-success' : 'badge-danger'">{{ viewProduct.inStock ? 'In Stock' : 'Out of Stock' }}</span></span></div>
+          <div class="view-detail"><span class="vd-label">Featured</span><span class="vd-val"><span class="badge" [ngClass]="viewProduct.featured ? 'badge-warn' : 'badge-info'">{{ viewProduct.featured ? '★ Featured' : 'Normal' }}</span></span></div>
+        </div>
+        <div class="view-desc" *ngIf="viewProduct.description">
+          <span class="vd-label">Description</span>
+          <p>{{ viewProduct.description }}</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="closeView()">Close</button>
+        <button class="btn btn-primary" (click)="openEdit(viewProduct); closeView()">Edit Product</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search products..." [(ngModel)]="search" (ngModelChange)="applyFilter()"/>
+    </div>
+    <select [(ngModel)]="categoryFilter" (ngModelChange)="applyFilter()">
+      <option value="">All Categories</option>
+      <option *ngFor="let c of uniqueCategories" [value]="c">{{ c }}</option>
+    </select>
+    <select [(ngModel)]="featuredFilter" (ngModelChange)="applyFilter()">
+      <option value="">All Products</option>
+      <option value="featured">★ Featured Only</option>
+      <option value="normal">Normal Only</option>
+    </select>
+    <div class="view-toggle">
+      <button class="view-toggle-btn" [class.active]="!gridView" (click)="gridView=false" title="List view">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+      <button class="view-toggle-btn" [class.active]="gridView" (click)="gridView=true" title="Grid view">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </button>
+    </div>
+    <button class="btn btn-primary" (click)="openAdd()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Product
+    </button>
+  </div>
+
+  <div class="skeleton-table" *ngIf="loading">
+    <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]"></div>
+  </div>
+
+  <!-- TABLE VIEW -->
+  <div class="card" *ngIf="!loading && !gridView">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Featured</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of paginatedItems">
+            <td>
+              <div class="product-cell">
+                <img [src]="getProductImage(p)" class="product-thumb" alt="" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22><rect width=%2240%22 height=%2240%22 fill=%22%23f3f4f6%22/></svg>'"/>
+                <div>
+                  <span class="product-name">{{ p.name }}</span>
+                  <span class="product-sku">{{ p.sku || 'No SKU' }}</span>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-info">{{ p.category }}</span></td>
+            <td>
+              <div class="price-cell">
+                <strong>₹{{ p.price | number:'1.0-0' }}</strong>
+                <span class="original-price" *ngIf="p.originalPrice > p.price">₹{{ p.originalPrice | number:'1.0-0' }}</span>
+              </div>
+            </td>
+            <td><span class="badge" [ngClass]="p.stock <= 0 ? 'badge-danger' : p.stock <= 5 ? 'badge-warn' : 'badge-success'">{{ p.stock }} units</span></td>
+            <td><span class="badge" [ngClass]="p.inStock ? 'badge-success' : 'badge-danger'">{{ p.inStock ? 'In Stock' : 'Out of Stock' }}</span></td>
+            <td><span class="badge" [ngClass]="p.featured ? 'badge-warn' : 'badge-info'">{{ p.featured ? '★ Featured' : 'Normal' }}</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="icon-btn view-btn" (click)="openView(p)" title="View">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="icon-btn edit-btn" (click)="openEdit(p)" title="Edit">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="icon-btn delete-btn" (click)="confirmDelete(p)" title="Delete">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filtered.length === 0"><td colspan="7" class="empty-row">No products found</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- Pagination controls for table view -->
+    <div class="pagination-wrapper" *ngIf="filtered.length > 0 && totalPages > 1">
+      <div class="pagination-info">
+        <span class="pag-text">Page {{ currentPage }} of {{ totalPages }} | Total: {{ filtered.length }} items</span>
+      </div>
+      <div class="pagination-controls">
+        <button class="pag-arrow" (click)="previousPage()" [disabled]="currentPage === 1" title="Previous page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="15" y1="19" x2="9" y2="12"/><line x1="15" y1="5" x2="9" y2="12"/></svg>
+        </button>
+        <button *ngFor="let page of pageNumbers" 
+                class="pag-number" 
+                [class.active]="page === currentPage"
+                (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        <button class="pag-arrow" (click)="nextPage()" [disabled]="currentPage === totalPages" title="Next page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="9" y1="19" x2="15" y2="12"/><line x1="9" y1="5" x2="15" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRID VIEW -->
+  <div class="products-grid-wrapper" *ngIf="!loading && gridView">
+    <div class="products-grid">
+      <div class="pg-card" *ngFor="let p of paginatedItems">
+        <div class="pg-img-wrap">
+          <span class="pg-status-badge" [ngClass]="p.inStock ? 'pg-active' : 'pg-inactive'">{{ p.inStock ? 'ACTIVE' : 'INACTIVE' }}</span>
+          <img [src]="getProductImage(p)" class="pg-img" alt="" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22160%22><rect width=%22200%22 height=%22160%22 fill=%22%23f1f5f9%22/></svg>'"/>
+        </div>
+        <div class="pg-body">
+          <div class="pg-name">{{ p.name }}</div>
+          <div class="pg-cat">{{ p.category }}</div>
+          <div class="pg-price">₹{{ p.price | number:'1.0-0' }}</div>
+          <span class="badge" [ngClass]="p.stock <= 0 ? 'badge-danger' : p.stock <= 5 ? 'badge-warn' : 'badge-success'">
+            {{ p.stock <= 0 ? 'Out of stock' : p.stock <= 5 ? 'Low stock' : 'In stock' }}
+          </span>
+        </div>
+        <div class="pg-footer">
+          <div class="action-btns">
+            <button class="icon-btn view-btn" (click)="openView(p)" title="View">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button class="icon-btn edit-btn" (click)="openEdit(p)" title="Edit">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="icon-btn delete-btn" (click)="confirmDelete(p)" title="Delete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>
+          <label class="pg-check"><input type="checkbox"/></label>
+        </div>
+      </div>
+      <div class="pg-empty" *ngIf="filtered.length === 0">No products found</div>
+    </div>
+    <!-- Pagination controls for grid view -->
+    <div class="pagination-wrapper" *ngIf="filtered.length > 0 && totalPages > 1">
+      <div class="pagination-info">
+        <span class="pag-text">Page {{ currentPage }} of {{ totalPages }} | Total: {{ filtered.length }} items</span>
+      </div>
+      <div class="pagination-controls">
+        <button class="pag-arrow" (click)="previousPage()" [disabled]="currentPage === 1" title="Previous page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="15" y1="19" x2="9" y2="12"/><line x1="15" y1="5" x2="9" y2="12"/></svg>
+        </button>
+        <button *ngFor="let page of pageNumbers" 
+                class="pag-number" 
+                [class.active]="page === currentPage"
+                (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        <button class="pag-arrow" (click)="nextPage()" [disabled]="currentPage === totalPages" title="Next page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="9" y1="19" x2="15" y2="12"/><line x1="9" y1="5" x2="15" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ADD / EDIT MODAL ── -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal product-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editMode ? 'Edit Product' : 'Add New Product' }}</h3>
+        <button class="close-btn" (click)="closeModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+
+        <!-- ── MEDIA SECTION ── -->
+        <div class="media-section">
+          <div class="media-section-header">
+            <span class="media-section-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Media (Images &amp; Videos)
+            </span>
+            <label class="media-upload-btn" [class.uploading]="uploadingMedia">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              {{ uploadingMedia ? 'Uploading...' : 'Upload Files' }}
+              <input type="file" accept="image/*,video/*" multiple (change)="onMediaUpload($event)" hidden/>
+            </label>
+          </div>
+
+          <!-- Media grid -->
+          <div class="media-grid" *ngIf="mediaFiles.length > 0">
+            <div class="media-item" *ngFor="let m of mediaFiles; let i = index" [class.is-cover]="m.url === form.image">
+              <div class="media-thumb">
+                <img *ngIf="m.type === 'image'" [src]="m.url" alt=""/>
+                <div *ngIf="m.type === 'video'" class="media-video-thumb">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  <span>Video</span>
+                </div>
+                <div class="media-overlay">
+                  <button class="media-action-btn cover-btn" (click)="setCover(i)" title="Set as cover" *ngIf="m.type === 'image'">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  </button>
+                  <button class="media-action-btn featured-btn" (click)="setFeatured(i)" title="Set as featured image" *ngIf="m.type === 'image'">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                  </button>
+                  <button class="media-action-btn remove-btn" (click)="removeMedia(i)" title="Remove">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              </div>
+              <span class="media-label">
+                {{ m.url === form.featuredImage ? '★ Featured' : m.url === form.image ? '★ Cover' : m.name.slice(0,12) || m.type }}
+              </span>
+            </div>
+
+            <!-- Add more slot -->
+            <label class="media-add-slot">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Add more</span>
+              <input type="file" accept="image/*,video/*" multiple (change)="onMediaUpload($event)" hidden/>
+            </label>
+          </div>
+
+          <!-- Empty drop zone -->
+          <label class="media-dropzone" *ngIf="mediaFiles.length === 0">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Click or drag images &amp; videos here</span>
+            <small>Supports JPG, PNG, WebP, MP4, MOV</small>
+            <input type="file" accept="image/*,video/*" multiple (change)="onMediaUpload($event)" hidden/>
+          </label>
+        </div>
+
+        <!-- ── PRODUCT DETAILS ── -->
+        <div class="form-section-title">Product Details</div>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Product Name *</label>
+            <input type="text" [(ngModel)]="form.name" placeholder="e.g. Luxe Sofa Set"/>
+          </div>
+          <div class="field">
+            <label>Category *</label>
+            <select [(ngModel)]="form.category">
+              <option value="">Select category</option>
+              <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Brand</label>
+            <input type="text" [(ngModel)]="form.brand" placeholder="Brand name"/>
+          </div>
+          <div class="field">
+            <label>
+              Price (₹) *
+              <span class="price-live-badge" *ngIf="form.discount > 0 && form.originalPrice > 0">
+                {{ form.discount }}% off · saves ₹{{ (form.originalPrice * form.discount / 100) | number:'1.0-0' }}
+              </span>
+            </label>
+            <input type="number" [(ngModel)]="form.price" placeholder="0"/>
+          </div>
+          <div class="field">
+            <label>Original Price (₹)</label>
+            <input type="number" [(ngModel)]="form.originalPrice"
+              (ngModelChange)="onDiscountChange()" placeholder="0"/>
+          </div>
+          <div class="field">
+            <label>Discount (%)</label>
+            <input type="number" [(ngModel)]="form.discount"
+              (ngModelChange)="onDiscountChange()" placeholder="0" min="0" max="100"/>
+          </div>
+          <div class="field">
+            <label>Stock Quantity</label>
+            <input type="number" [(ngModel)]="form.stock" placeholder="0"/>
+          </div>
+          <div class="field">
+            <label>SKU</label>
+            <input type="text" [(ngModel)]="form.sku" placeholder="SKU-001"/>
+          </div>
+          <div class="field">
+            <label>Material</label>
+            <input type="text" [(ngModel)]="form.material" placeholder="Wood, Fabric..."/>
+          </div>
+          <div class="field">
+            <label>Color</label>
+            <input type="text" [(ngModel)]="form.color" placeholder="Brown, White..."/>
+          </div>
+          <div class="field">
+            <label>Dimensions</label>
+            <input type="text" [(ngModel)]="form.dimensions" placeholder="L x W x H cm"/>
+          </div>
+          <div class="field">
+            <label>Weight</label>
+            <input type="text" [(ngModel)]="form.weight" placeholder="e.g. 25 kg"/>
+          </div>
+          <div class="field">
+            <label>Warranty</label>
+            <input type="text" [(ngModel)]="form.warranty" placeholder="1 Year"/>
+          </div>
+          <div class="field checkboxes">
+            <label class="checkbox-label"><input type="checkbox" [(ngModel)]="form.inStock"/> In Stock</label>
+            <label class="checkbox-label"><input type="checkbox" [(ngModel)]="form.featured"/> Featured</label>
+            <label class="checkbox-label"><input type="checkbox" [(ngModel)]="form.premiumCollection"/> 👑 Premium Collection</label>
+          </div>
+          <div class="field" *ngIf="form.featured">
+            <label>Featured For</label>
+            <select [(ngModel)]="form.featuredFor">
+              <option value="both">Navbar &amp; Home Page</option>
+              <option value="navbar">Navbar Only</option>
+              <option value="homepage">Home Page Only</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Featured Image URL</label>
+            <input type="text" [(ngModel)]="form.featuredImage" placeholder="Optional explicit featured image URL" />
+          </div>
+          <div class="field full">
+            <label>Description</label>
+            <textarea [(ngModel)]="form.description" rows="3" placeholder="Product description..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="save()" [disabled]="saving">
+          <span *ngIf="!saving">{{ editMode ? 'Update Product' : 'Add Product' }}</span>
+          <span *ngIf="saving" class="spinner-sm"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

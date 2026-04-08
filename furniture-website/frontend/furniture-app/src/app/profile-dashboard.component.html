@@ -1,0 +1,538 @@
+<app-shared-navbar 
+
+
+
+
+  [cartItems]="0"
+  [wishlistItems]="stats.wishlistCount"
+  [notifications]="0"
+  [currentRoute]="'profile'"
+  (cartClick)="openCart()"
+  (wishlistClick)="openWishlist()"
+  (notificationClick)="openNotifications()"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<!-- Profile Dashboard -->
+<div class="profile-dashboard">
+  <div class="dashboard-container">
+    
+    <!-- Success/Error Toast -->
+    <div class="toast-notification success" *ngIf="successMessage">
+      <i class="fas fa-check-circle"></i>
+      <span>{{successMessage}}</span>
+    </div>
+    <div class="toast-notification error" *ngIf="errorMessage">
+      <i class="fas fa-exclamation-circle"></i>
+      <span>{{errorMessage}}</span>
+    </div>
+    
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-header">
+        <div class="user-avatar">
+          <img *ngIf="profileImage" [src]="profileImage" alt="Profile">
+          <div *ngIf="!profileImage" class="avatar-placeholder">
+            <i class="fas fa-user"></i>
+          </div>
+        </div>
+        <div class="user-info">
+          <h3>{{userName || 'User'}}</h3>
+          <p>{{userEmail}}</p>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button class="nav-item" [class.active]="activeSection === 'overview'" (click)="setActiveSection('overview')">
+          <i class="fas fa-th-large"></i>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" [class.active]="activeSection === 'orders'" (click)="setActiveSection('orders')">
+          <i class="fas fa-shopping-bag"></i>
+          <span>Orders</span>
+          <span class="badge" *ngIf="stats.totalOrders > 0">{{stats.totalOrders}}</span>
+        </button>
+        <button class="nav-item" [class.active]="activeSection === 'addresses'" (click)="setActiveSection('addresses')">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>Addresses</span>
+        </button>
+        <button class="nav-item" [class.active]="activeSection === 'wishlist'" (click)="setActiveSection('wishlist')">
+          <i class="fas fa-heart"></i>
+          <span>Wishlist</span>
+          <span class="badge" *ngIf="stats.wishlistCount > 0">{{stats.wishlistCount}}</span>
+        </button>
+        <button class="nav-item" [class.active]="activeSection === 'security'" (click)="setActiveSection('security')">
+          <i class="fas fa-shield-alt"></i>
+          <span>Security</span>
+        </button>
+        <button class="nav-item logout" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </button>
+      </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="dashboard-content">
+      
+      <!-- OVERVIEW SECTION -->
+      <div class="content-section" *ngIf="activeSection === 'overview'">
+        <div class="section-header">
+          <h1>Account Overview</h1>
+          <p>Manage your profile and view account summary</p>
+        </div>
+        
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon orders">
+              <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{stats.totalOrders}}</h3>
+              <p>Total Orders</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon pending">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{stats.pendingOrders}}</h3>
+              <p>Pending Orders</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon wishlist">
+              <i class="fas fa-heart"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{stats.wishlistCount}}</h3>
+              <p>Wishlist Items</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon addresses">
+              <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{stats.addressCount}}</h3>
+              <p>Saved Addresses</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon member">
+              <i class="fas fa-crown"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{ memberSince }}</h3>
+              <p>Member Since</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Profile Card -->
+        <div class="profile-card">
+          <div class="card-header">
+            <h2>Profile Information</h2>
+            <button class="btn-edit" (click)="showEditProfileModal = true">
+              <i class="fas fa-edit"></i> Edit Profile
+            </button>
+          </div>
+          <div class="profile-details">
+            <div class="profile-avatar-large">
+              <img *ngIf="profileImage && !uploadingImage" [src]="profileImage" alt="Profile">
+              <div *ngIf="uploadingImage" class="uploading">
+                <i class="fas fa-spinner fa-spin"></i>
+              </div>
+              <div *ngIf="!profileImage && !uploadingImage" class="avatar-placeholder-large">
+                <i class="fas fa-user"></i>
+              </div>
+              <label for="profileImageInput" class="avatar-edit-btn">
+                <i class="fas fa-camera"></i>
+              </label>
+              <input type="file" id="profileImageInput" accept="image/*" (change)="onImageSelect($event)" hidden>
+            </div>
+            <div class="profile-info-grid">
+              <div class="info-item">
+                <label>Full Name</label>
+                <p>{{userName || 'Not set'}}</p>
+              </div>
+              <div class="info-item">
+                <label>Email Address</label>
+                <p>{{userEmail || 'Not set'}}</p>
+              </div>
+              <div class="info-item">
+                <label>Phone Number</label>
+                <p>{{userPhone || 'Not set'}}</p>
+              </div>
+              <div class="info-item">
+                <label>Member Since</label>
+                <p>January 2024</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- ORDERS SECTION -->
+      <div class="content-section" *ngIf="activeSection === 'orders'">
+        <div class="section-header">
+          <h1>My Orders</h1>
+          <p>Track and manage your orders</p>
+        </div>
+        
+        <div class="orders-empty" *ngIf="orders.length === 0">
+          <i class="fas fa-shopping-bag"></i>
+          <h3>No orders yet</h3>
+          <p>Start shopping to see your orders here</p>
+          <button class="btn-primary" (click)="router.navigate(['/products'])">
+            Browse Products
+          </button>
+        </div>
+        
+        <div class="orders-list" *ngIf="orders.length > 0">
+          <div class="order-card" *ngFor="let order of orders">
+            <div class="order-header">
+              <div>
+                <h3>Order #{{order.orderId}}</h3>
+                <p class="order-date">{{order.orderDate | date:'MMM d, y'}}</p>
+              </div>
+              <span class="status-badge" [class]="'status-' + order.status">
+                {{order.status | titlecase}}
+              </span>
+            </div>
+            <div class="order-items">
+              <div class="order-item" *ngFor="let item of order.items">
+                <img [src]="item.image || 'assets/placeholder.jpg'" [alt]="item.name">
+                <div class="item-info">
+                  <h4>{{item.name}}</h4>
+                  <p>Qty: {{item.quantity}} × ₹{{item.price}}</p>
+                </div>
+              </div>
+            </div>
+            <div class="order-footer">
+              <div class="order-total">
+                <span>Total:</span>
+                <strong>₹{{order.total}}</strong>
+              </div>
+              <button class="btn-view" (click)="router.navigate(['/my-orders'], {queryParams: {orderId: order.orderId}})">
+                View Details
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- ADDRESSES SECTION -->
+      <div class="content-section" *ngIf="activeSection === 'addresses'">
+        <div class="section-header">
+          <h1>Saved Addresses</h1>
+          <button class="btn-add" (click)="openAddAddressModal()">
+            <i class="fas fa-plus"></i> Add New Address
+          </button>
+        </div>
+        
+        <div class="addresses-empty" *ngIf="addresses.length === 0">
+          <i class="fas fa-map-marker-alt"></i>
+          <h3>No addresses saved</h3>
+          <p>Add your delivery addresses for faster checkout</p>
+        </div>
+        
+        <div class="addresses-grid" *ngIf="addresses.length > 0">
+          <div class="address-card" *ngFor="let address of addresses" [class.default]="address.isDefault">
+            <div class="address-header">
+              <span class="address-label">{{address.label}}</span>
+              <span class="default-badge" *ngIf="address.isDefault">Default</span>
+            </div>
+            <div class="address-body">
+              <h4>{{address.fullName}}</h4>
+              <p>{{address.addressLine1}}</p>
+              <p *ngIf="address.addressLine2">{{address.addressLine2}}</p>
+              <p>{{address.city}}, {{address.state}} - {{address.pincode}}</p>
+              <p class="phone">📞 {{address.phone}}</p>
+            </div>
+            <div class="address-actions">
+              <button class="btn-icon" (click)="editAddress(address)" title="Edit">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn-icon" (click)="setDefaultAddress(address.id)" title="Set as default" *ngIf="!address.isDefault">
+                <i class="fas fa-star"></i>
+              </button>
+              <button class="btn-icon delete" (click)="deleteAddress(address.id)" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- WISHLIST SECTION -->
+      <div class="content-section" *ngIf="activeSection === 'wishlist'">
+        <div class="section-header">
+          <h1>My Wishlist</h1>
+          <p>{{stats.wishlistCount}} items saved</p>
+        </div>
+        
+        <div class="wishlist-empty" *ngIf="wishlistItems.length === 0">
+          <i class="fas fa-heart"></i>
+          <h3>Your wishlist is empty</h3>
+          <p>Save your favorite items for later</p>
+          <button class="btn-primary" (click)="router.navigate(['/products'])">
+            Browse Products
+          </button>
+        </div>
+        
+        <div class="wishlist-grid" *ngIf="wishlistItems.length > 0">
+          <div class="wishlist-item" *ngFor="let item of wishlistItems">
+            <button class="remove-btn" (click)="removeFromWishlist(item.id)">
+              <i class="fas fa-times"></i>
+            </button>
+            <img [src]="item.image" [alt]="item.name">
+            <div class="item-details">
+              <h4>{{item.name}}</h4>
+              <p class="price">₹{{item.price}}</p>
+              <button class="btn-cart" (click)="moveToCart(item)">
+                <i class="fas fa-shopping-cart"></i> Move to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- SECURITY SECTION -->
+      <div class="content-section" *ngIf="activeSection === 'security'">
+        <div class="section-header">
+          <h1>Security Settings</h1>
+          <p>Manage your password and security preferences</p>
+        </div>
+        
+        <!-- Password Card -->
+        <div class="security-card">
+          <div class="card-icon key">
+            <i class="fas fa-key"></i>
+          </div>
+          <div class="card-content">
+            <h3>Password</h3>
+            <p>Change your account password</p>
+          </div>
+          <button class="btn-action" (click)="showPasswordModal = true">
+            Change Password
+          </button>
+        </div>
+        
+        <!-- 2FA Card -->
+        <div class="security-card twofa">
+          <div class="card-icon shield">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <div class="card-content">
+            <h3>Two-Factor Authentication</h3>
+            <p>Add an extra layer of security to your account</p>
+            <div class="twofa-status">
+              <span class="status-indicator" [class.enabled]="is2FAEnabled"></span>
+              <span>{{is2FAEnabled ? 'Enabled' : 'Disabled'}}</span>
+            </div>
+          </div>
+          <button class="btn-toggle" [class.enabled]="is2FAEnabled" (click)="toggle2FA()">
+            {{is2FAEnabled ? 'Disable' : 'Enable'}}
+          </button>
+        </div>
+      </div>
+      
+    </main>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" *ngIf="showEditProfileModal" (click)="showEditProfileModal = false">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Edit Profile</h2>
+      <button class="close-btn" (click)="showEditProfileModal = false">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" formControlName="fullName" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" formControlName="email" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" formControlName="phone" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" formControlName="dateOfBirth" class="form-input">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="showEditProfileModal = false">Cancel</button>
+        <button type="submit" class="btn-save" [disabled]="savingProfile">
+          <i class="fas fa-spinner fa-spin" *ngIf="savingProfile"></i>
+          {{savingProfile ? 'Saving...' : 'Save Changes'}}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add/Edit Address Modal -->
+<div class="modal-overlay" *ngIf="showAddAddressModal" (click)="showAddAddressModal = false">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{editingAddressId ? 'Edit' : 'Add'}} Address</h2>
+      <button class="close-btn" (click)="showAddAddressModal = false">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <form [formGroup]="addressForm" (ngSubmit)="saveAddress()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Label</label>
+          <select formControlName="label" class="form-input">
+            <option value="Home">Home</option>
+            <option value="Work">Work</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" formControlName="fullName" class="form-input">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" formControlName="phone" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Address Line 1</label>
+        <input type="text" formControlName="addressLine1" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Address Line 2 (Optional)</label>
+        <input type="text" formControlName="addressLine2" class="form-input">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" formControlName="city" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>State</label>
+          <input type="text" formControlName="state" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>Pincode</label>
+          <input type="text" formControlName="pincode" class="form-input">
+        </div>
+      </div>
+      <div class="form-group checkbox">
+        <label>
+          <input type="checkbox" formControlName="isDefault">
+          <span>Set as default address</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="showAddAddressModal = false">Cancel</button>
+        <button type="submit" class="btn-save" [disabled]="savingAddress">
+          <i class="fas fa-spinner fa-spin" *ngIf="savingAddress"></i>
+          {{savingAddress ? 'Saving...' : 'Save Address'}}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal-overlay" *ngIf="showPasswordModal" (click)="showPasswordModal = false">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Change Password</h2>
+      <button class="close-btn" (click)="showPasswordModal = false">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" formControlName="currentPassword" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" formControlName="newPassword" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input type="password" formControlName="confirmPassword" class="form-input">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="showPasswordModal = false">Cancel</button>
+        <button type="submit" class="btn-save" [disabled]="changingPassword">
+          <i class="fas fa-spinner fa-spin" *ngIf="changingPassword"></i>
+          {{changingPassword ? 'Changing...' : 'Change Password'}}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 2FA Modal -->
+<div class="modal-overlay" *ngIf="show2FAModal" (click)="close2FAModal()">
+  <div class="modal-content twofa-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Two-Factor Authentication</h2>
+      <button class="close-btn" (click)="close2FAModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <!-- Step 1: Send OTP -->
+    <div class="twofa-step" *ngIf="twoFAStep === 'send'">
+      <div class="twofa-icon">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+      <h3>{{is2FAEnabled ? 'Disable' : 'Enable'}} Two-Factor Authentication</h3>
+      <p>We'll send a verification code to your email address to confirm this action.</p>
+      <button class="btn-primary full-width" (click)="send2FAOTP()" [disabled]="otpLoading">
+        <i class="fas fa-spinner fa-spin" *ngIf="otpLoading"></i>
+        {{otpLoading ? 'Sending...' : 'Send Verification Code'}}
+      </button>
+      <p class="error-text" *ngIf="otpError">{{otpError}}</p>
+    </div>
+    
+    <!-- Step 2: Verify OTP -->
+    <div class="twofa-step" *ngIf="twoFAStep === 'verify'">
+      <div class="twofa-icon">
+        <i class="fas fa-envelope-open-text"></i>
+      </div>
+      <h3>Enter Verification Code</h3>
+      <p>We've sent a 6-digit code to <strong>{{maskedEmail}}</strong></p>
+      <input type="text" class="otp-input" [(ngModel)]="otpCode" maxlength="6" placeholder="000000" (keyup.enter)="verify2FAOTP()">
+      <button class="btn-primary full-width" (click)="verify2FAOTP()" [disabled]="otpLoading || otpCode.length < 6">
+        <i class="fas fa-spinner fa-spin" *ngIf="otpLoading"></i>
+        {{otpLoading ? 'Verifying...' : 'Verify Code'}}
+      </button>
+      <p class="error-text" *ngIf="otpError">{{otpError}}</p>
+      <button class="btn-link" (click)="resendOTP()" [disabled]="otpResendTimer > 0">
+        <i class="fas fa-redo"></i>
+        {{otpResendTimer > 0 ? 'Resend in ' + otpResendTimer + 's' : 'Resend Code'}}
+      </button>
+    </div>
+    
+    <!-- Step 3: Success -->
+    <div class="twofa-step success" *ngIf="twoFAStep === 'success'">
+      <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h3>Success!</h3>
+      <p>Two-Factor Authentication has been {{is2FAEnabled ? 'enabled' : 'disabled'}} successfully.</p>
+    </div>
+  </div>
+</div>
+
+<app-shared-footer (newsletterSubscribe)="onNewsletterSubscribe($event)"></app-shared-footer>

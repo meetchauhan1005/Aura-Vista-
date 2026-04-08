@@ -1,0 +1,408 @@
+<div class="page">
+  <div class="toast" [class.show]="toast" [class.toast-error]="toastType==='error'" [class.toast-success]="toastType==='success'" [class.toast-info]="toastType==='info'">
+    <span class="toast-icon">
+      <svg *ngIf="toastType==='success'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <svg *ngIf="toastType==='error'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      <svg *ngIf="toastType==='info'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </span>
+    <span>{{ toast }}</span>
+    <button class="toast-dismiss-btn" (click)="toast = ''">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div class="modal-overlay" *ngIf="selectedOrder" (click)="closeOrder()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Order: {{ selectedOrder.orderId }}</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-ghost" style="padding:6px 12px;font-size:12px" *ngIf="!editingOrder" (click)="startEdit()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </button>
+          <button class="close-btn" (click)="closeOrder()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+
+        <!-- VIEW MODE -->
+        <ng-container *ngIf="!editingOrder">
+          <div class="order-detail-grid">
+            <div class="detail-section">
+              <h4>Customer Info</h4>
+              <p><strong>Name:</strong> {{ selectedOrder.customerName }}</p>
+              <p><strong>Email:</strong> {{ selectedOrder.customerEmail }}</p>
+              <p><strong>Phone:</strong> {{ selectedOrder.customerPhone || '—' }}</p>
+              <p><strong>Address:</strong> {{ selectedOrder.shippingAddress || '—' }}</p>
+            </div>
+            <div class="detail-section">
+              <h4>Order Info</h4>
+              <p><strong>Date:</strong> {{ selectedOrder.orderDate | date:'dd MMM yyyy, HH:mm' }}</p>
+              <p><strong>Payment:</strong> {{ selectedOrder.paymentMethod | uppercase }}</p>
+              <p><strong>Status:</strong> <span class="badge" [ngClass]="statusClass(selectedOrder.status)">{{ selectedOrder.status }}</span></p>
+              <p><strong>Total:</strong> <strong>₹{{ selectedOrder.total | number:'1.0-0' }}</strong></p>
+              <ng-container *ngIf="selectedOrder.returns?.length > 0">
+                <hr style="border:none;border-top:1px solid var(--card-border);margin:10px 0 8px"/>
+                <p style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Return Info</p>
+                <ng-container *ngFor="let r of selectedOrder.returns; let i = index">
+                  <p *ngIf="selectedOrder.returns.length > 1"><strong>Return {{ i + 1 }}:</strong></p>
+                  <p><strong>Status:</strong> <span class="badge" [ngClass]="returnStatusClass(r.status)">{{ r.status | titlecase }}</span></p>
+                  <p><strong>Reason:</strong> {{ r.reason | titlecase }}</p>
+                  <p *ngIf="r.description"><strong>Details:</strong> {{ r.description }}</p>
+                  <p><strong>Item:</strong> {{ getReturnItemName(selectedOrder, r.itemId) }}</p>
+                  <p><strong>Requested:</strong> {{ r.requestDate | date:'dd MMM yyyy' }}</p>
+                </ng-container>
+              </ng-container>
+            </div>
+          </div>
+          <h4 style="margin:16px 0 10px">Items</h4>
+          <table class="data-table">
+            <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let item of selectedOrder.items">
+                <td>{{ item.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.price | number:'1.0-0' }}</td>
+                <td>₹{{ (item.price * item.quantity) | number:'1.0-0' }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Returns section in order detail -->
+          <ng-container *ngIf="selectedOrder.returns?.length > 0">
+            <h4 style="margin:20px 0 10px;display:flex;align-items:center;gap:8px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+              Return Requests
+              <span class="badge badge-warn" style="font-size:10px">{{ selectedOrder.returns.length }}</span>
+            </h4>
+            <div class="return-detail-card" *ngFor="let r of selectedOrder.returns">
+              <div class="return-detail-header">
+                <div class="return-detail-left">
+                  <span class="badge" [ngClass]="returnStatusClass(r.status)">{{ r.status | titlecase }}</span>
+                  <span style="font-family:monospace;font-size:11px;color:var(--text-2)">{{ r.returnId }}</span>
+                </div>
+                <div class="return-detail-actions" *ngIf="r.status === 'requested'">
+                  <button class="btn btn-sm btn-success" (click)="approveReturnInline(r.returnId)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    Approve
+                  </button>
+                  <button class="btn btn-sm btn-danger" (click)="rejectReturnInline(r.returnId)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    Reject
+                  </button>
+                </div>
+              </div>
+              <div class="return-detail-body">
+                <p><strong>Item:</strong> {{ getReturnItemName(selectedOrder, r.itemId) }}</p>
+                <p><strong>Reason:</strong> {{ r.reason | titlecase }}</p>
+                <p *ngIf="r.description"><strong>Details:</strong> {{ r.description }}</p>
+                <p><strong>Requested:</strong> {{ r.requestDate | date:'dd MMM yyyy, HH:mm' }}</p>
+                <p *ngIf="r.approvedDate"><strong>Approved:</strong> {{ r.approvedDate | date:'dd MMM yyyy, HH:mm' }}</p>
+
+                <!-- Refund section — shown when approved -->
+                <div class="refund-section" *ngIf="r.status === 'approved'">
+                  <div class="refund-section-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    Process Refund
+                    <span class="badge" [ngClass]="selectedOrder.razorpayPaymentId ? 'badge-info' : 'badge-warn'" style="font-size:10px;margin-left:4px">
+                      {{ selectedOrder.razorpayPaymentId ? 'Razorpay' : 'Manual (COD)' }}
+                    </span>
+                  </div>
+                  <div class="refund-amount-row">
+                    <label>Refund Amount (&#8377;)</label>
+                    <input type="number" class="refund-amount-input"
+                      [placeholder]="selectedOrder.total"
+                      [(ngModel)]="refundAmounts[r.returnId]"
+                      min="1" [max]="selectedOrder.total" />
+                    <span class="refund-hint">Leave blank to refund full order amount (&#8377;{{ selectedOrder.total | number:'1.0-0' }})</span>
+                  </div>
+                  <button class="btn btn-refund" [disabled]="isRefunding[r.returnId]" (click)="processRefund(r.returnId)">
+                    <span class="spinner-sm" *ngIf="isRefunding[r.returnId]"></span>
+                    <svg *ngIf="!isRefunding[r.returnId]" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    {{ isRefunding[r.returnId] ? 'Processing...' : 'Process Refund' }}
+                  </button>
+                </div>
+
+                <!-- Refund done — shown when completed -->
+                <div class="refund-done" *ngIf="r.status === 'completed' && r.refundId">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  Refund of &#8377;{{ r.refundAmount | number:'1.0-0' }} processed
+                  <span style="font-family:monospace;font-size:10px;opacity:.7;margin-left:6px">{{ r.refundId }}</span>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+
+        <!-- EDIT MODE -->
+        <ng-container *ngIf="editingOrder">
+          <div class="order-detail-grid">
+            <div class="detail-section">
+              <h4>Customer Info</h4>
+              <p><strong>Name:</strong> {{ selectedOrder.customerName }}</p>
+              <p><strong>Email:</strong> {{ selectedOrder.customerEmail }}</p>
+              <div class="field" style="margin-top:8px">
+                <label>Phone</label>
+                <input type="text" [(ngModel)]="editForm.customerPhone" placeholder="Phone number"/>
+              </div>
+              <div class="field" style="margin-top:8px">
+                <label>Shipping Address</label>
+                <textarea [(ngModel)]="editForm.shippingAddress" rows="3" placeholder="Shipping address"></textarea>
+              </div>
+            </div>
+            <div class="detail-section">
+              <h4>Order Info</h4>
+              <p><strong>Date:</strong> {{ selectedOrder.orderDate | date:'dd MMM yyyy, HH:mm' }}</p>
+              <p><strong>Payment:</strong> {{ selectedOrder.paymentMethod | uppercase }}</p>
+              <p><strong>Total:</strong> <strong>₹{{ selectedOrder.total | number:'1.0-0' }}</strong></p>
+              <div class="field" style="margin-top:8px">
+                <label>Status</label>
+                <select [(ngModel)]="editForm.status">
+                  <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+      </div>
+      <div class="modal-footer">
+        <ng-container *ngIf="!editingOrder">
+          <button class="btn btn-ghost" (click)="closeOrder()">Close</button>
+        </ng-container>
+        <ng-container *ngIf="editingOrder">
+          <button class="btn btn-ghost" (click)="cancelEdit()">Cancel</button>
+          <button class="btn btn-primary" (click)="saveEdit()">Save Changes</button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="filters-bar">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search by order ID or customer..." [(ngModel)]="search" (ngModelChange)="applyFilter()"/>
+    </div>
+    <!-- Order status filter — all orders view -->
+    <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilter()" *ngIf="viewMode === 'all'">
+      <option value="">All Statuses</option>
+      <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+    </select>
+    <!-- Return status filter — returns view -->
+    <select [(ngModel)]="returnStatusFilter" (ngModelChange)="applyFilter()" *ngIf="viewMode === 'returns'">
+      <option value="">All Return Statuses</option>
+      <option *ngFor="let s of returnStatuses" [value]="s">{{ s | titlecase }}</option>
+    </select>
+    <div class="view-toggle">
+      <button class="view-toggle-btn" [class.active]="!gridView" (click)="gridView=false" title="List view">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+      <button class="view-toggle-btn" [class.active]="gridView" (click)="gridView=true" title="Grid view">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="skeleton-table" *ngIf="loading">
+    <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]"></div>
+  </div>
+
+  <!-- TABLE VIEW -->
+  <div class="card" *ngIf="!loading && !gridView">
+    <div class="table-wrap">
+
+      <!-- RETURNS TABLE -->
+      <table class="data-table" *ngIf="viewMode === 'returns'">
+        <thead>
+          <tr><th>Return ID</th><th>Order ID</th><th>Customer</th><th>Item</th><th>Reason</th><th>Requested</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let o of filtered">
+            <ng-container *ngFor="let r of o.returns">
+              <tr *ngIf="!returnStatusFilter || r.status === returnStatusFilter">
+                <td><span class="order-id">{{ r.returnId }}</span></td>
+                <td><span class="order-id">{{ o.orderId }}</span></td>
+                <td>
+                  <span style="font-weight:600">{{ o.customerName }}</span>
+                  <span class="text-muted" style="display:block;font-size:11px">{{ o.customerEmail }}</span>
+                </td>
+                <td>{{ getReturnItemName(o, r.itemId) }}</td>
+                <td>
+                  <span style="font-weight:500">{{ r.reason }}</span>
+                  <span class="text-muted" style="display:block;font-size:11px">{{ r.description }}</span>
+                </td>
+                <td class="text-muted">{{ r.requestDate | date:'dd MMM yyyy' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="returnStatusClass(r.status)">{{ r.status | titlecase }}</span>
+                </td>
+                <td>
+                  <div class="action-btns">
+                    <button class="icon-btn view-btn" (click)="viewOrder(o)" title="View Order">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button class="icon-btn edit-btn" *ngIf="r.status === 'requested'" (click)="approveReturn(o.orderId, r.returnId)" title="Approve Return">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </button>
+                    <button class="icon-btn delete-btn" *ngIf="r.status === 'requested'" (click)="rejectReturn(o.orderId, r.returnId)" title="Reject Return">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+          </ng-container>
+          <tr *ngIf="filtered.length === 0">
+            <td colspan="8" class="empty-row">No return requests found</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ORDERS TABLE -->
+      <table class="data-table" *ngIf="viewMode !== 'returns'">
+        <thead>
+          <tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let o of filtered">
+            <td><span class="order-id">{{ o.orderId }}</span></td>
+            <td>
+              <div>
+                <span style="font-weight:600">{{ o.customerName }}</span>
+                <span class="text-muted" style="display:block;font-size:11px">{{ o.customerEmail }}</span>
+              </div>
+            </td>
+            <td>{{ o.itemCount || o.items?.length || 0 }} items</td>
+            <td><strong>₹{{ o.total | number:'1.0-0' }}</strong></td>
+            <td>
+              <div class="pay-method-cell">
+                <span class="pay-icon" [ngClass]="'pay-' + (o.paymentMethod || 'cod')">
+                  <svg *ngIf="o.paymentMethod==='card' || o.paymentMethod==='credit_card'" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                  <svg *ngIf="o.paymentMethod==='upi'" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                  <svg *ngIf="o.paymentMethod==='netbanking'" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                  <svg *ngIf="o.paymentMethod==='wallet'" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+                  <svg *ngIf="o.paymentMethod==='emi'" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  <svg *ngIf="!o.paymentMethod || o.paymentMethod==='cod'" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                </span>
+                <span class="pay-label">{{ formatPaymentMethod(o.paymentMethod) }}</span>
+              </div>
+            </td>
+            <td>
+              <select class="status-select" [ngModel]="o.status" (ngModelChange)="updateStatus(o, $event)">
+                <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+              </select>
+            </td>
+            <td class="text-muted" style="font-size:12px">{{ o.orderDate | date:'dd MMM yyyy' }}</td>
+            <td>
+              <button class="icon-btn view-btn" (click)="viewOrder(o)" title="View Details">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="filtered.length === 0">
+            <td colspan="8" class="empty-row">No orders found</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+  <!-- GRID VIEW -->
+  <div class="products-grid" *ngIf="!loading && gridView">
+
+    <!-- RETURNS GRID -->
+    <ng-container *ngIf="viewMode === 'returns'">
+      <ng-container *ngFor="let o of filtered">
+        <ng-container *ngFor="let r of o.returns">
+          <div class="pg-card" *ngIf="!returnStatusFilter || r.status === returnStatusFilter">
+            <div class="pg-img-wrap">
+              <span class="pg-status-badge" [ngClass]="{
+                'pg-active': r.status==='approved' || r.status==='completed',
+                'pg-inactive': r.status==='rejected',
+                'og-pending': r.status==='requested'
+              }">{{ r.status | uppercase }}</span>
+              <img [src]="getItemImage(o, r.itemId)" class="pg-img" alt=""
+                onerror="this.src='assets/placeholder.png'"/>
+            </div>
+            <div class="pg-body">
+              <div class="pg-name">{{ o.customerName }}</div>
+              <div class="pg-cat">{{ getReturnItemName(o, r.itemId) }}</div>
+              <div class="pg-cat" style="color:var(--text-2);font-size:11px;margin-top:2px">{{ r.reason }}</div>
+              <div class="og-meta" style="margin-top:6px">
+                <span class="badge" [ngClass]="returnStatusClass(r.status)">{{ r.status | titlecase }}</span>
+                <span class="text-muted" style="font-size:11px">{{ r.requestDate | date:'dd MMM' }}</span>
+              </div>
+            </div>
+            <div class="pg-footer">
+              <div class="action-btns">
+                <button class="icon-btn view-btn" (click)="viewOrder(o)" title="View Order">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="icon-btn edit-btn" *ngIf="r.status === 'requested'" (click)="approveReturn(o.orderId, r.returnId)" title="Approve">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <button class="icon-btn delete-btn" *ngIf="r.status === 'requested'" (click)="rejectReturn(o.orderId, r.returnId)" title="Reject">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              <span class="text-muted" style="font-size:10px;font-family:monospace">{{ r.returnId?.slice(-6) }}</span>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+      <div class="pg-empty" *ngIf="filtered.length === 0">No return requests found</div>
+    </ng-container>
+
+    <!-- ORDERS GRID -->
+    <ng-container *ngIf="viewMode !== 'returns'">
+      <div class="pg-card" *ngFor="let o of filtered">
+        <div class="pg-img-wrap">
+          <span class="pg-status-badge" [ngClass]="{
+            'pg-active': o.status==='completed' || o.status==='delivered',
+            'pg-inactive': o.status==='cancelled',
+            'og-pending': o.status==='pending',
+            'og-processing': o.status==='processing',
+            'og-shipped': o.status==='shipped'
+          }">{{ o.status | uppercase }}</span>
+          <img [src]="getItemImage(o)" class="pg-img" alt=""
+            onerror="this.src='assets/placeholder.png'" />
+        </div>
+        <div class="pg-body">
+          <div class="pg-name">{{ o.customerName }}</div>
+          <div class="pg-cat">{{ o.items?.[0]?.name || o.customerEmail }}</div>
+          <div class="pg-price">₹{{ o.total | number:'1.0-0' }}</div>
+          <div class="og-meta">
+            <div class="pay-method-cell">
+              <span class="pay-icon" [ngClass]="'pay-' + (o.paymentMethod || 'cod')">
+                <svg *ngIf="o.paymentMethod==='card' || o.paymentMethod==='credit_card'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                <svg *ngIf="o.paymentMethod==='upi'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <svg *ngIf="o.paymentMethod==='netbanking'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                <svg *ngIf="o.paymentMethod==='wallet'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+                <svg *ngIf="o.paymentMethod==='emi'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <svg *ngIf="!o.paymentMethod || o.paymentMethod==='cod'" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+              </span>
+              <span class="pay-label" style="font-size:11px">{{ formatPaymentMethod(o.paymentMethod) }}</span>
+            </div>
+            <span class="text-muted" style="font-size:11px">#{{ o.orderId?.slice(-6) }}</span>
+          </div>
+        </div>
+        <div class="pg-footer">
+          <div class="action-btns">
+            <button class="icon-btn view-btn" (click)="viewOrder(o)" title="View Details">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <select class="status-select" [ngModel]="o.status" (ngModelChange)="updateStatus(o, $event)">
+            <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="pg-empty" *ngIf="filtered.length === 0">No orders found</div>
+    </ng-container>
+
+  </div>
+</div>

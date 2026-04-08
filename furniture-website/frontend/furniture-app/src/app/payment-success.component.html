@@ -1,0 +1,181 @@
+<app-shared-navbar
+  [cartItems]="cartItems"
+  [wishlistItems]="wishlistItems"
+  [currentRoute]="'premium'"
+  (logoutEvent)="logout()">
+</app-shared-navbar>
+
+<div class="ps-page">
+
+  <!-- ── HERO SECTION ── -->
+  <section class="ps-hero">
+    <div class="ps-hero__bg">
+      <div class="ps-hero__blob ps-hero__blob--1"></div>
+      <div class="ps-hero__blob ps-hero__blob--2"></div>
+      <div class="ps-hero__blob ps-hero__blob--3"></div>
+    </div>
+
+    <div class="ps-container ps-hero__inner">
+
+      <!-- Animated success badge -->
+      <div class="ps-badge-wrap">
+        <div class="ps-badge">
+          <div class="ps-badge__ring ps-badge__ring--1"></div>
+          <div class="ps-badge__ring ps-badge__ring--2"></div>
+          <div class="ps-badge__ring ps-badge__ring--3"></div>
+          <div class="ps-badge__icon">
+            <i class="fas fa-check"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eyebrow -->
+      <span class="ps-eyebrow">Membership Activated</span>
+
+      <!-- Title -->
+      <h1 class="ps-hero__title">
+        Welcome to<br>
+        <em>Aura Vista</em> <span class="ps-hero__title--gold">Premium</span>
+      </h1>
+
+      <p class="ps-hero__sub">
+        Your exclusive membership is now active. Enjoy curated collections,
+        priority service, and member-only privileges.
+      </p>
+
+      <!-- Crown badge -->
+      <div class="ps-crown-pill">
+        <i class="fas fa-crown"></i>
+        <span>{{ planLabel }} Member</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── RECEIPT + BENEFITS ── -->
+  <section class="ps-body">
+    <div class="ps-container ps-body__grid">
+
+      <!-- LEFT: Receipt card -->
+      <div class="ps-receipt">
+        <div class="ps-receipt__header">
+          <div class="ps-receipt__header-icon">
+            <i class="fas fa-receipt"></i>
+          </div>
+          <div>
+            <h2 class="ps-receipt__title">Payment Receipt</h2>
+            <p class="ps-receipt__sub">Keep this for your records</p>
+          </div>
+        </div>
+
+        <div class="ps-receipt__rows">
+          <div class="ps-receipt__row">
+            <span class="ps-receipt__label">
+              <i class="fas fa-crown"></i> Plan
+            </span>
+            <strong class="ps-receipt__value">{{ planLabel }}</strong>
+          </div>
+          <div class="ps-receipt__row">
+            <span class="ps-receipt__label">
+              <i class="fas fa-calendar-check"></i> Status
+            </span>
+            <span class="ps-receipt__status">
+              <span class="ps-status-dot"></span> Active
+            </span>
+          </div>
+          <div class="ps-receipt__row">
+            <span class="ps-receipt__label">
+              <i class="fas fa-clock"></i> Valid Until
+            </span>
+            <strong class="ps-receipt__value">{{ expiry | date:'longDate' }}</strong>
+          </div>
+          <div class="ps-receipt__row" *ngIf="paymentId">
+            <span class="ps-receipt__label">
+              <i class="fas fa-hashtag"></i> Payment ID
+            </span>
+            <code class="ps-receipt__pid">{{ paymentId }}</code>
+          </div>
+        </div>
+
+        <div class="ps-receipt__footer">
+          <i class="fas fa-shield-alt"></i>
+          <span>Secured by Razorpay · Confirmation sent to your email</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: What you unlocked -->
+      <div class="ps-unlocked">
+        <span class="ps-eyebrow ps-eyebrow--left">What You've Unlocked</span>
+        <h2 class="ps-unlocked__title">Your Premium Benefits</h2>
+
+        <ul class="ps-perks">
+          <li class="ps-perk">
+            <div class="ps-perk__icon"><i class="fas fa-couch"></i></div>
+            <div class="ps-perk__text">
+              <strong>Exclusive Collections</strong>
+              <span>Access premium-only furniture unavailable to regular members</span>
+            </div>
+          </li>
+          <li class="ps-perk">
+            <div class="ps-perk__icon"><i class="fas fa-percentage"></i></div>
+            <div class="ps-perk__text">
+              <strong>10–25% Member Discounts</strong>
+              <span>Automatic savings applied on every purchase</span>
+            </div>
+          </li>
+          <li class="ps-perk">
+            <div class="ps-perk__icon"><i class="fas fa-shipping-fast"></i></div>
+            <div class="ps-perk__text">
+              <strong>Free Priority Delivery</strong>
+              <span>Free shipping on all orders, dispatched first</span>
+            </div>
+          </li>
+          <li class="ps-perk">
+            <div class="ps-perk__icon"><i class="fas fa-star"></i></div>
+            <div class="ps-perk__text">
+              <strong>Early Access to Sales</strong>
+              <span>Shop new arrivals and seasonal events before anyone else</span>
+            </div>
+          </li>
+          <li class="ps-perk">
+            <div class="ps-perk__icon"><i class="fas fa-heart"></i></div>
+            <div class="ps-perk__text">
+              <strong>Unlimited Wishlist</strong>
+              <span>Save as many products as you want, no restrictions</span>
+            </div>
+          </li>
+        </ul>
+
+        <!-- CTA buttons -->
+        <div class="ps-actions">
+          <a routerLink="/products" class="ps-btn ps-btn--primary">
+            <i class="fas fa-couch"></i>
+            <span>Shop Premium Products</span>
+            <i class="fas fa-arrow-right ps-btn__arrow"></i>
+          </a>
+          <a routerLink="/premium" class="ps-btn ps-btn--outline">
+            <i class="fas fa-crown"></i>
+            <span>View My Membership</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── BOTTOM CTA STRIP ── -->
+  <section class="ps-strip">
+    <div class="ps-container ps-strip__inner">
+      <div class="ps-strip__text">
+        <i class="fas fa-gem ps-strip__icon"></i>
+        <span>You're now part of an exclusive group of <strong>Aura Vista Premium</strong> members.</span>
+      </div>
+      <a routerLink="/" class="ps-strip__link">
+        Back to Home <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<app-shared-footer></app-shared-footer>

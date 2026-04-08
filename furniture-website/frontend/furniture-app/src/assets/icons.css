@@ -1,0 +1,51 @@
+/* Custom Icon System - No External Dependencies */
+.icon-dashboard::before { content: '📊'; }
+.icon-products::before { content: '📦'; }
+.icon-users::before { content: '👥'; }
+.icon-settings::before { content: '⚙️'; }
+.icon-refresh::before { content: '🔄'; }
+.icon-bell::before { content: '🔔'; }
+.icon-search::before { content: '🔍'; }
+.icon-plus::before { content: '➕'; }
+.icon-check::before { content: '☑️'; }
+.icon-warning::before { content: '⚠️'; }
+.icon-trash::before { content: '🗑️'; }
+.icon-filter::before { content: '🔽'; }
+.icon-email::before { content: '📧'; }
+.icon-phone::before { content: '📱'; }
+.icon-location::before { content: '📍'; }
+.icon-verified::before { content: '✅'; }
+.icon-info::before { content: 'ℹ️'; }
+.icon-chart::before { content: '📈'; }
+.icon-box::before { content: '📦'; }
+.icon-cart::before { content: '🛒'; }
+.icon-user::before { content: '👤'; }
+
+.icon-dashboard::before,
+.icon-products::before,
+.icon-users::before,
+.icon-settings::before,
+.icon-refresh::before,
+.icon-bell::before,
+.icon-search::before,
+.icon-plus::before,
+.icon-check::before,
+.icon-warning::before,
+.icon-trash::before,
+.icon-filter::before,
+.icon-email::before,
+.icon-phone::before,
+.icon-location::before,
+.icon-verified::before,
+.icon-info::before,
+.icon-chart::before,
+.icon-box::before,
+.icon-cart::before,
+.icon-user::before {
+  font-style: normal;
+  font-weight: normal;
+  font-size: 1.2em;
+  line-height: 1;
+  display: inline-block;
+  margin-right: 8px;
+}

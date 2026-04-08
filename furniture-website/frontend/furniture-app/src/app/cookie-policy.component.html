@@ -1,0 +1,245 @@
+<app-shared-navbar [cartItems]="cartItems" [wishlistItems]="wishlistItems" [currentRoute]="'cookies'" (logoutEvent)="logout()"></app-shared-navbar>
+
+<div class="ip-page">
+
+  <div class="ip-hero">
+    <div class="ip-hero__inner">
+      <span class="ip-hero__eyebrow">Legal</span>
+      <h1 class="ip-hero__title">Cookie Policy</h1>
+      <p class="ip-hero__subtitle">We use cookies to make your experience better. Here's a transparent breakdown of what we use and why.</p>
+      <span class="ip-hero__badge"><i class="fas fa-cookie-bite"></i> Last updated: January 2026</span>
+    </div>
+  </div>
+
+  <div class="ip-breadcrumb">
+    <div class="ip-breadcrumb__inner">
+      <a routerLink="/">Home</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Cookie Policy</span>
+    </div>
+  </div>
+
+  <div class="ip-layout">
+
+    <aside class="ip-sidebar">
+      <div class="ip-sidebar__nav">
+        <p class="ip-sidebar__title">On this page</p>
+        <ul>
+          <li><a href="#what"><i class="fas fa-question-circle"></i> What Are Cookies</a></li>
+          <li><a href="#why"><i class="fas fa-lightbulb"></i> Why We Use Them</a></li>
+          <li><a href="#types"><i class="fas fa-layer-group"></i> Cookie Types</a></li>
+          <li><a href="#third-party"><i class="fas fa-external-link-alt"></i> Third-Party Cookies</a></li>
+          <li><a href="#manage"><i class="fas fa-sliders-h"></i> Managing Cookies</a></li>
+          <li><a href="#contact"><i class="fas fa-envelope"></i> Contact</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="ip-main">
+
+      <section id="what" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-question-circle"></i></div>
+          <h2 class="ip-section__title">What Are Cookies?</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Cookies are small text files placed on your device when you visit a website. They allow the website to remember your actions and preferences over time, so you don't have to re-enter them each visit.</p>
+          <p>Cookies cannot access other files on your device, run programs, or deliver viruses. They are simply a way for websites to remember information about your visit.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-mobile-alt"></i></div>
+            <div class="ip-card__title">Stored Locally</div>
+            <div class="ip-card__text">Saved directly on your browser or device, not on our servers.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-hourglass-half"></i></div>
+            <div class="ip-card__title">Session or Persistent</div>
+            <div class="ip-card__text">Session cookies expire when you close your browser. Persistent cookies remain until they expire or are deleted.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="ip-card__title">Safe & Secure</div>
+            <div class="ip-card__text">Cookies cannot access your personal files or execute code on your device.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="why" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-lightbulb"></i></div>
+          <h2 class="ip-section__title">Why We Use Cookies</h2>
+        </div>
+        <div class="ip-prose">
+          <p>We use cookies to provide a seamless, personalised shopping experience and to understand how our website is used so we can improve it.</p>
+        </div>
+        <ul class="ip-list">
+          <li>Keep you signed in across pages so you don't have to log in repeatedly</li>
+          <li>Remember items in your shopping cart between sessions</li>
+          <li>Save your preferences such as language and display settings</li>
+          <li>Understand which pages and products are most popular</li>
+          <li>Measure the effectiveness of our marketing campaigns</li>
+          <li>Detect and prevent fraudulent activity on our platform</li>
+        </ul>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="types" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-layer-group"></i></div>
+          <h2 class="ip-section__title">Types of Cookies We Use</h2>
+        </div>
+        <div class="ip-prose">
+          <p>We categorise our cookies by their purpose. Essential cookies are always active; others can be managed through your preferences.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-lock"></i></div>
+            <div class="ip-card__title">Essential Cookies</div>
+            <div class="ip-card__text">Required for the website to function. Includes authentication, security, and shopping cart. Cannot be disabled.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-sliders-h"></i></div>
+            <div class="ip-card__title">Functional Cookies</div>
+            <div class="ip-card__text">Enhance your experience with personalised features like saved preferences and recently viewed items.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-chart-line"></i></div>
+            <div class="ip-card__title">Analytics Cookies</div>
+            <div class="ip-card__text">Help us understand how visitors interact with our website. Data is aggregated and anonymised.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-bullhorn"></i></div>
+            <div class="ip-card__title">Marketing Cookies</div>
+            <div class="ip-card__text">Used to deliver relevant advertisements and measure campaign performance across platforms.</div>
+          </div>
+        </div>
+        <div class="ip-info-row" style="margin-top:1.5rem;">
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Essential</div>
+            <div class="ip-info-item__value">Always Active — Cannot be disabled</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Functional</div>
+            <div class="ip-info-item__value">Optional — Enabled by default</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Analytics</div>
+            <div class="ip-info-item__value">Optional — Requires consent</div>
+          </div>
+          <div class="ip-info-item">
+            <div class="ip-info-item__label">Marketing</div>
+            <div class="ip-info-item__value">Optional — Requires consent</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="third-party" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-external-link-alt"></i></div>
+          <h2 class="ip-section__title">Third-Party Cookies</h2>
+        </div>
+        <div class="ip-prose">
+          <p>Some cookies on our website are set by trusted third-party services we use to deliver a better experience.</p>
+        </div>
+        <div class="ip-cards">
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fab fa-google"></i></div>
+            <div class="ip-card__title">Google Analytics</div>
+            <div class="ip-card__text">Tracks website usage and visitor behaviour to help us improve our content and navigation.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fas fa-credit-card"></i></div>
+            <div class="ip-card__title">Razorpay</div>
+            <div class="ip-card__text">Payment processing cookies used to secure transactions and prevent fraud.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-card__icon"><i class="fab fa-firebase"></i></div>
+            <div class="ip-card__title">Firebase</div>
+            <div class="ip-card__text">Authentication and session management cookies to keep you securely logged in.</div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="manage" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-sliders-h"></i></div>
+          <h2 class="ip-section__title">Managing Your Cookies</h2>
+        </div>
+        <div class="ip-prose">
+          <p>You have full control over non-essential cookies. You can manage your preferences through your browser settings or directly through our cookie preference centre.</p>
+        </div>
+        <div class="ip-steps">
+          <div class="ip-step">
+            <div class="ip-step__num">1</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Browser Settings</div>
+              <div class="ip-step__text">Most browsers allow you to block or delete cookies through their settings menu. Look for "Privacy", "Security", or "Cookies" in your browser preferences.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">2</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Cookie Preference Centre</div>
+              <div class="ip-step__text">Use our on-site cookie banner to accept or decline optional cookie categories at any time.</div>
+            </div>
+          </div>
+          <div class="ip-step">
+            <div class="ip-step__num">3</div>
+            <div class="ip-step__body">
+              <div class="ip-step__title">Opt-Out Tools</div>
+              <div class="ip-step__text">For analytics, you can use the Google Analytics Opt-out Browser Add-on. For advertising, visit the Digital Advertising Alliance opt-out page.</div>
+            </div>
+          </div>
+        </div>
+        <div class="ip-highlight">
+          <div class="ip-highlight__title">Please Note</div>
+          <p>Disabling essential cookies will affect core website functionality such as login, cart, and checkout. We recommend keeping essential cookies enabled for the best experience.</p>
+        </div>
+        <div class="ip-tags" style="margin-top:1.5rem;">
+          <span class="ip-tag"><i class="fab fa-chrome"></i> Chrome</span>
+          <span class="ip-tag"><i class="fab fa-firefox"></i> Firefox</span>
+          <span class="ip-tag"><i class="fab fa-safari"></i> Safari</span>
+          <span class="ip-tag"><i class="fab fa-edge"></i> Edge</span>
+          <span class="ip-tag"><i class="fab fa-opera"></i> Opera</span>
+        </div>
+      </section>
+
+      <hr class="ip-divider">
+
+      <section id="contact" class="ip-section">
+        <div class="ip-section__header">
+          <div class="ip-section__icon"><i class="fas fa-envelope"></i></div>
+          <h2 class="ip-section__title">Questions About Cookies?</h2>
+        </div>
+        <div class="ip-prose">
+          <p>If you have any questions about our use of cookies or this policy, please get in touch.</p>
+        </div>
+        <div class="ip-contact-grid">
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-envelope"></i></div>
+            <div class="ip-contact-card__title">Email</div>
+            <div class="ip-contact-card__detail">privacy&#64;auravista.com</div>
+            <div class="ip-contact-card__sub">Subject: Cookie Policy Inquiry</div>
+          </div>
+          <div class="ip-contact-card">
+            <div class="ip-contact-card__icon"><i class="fas fa-clock"></i></div>
+            <div class="ip-contact-card__title">Response Time</div>
+            <div class="ip-contact-card__detail">Within 48 hours</div>
+            <div class="ip-contact-card__sub">Mon–Sat, 9 AM – 8 PM IST</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<app-shared-footer></app-shared-footer>
