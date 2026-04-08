@@ -116,7 +116,12 @@ app.options('*', cors());
 app.use(generalLimiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(UPLOADS_DIR));
+
+// EJS view engine (views folder available for any server-rendered pages)
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'ejs');
 
 // MongoDB connection
 mongoose.connect(process.env.MONGO_URI, {
@@ -651,6 +656,11 @@ function validatePasswordStrength(password) {
     errors
   };
 }
+
+// ─── ROOT ROUTE (prevents 404 on base URL) ──────────────────────────────────
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'Aura Vista API is running', version: '1.0.0' });
+});
 
 // ─── ADMIN LOGIN ─────────────────────────────────────────────────────────────
 app.post('/api/admin/login', authLimiter, async (req, res) => {
