@@ -1,3 +1,6 @@
+// IMPORTANT: Replace BACKEND_VERCEL_URL with your actual backend Vercel deployment URL
+// Example: https://aura-vista-backend.vercel.app
+// Set this BEFORE deploying the frontend to Vercel
 export const environment = {
   production: true,
   apiUrl: 'https://aura-vista-backend.vercel.app/api',

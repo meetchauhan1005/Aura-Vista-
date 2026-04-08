@@ -1,5 +1,4 @@
-@import 'bootstrap/dist/css/bootstrap.min.css';
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Jost:wght@300;400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+/* Bootstrap is loaded via CDN in index.html — do NOT import here to avoid double-loading */
 @import './assets/icons.css';
 
 /* ═══════════════════════════════════════════
@@ -384,16 +383,7 @@ button { font-family: var(--font-body); cursor: pointer; }
 .fw-600 { font-weight: 600; }
 .fw-700 { font-weight: 700; }
 
-/* ── Smooth Animations & Performance ── */
-
-/* ── Global smooth transitions ──
-   Scoped to color/bg/border only — never on transform/filter
-   to prevent subpixel blur on images during any state change */
-* {
-  transition: color .3s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease);
-}
-
-/* Explicit transitions for interactive elements only */
+/* Scoped transitions — only on interactive elements, NOT on all * to prevent layout glitches */
 a, button, .btn-av, .av-input, .category-card, .product-card {
   transition: color .3s var(--ease), background-color .3s var(--ease),
               border-color .3s var(--ease), transform .3s var(--ease),
