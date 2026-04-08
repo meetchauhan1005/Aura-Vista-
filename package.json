@@ -1,0 +1,9 @@
+{
+  "name": "aura-vista-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "cd furniture-website/frontend/furniture-app && npm install --legacy-peer-deps && npm run build",
+    "start": "cd furniture-website/backend && npm install && node server.js"
+  }
+}
